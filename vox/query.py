@@ -6,6 +6,7 @@ import itertools
 import json
 import re
 
+from . import mapping
 from .catalog import norm
 from .store import rows, one, check, dump
 
@@ -28,6 +29,13 @@ def query(db, filters):
         if filters.get(key):
             clauses.append(expr)
             args.append(filters[key])
+    mapped = []
+    for key, column in [("map","inquiry"), ("stance","stance"), ("role","kind"), ("assessment","review")]:
+        if filters.get(key):
+            mapped.append("ci."+column+"=?")
+            args.append(filters[key])
+    if mapped:
+        clauses.append("EXISTS(SELECT 1 FROM citation ci WHERE ci.statement=t.id AND "+" AND ".join(mapped)+")")
     if filters.get("minor"):
         clauses.append("t.minor=1")
     if filters.get("pinned"):
@@ -151,6 +159,8 @@ def export(db, filters, fmt):
     result = query(db, {**filters, "limit": 50000, "offset": 0})
     check(not result["partial"], "Narrow export to at most 50,000 statements")
     items = result["items"]
+    if fmt == "map":
+        return mapping.portable(db,filters,items)
     metrics = analyze(items)
     fields = ["source","title","url","published","ingested","category","passage","seq","start_ms","end_ms",
               "speaker","name","organization","role","evidence","kind","tags","uncertain","headline"]

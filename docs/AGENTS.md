@@ -29,6 +29,12 @@ python -m vox export --study macro --format csv --out observations.csv
 
 Preview runs the actual validators inside a rolled-back transaction. Repeating the same normalized transcript and attribution sequence links the existing source without rewriting evidence or replacing editorial decisions. Changed analyses of an existing source belong in Add statement or Review or correct. A site may syndicate text with different introductions or captions, so inspect near-duplicates manually. The live import dialog shows up to six passage previews. Imported observations start as candidates. Explicit review appends a successor. An agent cannot mark itself reviewed through the import package.
 
+## Interpret a claim in a map
+
+Reuse the canonical statement ID returned by search. A shared topic suggests a lead. Read both endpoints before recording a relationship. Distinguish what the contributor actually said from the researcher's interpretation of why it matters. State the uncertainty, date precision and scope. Use candidate status for automated readings. Only the owner should mark a reading reviewed. Keep private notes in the notebook field.
+
+See [mapping operations and the export contract](MAPPING.md) for definitions, links, dimensions, revision checks and filters. The ordinary source import contract stays at `vox/1`.
+
 ## Endpoints
 
 Serve on 127.0.0.1 and use JSON requests. GET /api/workspace contains studies, issues, tags and people with identity keys. GET /api/search accepts q, study, source, tag, issue, version, review, status, category, person, organization, kind, after, before, limit and offset. Combine filters by intersection. GET /api/statement?id=… returns the highlighted span, neighboring passages, links and history. GET /api/transcript?source=… and /api/package?source=… expose local originals. GET /api/export?format=json accepts the same filters. POST /api/preview and /api/import take the same object. POST /api/statement adds an owner annotation using a stored passage ID. POST /api/correct takes an observation plus supersedes. POST /api/issue appends the next rubric version. Use /api/history?study=… to inspect revisions. POST /api/study takes a full Study document and its current revision when editing. Send only trusted owner operations to local write endpoints. No remote auth or network sharing is intended.

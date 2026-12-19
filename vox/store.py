@@ -8,7 +8,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("VOX_HOME") or Path(os.getenv("LOCALAPPDATA", Path.home())) / "Vox")
-VERSION = 3
+VERSION = 4
 
 
 def now():
@@ -99,7 +99,8 @@ def initialize(home=HOME, seed=True, target=VERSION):
 
 
 WIDGETS = ["sources", "insights", "details", "debate", "heatmap", "tags", "timeline", "evidence",
-           "notes", "questions", "news", "cohorts", "pairs"]
+           "notes", "questions", "news", "cohorts", "pairs", "arguments", "tests", "balance", "coverage",
+           "connections", "claims", "shifts", "discoveries"]
 
 
 def save_study(db, obj, new=False):

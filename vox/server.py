@@ -57,14 +57,15 @@ class Handler(BaseHTTPRequestHandler):
                     fmt = args.pop("format","json")
                     db.execute("BEGIN")
                     result = export(db,args,fmt)
-                    return self.send(result,"application/json" if fmt=="json" else "text/csv; charset=utf-8",
-                                     filename=f"vox-{fmt}."+("json" if fmt=="json" else "csv"))
+                    return self.send(result,"application/json" if fmt in ("json","map") else "text/csv; charset=utf-8",
+                                     filename=f"vox-{fmt}."+("json" if fmt in ("json","map") else "csv"))
                 else:
                     db.execute("BEGIN")
                     result = service.read(db,name,args,home)
             return self.send(result)
         files = {"/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
+                 "/mapping.js":"web/mapping.js", "/mapping.css":"web/mapping.css",
                  "/protocol":"docs/AGENTS.md"}
         if path in files:
             target = ROOT/files[path]

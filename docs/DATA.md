@@ -1,6 +1,8 @@
 # Vox data dictionary
 
-SQLite is authoritative. Migrations in vox/001.sql through 003.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
+[Argument maps, dimensions and portable exports](MAPPING.md) extend the statement and issue model below.
+
+SQLite is authoritative. Migrations in vox/001.sql through 004.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
 
 ## Analysis unit
 

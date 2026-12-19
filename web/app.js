@@ -1,3 +1,4 @@
+import {mapping,instruments} from './mapping.js'
 const $ = (sel,root=document) => root.querySelector(sel)
 const dialog = $('dialog'), area = $('#content')
 const e = v => String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
@@ -39,7 +40,7 @@ const queryString=obj=>new URLSearchParams(Object.entries(obj).filter(([,v])=>v!
 const link=(url,title='Original source')=>url?`<a href="${e(url)}" target="_blank" rel="noreferrer">${e(title)} ${icon('link',14)}</a>`:''
 const empty=msg=>`<div class="empty">${e(msg)}</div>`
 const text=(str)=>e(str).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')
-const headings={sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
+const headings={...instruments,sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
 const shortIssue={tpp:'Pacific trade pact',industry:'Domestic investment',separation:'US–China decoupling',controls:'Targeted restrictions',navy:'Naval priority',order:'2023 AI order',testing:'Pre-release testing',rules:'Safety reporting','ai-use':'Federal AI adoption',tight:'Longer restraint',target:'2% target',wait:'Wait for data',rates:'Rate increase',care:'Public care funding'}
 let ws,study,results,items=[],filters={},view='board',timer,request=0,spot={},messageTimer,activeTab='board',draft,drag,selectedObs,editId
 const side=$('aside')
@@ -100,9 +101,16 @@ function tile(r,compact=false){
 }
 function list(rows,compact=false){return rows.map(r=>tile(r,compact)).join('')||empty('No matching statements. Try a wider filter or import a source.')}
 function filterRows(w){
- return items.filter(r=>(!w.kind||w.kind===r.kind)&&(!w.source||w.source===r.source)&&(!w.tag||r.tags.includes(w.tag))
+ const linked=w.map||w.assessment||w.stance||w.role
+ const ids=linked?new Set(results.maps.filter(m=>!w.map||m.id===w.map).flatMap(m=>m.citations)
+   .filter(c=>(!w.assessment||c.review===w.assessment)&&(!w.role||w.role===c.kind)&&(!w.stance||w.stance===c.stance)).map(c=>c.statement)):null
+ const matches=(o)=>(!w.issue||o.issue===w.issue)&&(!w.status||w.status===o.status)&&(!w.review||w.review===o.review)
+ const topic=t=>{const seen=new Set();while(t&&!seen.has(t)){if(t===w.tag)return true;seen.add(t);t=tag(t)?.parent}return false}
+ const obs=w.issue||w.status||w.review
+ const scoped=items.filter(r=>(!ids||ids.has(r.id))&&(!w.minor||r.minor)&&(!w.category||w.category===r.category)&&(!w.kind||w.kind===r.kind)&&(!w.source||w.source===r.source)&&(!w.tag||r.tags.some(topic))
  &&(!w.after||r.published?.slice(0,10)>=w.after)&&(!w.before||r.published?.slice(0,10)<=w.before)
- &&(!w.issue||r.observations.some(o=>o.issue===w.issue)))
+ &&(!obs||r.observations.some(matches)))
+ return obs?scoped.map(r=>({...r,observations:r.observations.filter(matches)})):scoped
 }
 function showDeck(w,rows) {
  const choices=group(rows.map(r=>r.source)).map(id=>rows.find(r=>r.source===id&&!r.minor)||rows.find(r=>r.source===id))
@@ -160,6 +168,7 @@ function feedList(){
 }
 function widgetBody(w,rows){
  const t=w.type
+ if(instruments[t])return maps.widget(w,rows)
  if(t==='sources')return showDeck(w,rows)
  if(t==='news')return feedList()
  if(t==='heatmap'||t==='cohorts')return matrix(rows,w.axis||(t==='cohorts'?'category':'speaker'),w.issue)
@@ -233,18 +242,18 @@ function tagTree(q){
  }).join('')||empty('No matching topics.')
 }
 async function render(){
- const seq=++request, global=isGlobal(),focus=view==='pinned'?{pinned:1}:global?{}:{study:study.id}
+ const seq=++request, global=isGlobal(),focus=view==='pinned'?{pinned:1}:global?{}:view==='maps'&&filters.whole?{map:maps.choose()}:{study:study.id}
  for(const b of side.querySelectorAll('[data-act=view],[data-act=study]'))b.classList.toggle('chosen',b.dataset.act==='study'?!global&&b.dataset.val===study.id:b.dataset.val===view)
- const result=await api('search?'+queryString({...focus,...filters}))
+ const [result,doc]=await Promise.all([api('search?'+queryString({...focus,...filters})),view==='maps'?maps.loadDoc():null])
  if(request!==seq)return
  results=result;items=result.items;pointRefs.clear()
  const counts=results.analysis.coverage
  const [title,desc]=global?({library:['Source library',filters.q?result.total+' matching statements':ws.sources.length+' sources across all Studies'],pinned:['Pinned evidence','Your saved statements across Studies.'],vocabulary:['Tag explorer',ws.tags.length+' approved terms · Select a topic to explore its relationships.']})[view]:[study.name,study.description]
  document.title=title+' · Vox'
- const tabs=[['board','Study'],['sources','Sources',sources().length],['positions','Positions',counts.n],['notes','Notes']]
+ const tabs=[['board','Study'],['maps','Maps'],['sources','Sources',sources().length],['positions','Positions',counts.n],['notes','Notes']]
  const editing=['board','notes'].includes(view)
  const filterCount=Object.values(filters).filter(Boolean).length
- const content=editing?`<div class="grid">${study.widgets.filter(w=>view!=='notes'||['questions','notes'].includes(w.type)).sort((a,b)=>(b.pinned||0)-(a.pinned||0)).map(widget).join('')||empty('Add a widget to start this Study.')}</div>`:
+ const content=view==='maps'?maps.view(doc,items,result,filters):editing?`${view==='board'?maps.strip():''}<div class="grid">${study.widgets.filter(w=>view!=='notes'||['questions','notes'].includes(w.type)).sort((a,b)=>(b.pinned||0)-(a.pinned||0)).map(widget).join('')||empty('Add a widget to start this Study.')}</div>`:
  view==='positions'?`<div class="panel"><div class="row wrap"><h3>Public positions in this corpus</h3><div class="spacer"></div>${btn('issues','Issue registry','','outline')}${btn('export',icon('download')+'Export','','outline')}</div>
  <p>Each observation belongs to one statement. Scores follow the issue’s rubric. Cells with multiple positions retain each point. Select a cell to see the passages.</p>${matrix(items)}<h3>Position timeline</h3>${timeline(items)}<h3>Source categories</h3>${matrix(items,'category')}<h3>Documented organizations</h3>${matrix(items,'organization')}<p>Based on the selected corpus. Organizations require explicit source context. This collection emphasizes US public institutions and does not measure public opinion.</p></div>`:view==='vocabulary'?explorer():library()
  area.innerHTML=`<div class="heading"><div><h1>${e(title)}${global?'':tool('editor','more','Study settings')}</h1><p>${e(desc)}</p></div>
@@ -265,10 +274,11 @@ const issueOpts=()=>ws.issues.map(q=>[q.id+'|'+q.version,q.proposition+' · v'+q
 const studyOpts=()=>ws.studies.map(s=>[s.id,s.name])
 const fields=(v,isWidget=false)=>`<div class="columns">
  ${select('Topic','tag',allTags(),v.tag)}${select('Statement type','kind',ws.kinds,v.kind)}
- ${select('Source','source',(isGlobal()&&!isWidget?ws.sources:sources()).map(s=>[s.id,s.title]),v.source)}
+ ${select('Source','source',((isGlobal()||view==='maps'&&filters.whole)&&!isWidget?ws.sources:sources()).map(s=>[s.id,s.title]),v.source)}
  ${select('Issue','issue',ws.issues.map(q=>[q.id,q.proposition]),v.issue)}
  ${field('Published from','after',v.after,'date')}${field('Through','before',v.before,'date')}
- ${isWidget?'':select('Category','category',group(ws.sources.map(s=>s.category)),v.category)+select('Review','review',['candidate','reviewed'],v.review)}</div>`
+ ${select('Category','category',group(ws.sources.map(s=>s.category)),v.category)}${select('Issue review','review',['candidate','reviewed'],v.review)}
+ ${select('Issue status','status',ws.statuses,v.status)}${maps.filters(v,isWidget)}</div>`
 function observationFields(o={}){
  return `<div class="obsfields">${select('Issue and rubric','rubric',issueOpts(),o.issue?o.issue+'|'+o.version:'','No observation')}
  <div id="scope"></div><div class="columns">${select('Status','status',ws.statuses,o.status||'abstain',null)}
@@ -297,8 +307,13 @@ function position(o,editable=true){
  ${btn('rubric','Read rubric',o.issue+'|'+o.version,'textlink')} ${editable?btn('correct','Review or correct',o.id,'textlink'):''}</div>`
 }
 let current=null
+let interaction=0
+dialog.addEventListener('cancel',()=>{interaction++})
 async function evidence(id){
- const r=current=await api('statement?id='+encodeURIComponent(id))
+ const ticket=++interaction
+ const [r,related]=await Promise.all([api('statement?id='+encodeURIComponent(id)),api('related?id='+encodeURIComponent(id))])
+ if(ticket!==interaction)return
+ current=r
  const a=r.passages.find(p=>p.id===r.passage)
  const before=a.body.slice(0,[...a.body].slice(0,r.offset).join('').length)
  const after=a.body.slice(before.length+r.quote.length)
@@ -311,6 +326,7 @@ async function evidence(id){
  <small>${e(r.meta.origin)} · ${e(r.meta.availability)} · ${e(r.caveat||'Attributed statement. Verification is separate.')}</small>
  <div class="row wrap">${chips(r)}</div>
  ${r.observations.map(o=>position(o)).join('')}
+ ${maps.related(r,related)}
  ${old.length?`<details><summary>Superseded observations · ${old.length}</summary>${old.map(o=>position(o,false)).join('')}</details>`:''}
  ${r.links.map(l=>btn('evidence',e(l.a===id?l.relation:'Incoming · '+l.relation)+' · '+e(l.headline),l.id,'textlink')).join('')}
  <div class="row wrap">${btn('annotate',icon('plus')+'Add statement',id,'outline')}${btn('source','Open source',r.source,'outline')}${btn('transcript','Read local text',r.source,'outline')}</div>
@@ -385,7 +401,13 @@ function showTag(id){
  <details><summary>Edit tag</summary>${form('tag',field('Tag ID','id',id,'text','readonly')+ta('Definition','definition',t.definition,2)+field('Additional aliases, comma separated','aliases'))}</details>
  <details><summary>Merge and redirect</summary><p>Move evidence to the destination. The old name becomes an alias. Back up first.</p>${form('merge',field('Tag ID','id',id,'text','readonly')+select('Destination','target',allTags().filter(([i])=>i!==id),'','Select a tag')+check('Redirect this topic permanently','confirm'),'Merge tags')}</details>`)
 }
+const maps=mapping({activity:()=>interaction,state:()=>({ws,study,view,results,filters}),api,btn,tool,icon,e,text,modal,select,ta,field,form,check,queryString,notify,
+ group,empty,drill,tagLabel,issue,date,link,who,pin,list,matrix,timeline,go,reload,
+ openStudy:async (id,data)=>{study=ws.studies.find(x=>x.id===id);localStorage.study=id;await go('maps',data)},
+ refreshMap:async (id,whole)=>{dialog.close();view='maps';filters=whole?{whole:'1'}:{};localStorage.study=id;await reload(id)}
+})
 async function action(a,v,b){
+ if(a.startsWith('m-'))return maps.act(a,v)
  const widget=study.widgets.find(w=>w.id===v)
  switch(a){
  case 'close':dialog.close();break
@@ -417,7 +439,7 @@ async function action(a,v,b){
   const s=a==='newstudy'?{}:study
   modal(s.id?'Study settings':'New Study',form(s.id?'editor':'newstudy',field('Name','name',s.name,'text','required maxlength="90"')+ta('Description','description',s.description,2)+field('Topics, comma separated','tags',s.tags?.join(', ')),s.id?'Save Study':'Create Study'));break
  }
- case 'filters':modal('Filter this view',form('filters',fields(filters)+field('Search words','q',filters.q),'Apply filters'));break
+ case 'filters':modal('Filter this view',form('filters',fields(filters)+field('Search words','q',filters.q),'Apply filters'),'wide');break
  case 'history':{
   const revisions=await api('history?study='+study.id)
   modal('Study history',`<p>Restore a layout, title and notes as a new revision. Library sources stay linked.</p>${revisions.map((rev,i)=>`<div class="srcrow"><div><b>${e(JSON.parse(rev.document).name)}</b><small>${e(rev.edited)}</small></div>${i?btn('restore','Restore',rev.id,'outline'):'Current'}</div>`).join('')}`);break
@@ -443,7 +465,7 @@ async function action(a,v,b){
  <details><summary>Illustrations and portraits</summary>${Object.entries(ws.media).map(([id,m])=>btn('credit',e(m.credit),id,'textlink')).join('<br>')}</details>
  <details><summary>Recovery</summary><p>Close Vox before restoring. From the checkout use python -m vox restore followed by the quoted backup path. A rollback copy is made first.</p></details>`);break
  case 'backup':$('#saved').textContent='Saved to '+(await api('backup',{})).saved;break
- case 'export':modal('Export observations',`<p>Current Study or library selection, across all result pages. Exports contain local text. Check rights before sharing.</p>${[['json','JSON including lineage'],['csv','Observations CSV'],['summary','Summary CSV'],['pairs','Tag pairs CSV']].map(([format,l])=>`<a class="download" download href="/api/export?${e(queryString({...filters,study:isGlobal()?'':study.id,pinned:view==='pinned'?1:'',format}))}">${icon('download')} ${l}</a>`).join('')}`);break
+ case 'export':modal('Export observations',`<p>Current Study or library selection, across all result pages. Exports contain local text. Check rights before sharing.</p>${[['map','Argument map · JSON'],['json','JSON including lineage'],['csv','Observations CSV'],['summary','Summary CSV'],['pairs','Tag pairs CSV']].map(([format,l])=>`<a class="download" download href="/api/export?${e(queryString({...filters,study:isGlobal()?'':study.id,pinned:view==='pinned'?1:'',format}))}">${icon('download')} ${l}</a>`).join('')}`);break
  case 'credit':{
   const m=ws.media[v];modal('Visual credit',`<p>${e(m.credit)}</p><p>${e(m.license)}</p>${link(m.page,'Attribution')} · ${link(m.url,'Image')}<p>Retrieved · ${e(m.retrieved||'Not cached')}</p>`);break
  }
@@ -465,12 +487,7 @@ async function action(a,v,b){
  }
  case 'evidence':await evidence(v);break
  case 'pin':await api('pin',{id:v,value:!ws.pins.includes(v)});await reload();if(dialog.open)await evidence(v);break
- case 'person':{
-  const out=await api('search?person='+v), rows=out.items,r=rows.find(x=>x.organization)||rows[0]
-  modal(profileName(r),`<p>${e(r.role||'Public context unavailable')} ${e(r.organization)} · ${date(r.published)} ${link(r.evidence,'Context')}</p>
-   <details open><summary>Public positions in this corpus</summary>${matrix(rows)}${timeline(rows)}</details>
-   <details><summary>Statements · ${out.total}</summary>${list(rows)}</details>${out.partial?'Showing first 1,500.':''}`,'wide');break
- }
+ case 'person':await maps.profile(v);break
  case 'confirm':modal('Confirm attribution',form('confirm',field('Speaker name','name',current.name,'text','required')+select('Use an existing identity only if verified','speaker_id',ws.people.map(p=>[p.identity_key,p.name+' · '+p.identity_key]),'','New identity')));break
  case 'annotate':{
   const r=current
@@ -503,8 +520,12 @@ async function action(a,v,b){
 
 async function submit(f){
  const data=Object.fromEntries(new FormData(f)),name=f.dataset.name
+ if(name.startsWith('m-'))return maps.submit(name,data,f)
  if(name==='import')return submitImport(data,f)
- if(name==='filters')return go(view,Object.fromEntries(Object.entries(data).filter(([,v])=>v)))
+ if(name==='filters'){
+  if(view==='maps'&&filters.whole)data.whole='1'
+  return go(view,Object.fromEntries(Object.entries(data).filter(([,v])=>v)))
+ }
  if(name==='newstudy'||name==='editor'){
   const doc={...data,tags:data.tags.split(',').map(t=>t.trim()).filter(Boolean)}
   if(name==='editor')return save({...study,...doc})
@@ -546,6 +567,7 @@ function invalidate(){
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button[data-act]')
  if(!b)return
+ interaction++
  clearTimeout(timer)
  action(b.dataset.act,b.dataset.val,b).catch(x=>notify(x.message,true))
 })
@@ -557,6 +579,7 @@ document.addEventListener('submit',async ev=>{
 })
 document.addEventListener('input',ev=>{
  const el=ev.target
+ if(el.id==='map-search'){clearTimeout(timer);timer=setTimeout(()=>maps.search(el.value).catch(x=>notify(x.message,true)),160)}
  if(el.matches('.search input')){
   clearTimeout(timer)
   const q=el.value

@@ -1,6 +1,6 @@
 """Application operations shared between the local server and automation."""
 import json
-from . import catalog, feeds, intake, media
+from . import catalog, feeds, intake, mapping, media
 from .store import (attach, backup, check, dump, now, one, rows, save_study, studies, uid, VERSION, WIDGETS)
 from .query import analyze, inspect, query, sources
 
@@ -11,7 +11,7 @@ def read(db, name, args, home):
         for item in issues:
             for k in ["rubric", "aliases"]:
                 item[k] = json.loads(item[k])
-        return dict(schema=VERSION, studies=studies(db), widgets=WIDGETS, sources=sources(db),
+        return dict(schema=VERSION, mapping=mapping.catalog(db), studies=studies(db), widgets=WIDGETS, sources=sources(db),
                     kinds=intake.KINDS, statuses=intake.STATUSES, issues=issues, tags=catalog.vocabulary(db),
                     pending=rows(db, "SELECT * FROM candidate"), media=media.inventory(home),
                     theme=one(db, "SELECT value FROM settings WHERE key='theme'") or "light",
@@ -19,9 +19,18 @@ def read(db, name, args, home):
                     headlines=rows(db, "SELECT * FROM headline ORDER BY published DESC"),
                     pins=[k[0][4:] for k in db.execute("SELECT key FROM settings WHERE key LIKE 'pin:%'")],
                     people=rows(db, "SELECT name,identity_key FROM speaker ORDER BY name"))
+    if name == "map":
+        return mapping.get(db,args)
+    if name == "map-evidence":
+        return rows(db, """SELECT DISTINCT t.id,t.headline FROM citation c JOIN statement t
+                     ON c.statement=t.id WHERE c.inquiry=? ORDER BY t.headline""", args["id"])
+    if name == "map-history":
+        return rows(db,"SELECT revision,updated FROM inquiry_history WHERE inquiry=? ORDER BY revision DESC LIMIT 100",args["id"])
+    if name == "related":
+        return mapping.neighborhood(db,args["id"])
     if name == "search":
         result = query(db, args)
-        return {**result, "analysis": analyze(result["items"])}
+        return {**result, "analysis": analyze(result["items"]), "maps": mapping.project(db,result["items"],args)}
     if name == "statement":
         return inspect(db, args["id"])
     if name == "transcript":
@@ -48,6 +57,10 @@ def write(db, name, data, home):
             result.pop("id")
         return result
     check(isinstance(data, dict), "Expected an object")
+    if name == "map":
+        return mapping.save(db,data)
+    if name == "dimension":
+        return mapping.define(db,data)
     if name == "study":
         if not data.get("id"):
             check(isinstance(data.get("description", ""), str), "Provide a description")

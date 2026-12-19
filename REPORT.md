@@ -1,4 +1,27 @@
-# Vox · VOX-001
+# Vox · VOX-003 Intellectual Mapping
+
+**19 December 2026 · main · Vox 1.3.0 · SQLite schema 4**
+
+Start from a passage or open **Maps** in a Study. Compare explanations side by side, inspect the evidence behind each link, and record an assumption, test and relevant variables. A name opens the contributor's documented claims and issue history. **Export selection** carries the evidence and definition versions into a separate investigation. The working notebook stays local.
+
+OpenAI Codex (GPT-6) implemented the application changes, migrations, tests and documentation on top of `baa5925e6386f82abd84a1100fb62df4408bb608`. The owner’s separate publication receipt records the exact resulting commit, remote verification time and Omni launch identity. No subagents or paid inference services were used for this upgrade. The research workspace and editorial readings are excluded from the public repository.
+
+## Verification for this release
+
+* `python -m unittest discover -s tests -v` passed 17 tests on Python 3.12.10 with SQLite 3.49.1. Coverage includes a populated version 3 migration and backup, version 1 upgrade, attribution, search, duplicate control, role intersections, excluded endpoints, corrections, same-identity update rules, conditional readings, custom dimensions, optimistic revisions and persistent snapshots.
+* `node tests/browser.cjs` uses a disposable workspace and a separate headless Chrome profile. Set `VOX_PLAYWRIGHT` to the local Playwright Core module if it is outside the ignored dependency folder. The workflow exercises the original import and review tools, composing a map from a passage, competing interpretations, custom fields, contributor comparison, filtering, export privacy, saved revisions, dark mode, phone layout and restart.
+* Live checks are separate from these fixtures. The local verification compares prior rows and widget order with the automatic backup, checks quote offsets and foreign keys, and exercises the maps against the persistent collection. Warm operation timings describe that installation only. A new installation starts from the public sample.
+* [Mapping guide](docs/MAPPING.md) · [Source extraction](docs/AGENTS.md) · [Data dictionary](docs/DATA.md)
+
+## Scope and recovery
+
+The map records interpretations. Matching tags or a repeated position cannot establish an independent source, a causal mechanism or the correctness of a prediction. A publication day is required for a dated change. Consultation of full originals remains important when excerpts are short. The portable selection includes the chosen source language, public attribution and explanatory prose. Review it before sharing.
+
+Keep the migration backup. Use the recovery steps in [README](README.md) with compatible code if required. Reverting a Study arrangement leaves its independent maps and source records in place. An older application should use a matching older backup. No remote sync, external execution service or Econoland dependency is required. This release did not test other browser engines, multi-user stress or an external analysis pipeline.
+
+---
+
+# Historical release · VOX-001
 
 The first release turns a transcript into a searchable Study. Open an idea to read its evidence, compare documented positions and follow their changes over time. A manual review can correct the record while keeping the original reading.
 

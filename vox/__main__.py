@@ -16,7 +16,7 @@ def main():
     web = sub.add_parser("serve")
     web.add_argument("--port", type=int, default=8953)
     web.add_argument("--open", action="store_true")
-    for action in ["preview","import","correct","issue","tag","study","statement","link","feed","refresh"]:
+    for action in ["preview","import","correct","issue","tag","study","statement","link","feed","refresh","map","dimension"]:
         cmd = sub.add_parser(action)
         cmd.add_argument("file",help="UTF-8 package, or - for stdin")
         cmd.add_argument("--title")
@@ -24,10 +24,10 @@ def main():
     for action in ["search","export"]:
         cmd = sub.add_parser(action)
         cmd.add_argument("q",nargs="?",default="")
-        for field in ["study","category","source","tag","issue","version","kind","status","review","after","before","limit","offset","person"]:
+        for field in ["study","category","source","tag","issue","version","kind","status","review","after","before","limit","offset","person","map","stance","role","assessment","minor","id"]:
             cmd.add_argument("--"+field)
         if action == "export":
-            cmd.add_argument("--format",choices=["csv","json","summary","pairs"],default="json")
+            cmd.add_argument("--format",choices=["csv","json","summary","pairs","map"],default="json")
             cmd.add_argument("--out",type=Path,required=True)
     sub.add_parser("restore").add_argument("file")
     sub.add_parser("inspect").add_argument("id")

@@ -18,6 +18,17 @@ Open a Study, select a headline and follow the highlighted passage. A speaker's 
 
 **Make a Study yours.** Drag a widget header to a new location or use its menu to set position, width, scope and pin. Edit notes with *italics* and **bold** using Markdown stars. The clock beside the Study title opens revisions. Link the same source across Studies from the source panel. The pushpin on an idea saves it to Pinned evidence. A new source never rearranges your widgets. Refresh the selected feed from the News feeds widget to read public links. No refresh runs on startup.
 
+## Compare explanations
+
+Open **Maps** in any Study. Start with an observation using **Connect to map** in its evidence window, or choose **New map** to begin with a question. Write an explanation, add its strongest objection and record what could distinguish the two. One statement can support several ideas and challenge another. Each connection has its own rationale and review status.
+
+* Open a name to compare documented positions on one question, follow their dates and read the underlying passages. A missing reading has no score.
+* Choose **Dimensions** to define a new free-text field or list of choices. Changing the definition creates a version. Older readings retain the original rule.
+* Use **Across Studies** to include evidence outside the current collection. Expand **Research notebook** for private working notes. Use **Export selection** for portable claims, references, rubrics and research tests.
+* Choose **Add widget** on the Study board for connections, claim timelines, source coverage, competing explanations, tests and other views. Drag or resize them like the existing cards.
+
+See the [mapping guide and export contract](docs/MAPPING.md). A fresh installation ships with the original sample. Personal Studies and research maps remain in the local database.
+
 ## Local data
 
 The default home is `%LOCALAPPDATA%\Vox` on Windows or `~/Vox` elsewhere. Set `VOX_HOME` or pass `--home PATH` before a command for an independent workspace. Keep it outside the checkout. First use creates the indexed workspace and sample readings. Data is local and unencrypted. Run on a trusted workstation. Other processes on that machine can reach the loopback API.

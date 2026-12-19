@@ -169,7 +169,7 @@ class Case(unittest.TestCase):
         old.close()
         initialize(home,False)
         new=connect(home)
-        self.assertEqual((one(new,"pragma user_version"),one(new,"select value from settings where key='theme'")),(3,"dark"))
+        self.assertEqual((one(new,"pragma user_version"),one(new,"select value from settings where key='theme'")),(4,"dark"))
         self.assertTrue(list((home/"backups").glob("*.sqlite3")))
         new.close()
 
