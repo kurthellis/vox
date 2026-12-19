@@ -1,0 +1,44 @@
+{
+  "bessent": {
+    "credit": "US Department of the Treasury",
+    "license": "Public domain · US government work",
+    "page": "https://commons.wikimedia.org/wiki/File%3AOfficial_portrait_of_Treasury_Secretary_Scott_Bessent.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Official_portrait_of_Treasury_Secretary_Scott_Bessent.jpg"
+  },
+  "yellen": {
+    "credit": "US Department of the Treasury",
+    "license": "Public domain · US government work",
+    "page": "https://commons.wikimedia.org/wiki/File%3ASecretary_Janet_Yellen_portrait.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Secretary_Janet_Yellen_portrait.jpg"
+  },
+  "obama": {
+    "credit": "Pete Souza / The White House",
+    "license": "Public domain · US government work",
+    "page": "https://commons.wikimedia.org/wiki/File%3APresident_Barack_Obama.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/President_Barack_Obama.jpg"
+  },
+  "trump": {
+    "credit": "Shealah Craighead / The White House",
+    "license": "Public domain · US government work",
+    "page": "https://commons.wikimedia.org/wiki/File%3ADonald_Trump_official_portrait.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Donald_Trump_official_portrait.jpg"
+  },
+  "powell": {
+    "credit": "Federal Reserve Board",
+    "license": "Public domain · US government work",
+    "page": "https://commons.wikimedia.org/wiki/File%3AJerome_H._Powell%2C_Federal_Reserve_Chair.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Jerome_H._Powell%2C_Federal_Reserve_Chair.jpg"
+  },
+  "asia": {
+    "credit": "Black Marble · Robert Simmon / NASA Earth Observatory, Suomi NPP VIIRS data via NOAA",
+    "license": "NASA media guidelines · editorial illustration",
+    "page": "https://science.nasa.gov/image-detail/amf-gsfc_20171208_archive_e001592/",
+    "url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001592/GSFC_20171208_Archive_e001592~large.jpg"
+  },
+  "tokyo": {
+    "credit": "Tokyo at night · Dan Tani / NASA JSC",
+    "license": "NASA media guidelines · editorial illustration",
+    "page": "https://science.nasa.gov/earth/earth-observatory/tokyo-at-night-8683/",
+    "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/8000/8683/ISS016-E-027586_tokyo.jpg"
+  }
+}

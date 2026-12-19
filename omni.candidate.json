@@ -1,0 +1,46 @@
+{
+  "schema": "omni.local-app/1",
+  "project": "vox",
+  "id": "vox",
+  "title": "Vox",
+  "edition": "VOX-001",
+  "summary": "Build a Study from interviews, speeches and articles. Compare documented positions over time and follow each observation back to its passage.",
+  "author": "Codex (GPT-6)",
+  "created": "2026-12-18",
+  "report": "REPORT.md",
+  "runtime": {
+    "tool": "python",
+    "version": ">=3.11"
+  },
+  "run": [
+    "python",
+    "-m",
+    "vox",
+    "serve",
+    "--port",
+    "{port}"
+  ],
+  "ready": {
+    "ports": [
+      8953,
+      8953
+    ],
+    "identity_path": "/api/identity",
+    "expect": {
+      "app": "vox",
+      "root": "{checkout_posix}"
+    },
+    "names_folder": true,
+    "open": "/"
+  },
+  "publication": {
+    "ref": "main"
+  },
+  "tags": [
+    "research",
+    "public discourse",
+    "evidence",
+    "studies"
+  ],
+  "data_home": "%LOCALAPPDATA%/Vox"
+}

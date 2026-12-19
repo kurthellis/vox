@@ -1,0 +1,604 @@
+const $ = (sel,root=document) => root.querySelector(sel)
+const dialog = $('dialog'), area = $('#content')
+const e = v => String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
+const paths = {
+ globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 6-6 14 0 20 6-6 6-14 0-20',
+ chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ chart:'M3 3v18h18M6 15l5-6 4 3 6-8M16 4h5v5',
+ book:'M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15',
+ library:'M4 4v16M8 4v16m5-16v16m3-15 5 14', pin:'M6 3h12l-2 2v5l4 4H4l4-4V5zM12 14v8',
+ tag:'M3 3h9l10 10-9 9L3 12zM8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2',
+ plus:'M5 12h14M12 5v14',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
+ more:'M5 12a.65.65 0 1 0 .1 0m7 0a.65.65 0 1 0 .1 0m7 0a.65.65 0 1 0 .1 0',
+ layout:'M3 3h8v8H3zM15 3h6v8h-6zM3 15h8v6H3zM15 15h6v6h-6z',
+ sliders:'M3 7h5m4 0h9M3 17h11m4 0h3M8 4h4v6H8zM14 14h4v6h-4z',
+ moon:'M21 14a9 9 0 0 1-11-11A9.5 9.5 0 1 0 21 14Z',sun:'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M3 12H1m22 0h-2M12 1v2m0 18v2M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2',
+ arrow:'M5 12h14m-6-6 6 6-6 6',next:'m9 6 6 6-6 6',back:'m15 6-6 6 6 6',
+ insight:'M3 5h7v8l-5 6H3l3-7H3zM14 5h7v8l-5 6h-2l3-7h-3z',
+ detail:'M9 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 2v5m-2.5-2.5h5M18 15v6m-3-3h6',
+ feed:'M3 4h14v14a2 2 0 0 0 4 0V8h-4M3 4v14q0 2 2 2h14M7 8h6m-6 4h6m-6 4h3',
+ note:'M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 11h5',close:'M5 5l14 14M19 5 5 19',
+ question:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3l-1 2m0 3v.1',
+ time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+ db:'M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0M3 6v12a9 3 0 1 0 18 0V6M3 12a9 3 0 1 0 18 0',
+ check:'m4 12 5 5L20 6',edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
+ link:'M14 4h6v6M20 4 9 15M10 5H4v15h15v-6',
+ upload:'M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5',download:'M12 3v13m-5-5 5 5 5-5M3 16v5h18v-5',
+ menu:'M3 6h18M3 12h18M3 18h18',debate:'M3 7h18l-4-4m4 14H3l4 4',
+ people:'M15 21v-2a6 6 0 0 0-12 0v2M13 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M17 4q6 3 0 7m0 3q5 1 5 7',
+ grip:'M8 5h.2m0 7H8m0 7h.2M16 5h.2m0 7H16m0 7h.2'
+}
+const icon=(k,size=18)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${['grip','more'].includes(k)?3:1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]||paths.book}"/></svg>`
+const btn=(action,html,val='',cls='',title='')=>`<button type="button" data-act="${action}" data-val="${e(val)}" class="${cls}" ${title?`aria-label="${e(title)}" title="${e(title)}"`:''}>${html}</button>`
+const tool=(a,i,title,v='',cls='')=>btn(a,icon(i),v,"tool "+cls,title)
+const group=arr=>[...new Set(arr.filter(Boolean))]
+const amount=(n,unit)=>n+' '+unit+(n===1?'':'s')
+const date=s=>s?new Date(s.slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):'Date unknown'
+const time=ms=>ms==null?'':new Date(ms).toISOString().slice(11,23)
+const queryString=obj=>new URLSearchParams(Object.entries(obj).filter(([,v])=>v!==undefined&&v!==null&&v!==''))
+const link=(url,title='Original source')=>url?`<a href="${e(url)}" target="_blank" rel="noreferrer">${e(title)} ${icon('link',14)}</a>`:''
+const empty=msg=>`<div class="empty">${e(msg)}</div>`
+const text=(str)=>e(str).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')
+const headings={sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
+const shortIssue={tpp:'Pacific trade pact',industry:'Domestic investment',separation:'US–China decoupling',controls:'Targeted restrictions',navy:'Naval priority',order:'2023 AI order',testing:'Pre-release testing',rules:'Safety reporting','ai-use':'Federal AI adoption',tight:'Longer restraint',target:'2% target',wait:'Wait for data',rates:'Rate increase',care:'Public care funding'}
+let ws,study,results,items=[],filters={},view='board',timer,request=0,spot={},messageTimer,activeTab='board',draft,drag,selectedObs,editId
+const side=$('aside')
+const issue=(id,v)=>ws.issues.find(q=>q.id===id&&(!v||q.version==v))
+const tag=id=>ws.tags.find(t=>t.id===id)
+const source=id=>ws.sources.find(s=>s.id===id)
+const sources=()=>ws.sources.filter(s=>s.studies?.split(',').includes(study.id))
+const profileName=r=>r.name||'Unattributed'
+const studyIcon=s=>({asia:'globe',macro:'chart',tech:'chip'}[s.id]||'book')
+const isGlobal=()=>['library','pinned','vocabulary'].includes(view)
+async function api(path,data) {
+ const res=await fetch('/api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const obj=await res.json()
+ if(!res.ok)throw Error(obj.error||'Request failed')
+ return obj
+}
+function notify(msg,error=false){
+ const el=$('#toast'); el.hidden=false; el.textContent=msg
+ if(dialog.open&&error){let err=$('.error',dialog);err.textContent=msg;err.scrollIntoView({block:'nearest'});el.hidden=true}
+ clearTimeout(messageTimer);messageTimer=setTimeout(()=>el.hidden=true,4200)
+}
+function modal(title,html,cls=''){
+ dialog.className=cls
+ dialog.innerHTML=`<div class="modalheader"><h2>${e(title)}</h2>${tool('close','close','Close')}</div><div class="modalbody">${html}<div role="alert" class="error"></div></div>`
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+function nav(){
+ side.innerHTML=`<div class="brand"><img src="/mark.svg" alt="">Vox ${tool('menu','close','Close sidebar','','mobile')}</div>
+ <div class="navgroup">${[['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
+ <div class="section">Studies ${tool('newstudy','plus','New Study')}</div>
+ <nav>${ws.studies.map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
+ ${btn('newstudy',icon('plus')+'New Study','','muted')}
+ <div class="bottom"><div class="navgroup">${btn('data',icon('db')+'Workspace data')}${btn('theme',icon(ws.theme==='dark'?'sun':'moon')+(ws.theme==='dark'?'Light theme':'Dark theme'))}</div>
+ <div class="status"><i></i> Local workspace</div></div>`
+ $('header').innerHTML=`${tool('menu','menu','Open sidebar','','mobile')}<label class="search">${icon('search',20)}<input type="search" autocomplete="off" placeholder="Search all sources, speakers and ideas" aria-label="Search all sources" value="${e(filters.q)}"><kbd>Ctrl K</kbd></label><div class="spacer"></div>${btn('import',icon('plus')+'Import source','','primary')}`
+}
+async function reload(sid=study?.id||localStorage.study){
+ ws=await api('workspace')
+ study=ws.studies.find(x=>x.id===sid)||ws.studies[0]
+ document.documentElement.dataset.theme=ws.theme
+ nav(); await render()
+}
+async function go(next,data={}){
+ dialog.close();side.classList.remove('visible');view=next;filters=data;spot={};window.scrollTo(0,0)
+ nav();await render()
+}
+const face=r=>`<span class="face">${e((r.name||'?').split(/ +/).filter(x=>!x.endsWith('.')).slice(0,2).map(x=>x[0]).join(''))}${r.portrait&&ws.media[r.portrait]?.retrieved?`<img loading="lazy" src="/media/${e(r.portrait)}" alt="">`:''}</span>`
+const who=r=>r.speaker?btn('person',face(r)+e(r.name)+(r.uncertain?' ?':''),r.speaker,'who','Public positions for '+r.name):'<small>Unattributed</small>'
+const tagLabel=id=>tag(id)?.label||id
+const chips=r=>r.tags.map(t=>btn('tag',e(tagLabel(t)),t,'chip')).join('')
+const pin=r=>tool('pin','pin',ws.pins.includes(r.id)?'Unpin statement':'Pin statement',r.id,ws.pins.includes(r.id)?'selected':'')
+function tile(r,compact=false){
+ return `<article class="entry"><div class="row">${who(r)}<small>${date(r.published)}</small><div class="spacer"></div>${pin(r)}</div>
+ ${btn('evidence',e(r.headline),r.id,'headline')}
+ ${r.explanation?`<p>${e(r.explanation)}</p>`:''}
+ ${compact?'':`<div class="row wrap">${chips(r)}${r.observations.map(badge).join('')}</div>`}</article>`
+}
+function list(rows,compact=false){return rows.map(r=>tile(r,compact)).join('')||empty('No matching statements. Try a wider filter or import a source.')}
+function filterRows(w){
+ return items.filter(r=>(!w.kind||w.kind===r.kind)&&(!w.source||w.source===r.source)&&(!w.tag||r.tags.includes(w.tag))
+ &&(!w.after||r.published?.slice(0,10)>=w.after)&&(!w.before||r.published?.slice(0,10)<=w.before)
+ &&(!w.issue||r.observations.some(o=>o.issue===w.issue)))
+}
+function showDeck(w,rows) {
+ const choices=group(rows.map(r=>r.source)).map(id=>rows.find(r=>r.source===id&&!r.minor)||rows.find(r=>r.source===id))
+ const idx=((spot[w.id]||0)%choices.length+choices.length)%choices.length,r=choices[idx]
+ if(!r)return empty("No matching passages. Add a source to this Study.")
+ const image=r.visual&&ws.media[r.visual]?.retrieved?r.visual:null
+ return `${image?`<img class="cover ${e(image)}" src="/media/${e(image)}" alt="">`:''}<div class="shade"></div>
+ <div class="deck"><div class="eyebrow">${icon('feed',16)} ${e(w.title||'Source spotlight')}</div>
+ <div class="spacer"></div>${btn('evidence',e(r.headline),r.id,'featuretitle')}<p>${e(r.explanation||r.excerpt)}</p>
+ <div class="row byline">${who(r)}<span>·</span> ${date(r.published)} <span class="kind">${e(r.category)}</span></div>
+ <div class="row foot">${choices.slice(0,10).map((r,i)=>btn('slide','',w.id+'|'+i,'dot '+(i===idx?'on':''),'Show source '+(i+1))).join('')}<div class="spacer"></div>${image?btn('credit','Image credit',image,'tiny'):''}${tool('prev','back','Previous source',w.id)}${tool('next','next','Next source',w.id)}</div></div>`
+}
+const pointRefs=new Map()
+const drill=(html,rows,cls='',title='',ids=null)=>{
+ const key=String(pointRefs.size)
+ pointRefs.set(key,{rows,ids,title})
+ return btn('drill',html,key,cls,title)
+}
+function badge(o){
+ const t=o.status==='expressed'?(o.score>0?'+':'')+o.score:o.status
+ return btn('obs',e(t)+(o.review==='candidate'?' *':''),o.id,'badge '+(o.score==null?'other':'c'+(o.score+2)),issue(o.issue,o.version)?.proposition+' · '+o.rationale)
+}
+function matrix(rows,axis='speaker',selected=null){
+ const points=rows.flatMap(r=>r.observations.filter(o=>!selected||o.issue===selected).map(o=>({r,o})))
+ const axes=group(points.map(({r})=>r[axis]))
+ const issues=group(points.map(({o})=>o.issue+'|'+o.version))
+ if(!issues.length||!axes.length)return empty('No documented positions for this selection.')
+ const abbreviate=r=>axis==='speaker'?profileName(r):axis==='source'?r.title:r[axis]
+ const cell=(k,x)=>{
+  const found=points.filter(({r,o})=>r[axis]===k&&x===o.issue+'|'+o.version)
+  if(!found.length)return '<td><span class="blank" title="No evidence">—</span></td>'
+  const values=group(found.map(({o})=>o.score===null?o.status:String(o.score)))
+  const score=found[0].o.score, many=values.length>1
+  const label=many?'Multiple recorded positions':score==null?values[0]:issue(...x.split('|')).rubric[score]
+  const title=label+' · '+found.length+' observation(s)'
+  return `<td>${drill((many?'var.':score==null?e(values[0].slice(0,4)):((score>0?'+':'')+score))+(found.length>1?' ×'+found.length:'')+(found.some(p=>p.o.review==='candidate')?' *':''),group(found.map(p=>p.r)), 'cell '+(many?'mixed':score==null?'other':'c'+(score+2)),title,found.map(p=>p.o.id))}</td>`
+ }
+ return `<div class="scroll"><table class="matrix"><thead><tr><th>${e(axis)}</th>${issues.map(x=>{let [id,v]=x.split('|'),q=issue(id,v);return `<th>${btn('rubric',e(shortIssue[id]||q.proposition)+(v>1?' v'+v:''),x,'',q.proposition)}</th>`}).join('')}</tr></thead>
+ <tbody>${axes.map(k=>{const r=rows.find(a=>a[axis]===k);return `<tr><th>${axis==='speaker'?who(r):e(abbreviate(r))}</th>${issues.map(x=>cell(k,x)).join('')}</tr>`}).join('')}</tbody></table></div>
+ <div class="legend"><span class="sw c0"></span> Oppose <span class="sw c2"></span> Neutral <span class="sw c4"></span> Support <span>— No evidence</span> ${points.some(p=>p.o.review==='candidate')?'* Candidate':''}</div>
+ <small>${points.filter(p=>p.r[axis]).length} of ${amount(points.length,"observation")} · ${amount(group(points.map(p=>p.r.speaker)).length,"speaker")} · ${amount(group(points.map(p=>p.r.source)).length,"source")} · ${amount(group(points.map(p=>p.r.published?.slice(0,10))).length,"publication date")}</small>`
+}
+
+
+const currentRows=(rows,id)=>rows.filter(r=>r.observations.some(o=>o.id===id))
+function timeline(rows){
+ const points=rows.flatMap(r=>r.observations.map(o=>({r,o}))).sort((a,b)=>(a.r.published||'9999').localeCompare(b.r.published||'9999'))
+ return `<div class="timeline">${points.map(({r,o})=>`<div class="event"><small>${date(r.published)}</small>${badge(o)}<div>${btn('evidence',e(r.headline),r.id,'headline')}<small>${e(profileName(r))} · ${e(shortIssue[o.issue]||issue(o.issue,o.version).proposition)} v${o.version}</small></div></div>`).join('')||empty('No positions yet.')}</div>`
+}
+function feedList(){
+ const feeds=ws.feeds.filter(f=>f.study===study.id)
+ return feeds.map(f=>`<div class="row"><b>${e(f.title)}</b>${tool('refresh','time','Refresh feed',f.id)}${tool('unfeed','close','Disconnect feed',f.id)}</div><small>${e(f.error||f.refreshed||'Ready for first refresh')}</small>
+ ${ws.headlines.filter(a=>a.feed===f.id).map(a=>`<p>${link(a.url,a.title)} ${tool('clip','plus','Save link',ws.headlines.indexOf(a))}<small>${date(a.published)}</small></p>`).join('')}`).join('')+
+ (!feeds.length?'<p>Connect a permitted RSS or Atom feed. Headlines update only when you refresh.</p>':'')+btn('feed',icon('plus')+'Add feed','','outline')
+}
+function widgetBody(w,rows){
+ const t=w.type
+ if(t==='sources')return showDeck(w,rows)
+ if(t==='news')return feedList()
+ if(t==='heatmap'||t==='cohorts')return matrix(rows,w.axis||(t==='cohorts'?'category':'speaker'),w.issue)
+ if(t==='timeline')return timeline(rows)
+ if(t==='details'){
+  let side=rows.filter(r=>r.minor)
+  return `<div class="observed">${side.slice(0,3).map(r=>`<article>${btn('evidence',e(r.headline),r.id,'headline')}<small>${e(profileName(r))} <span>·</span> ${date(r.published)}</small></article>`).join('')||empty('Mark a statement as overlooked to collect it here.')}</div>${side.length?drill('View all '+side.length+' details '+icon('arrow',16),side,'textlink','Overlooked details'):''}`
+ }
+ if(t==='insights'){
+  let ideas=rows.filter(r=>!r.minor&&r.kind!=='unclassified')
+  // Prefer additional voices over repeating the front page.
+  if(ideas.length>2)ideas=ideas.slice(1).concat(ideas[0])
+  const seen=new Set()
+  ideas=ideas.map(r=>{const repeat=seen.has(r.speaker);seen.add(r.speaker);return {r,repeat}}).sort((a,b)=>a.repeat-b.repeat).map(o=>o.r)
+  return list(ideas.slice(0,3),true)+(ideas.length>3?drill('All insights '+icon('arrow',16),ideas,'textlink','Expert insights'):'')
+ }
+ if(t==='debate'){
+  const sorted=[...rows].sort((a,b)=>(a.observations[0]?.score??0)-(b.observations[0]?.score??0))
+  const chosen=group([sorted[0],sorted.at(-1)])
+  return (w.issue?`<small>${e(issue(w.issue)?.proposition)}</small>`:'')+list(chosen,true)
+ }
+ if(t==='notes'||t==='questions')return `<div class="notes">${t==='questions'?(w.body||'').split('\n').filter(Boolean).map(s=>`<p>${text(s)}</p>`).join(''):text(w.body||'')}</div>${btn('editwidget',icon('edit',15)+'Edit '+(t==='notes'?'notes':'questions'),w.id,'textlink')}`
+ if(t==='tags'){
+  const counts={}
+  for(const r of rows)for(const tid of r.tags)counts[tid]=(counts[tid]||0)+1
+  return `<div class="cloud">${Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,18).map(([id,n])=>btn('tag',e(tagLabel(id))+' <b>'+n+'</b>',id,'chip')).join('')||empty('No topics yet.')}</div>`
+ }
+ if(t==='pairs'){
+  const ids=new Set(rows.map(r=>r.id))
+  const pairs=results.analysis.pairs.map(p=>({...p,ids:p.ids.filter(id=>ids.has(id))})).filter(p=>p.ids.length).sort((a,b)=>b.ids.length-a.ids.length).slice(0,8)
+  return `<small>Shared statements out of ${rows.length}</small>${pairs.map(p=>drill(`<span>${e(tagLabel(p.a))} <i>×</i> ${e(tagLabel(p.b))}</span><b>${p.ids.length}</b>`,rows.filter(r=>p.ids.includes(r.id)),'pair','Shared statements')).join('')||empty('No co-occurring tags.')}`
+ }
+ return rows.slice(0,9).map(r=>btn('evidence',`<q>${e(r.excerpt)}</q><small>${e(profileName(r))} · ${e(r.title)}</small>`,r.id,'passage')).join('')||empty('No passages here yet.')
+}
+function widget(w){
+ let [symbol,title]=headings[w.type],feature=w.type==='sources'
+ let rows=filterRows(w)
+ return `<section class="widget w${w.size||1} ${w.type} ${feature&&rows.length?'feature':''}" data-widget="${e(w.id)}">
+ <div class="widgettitle" draggable="true">
+ ${feature&&rows.length?'':`<h3>${icon(symbol)}${e(w.title||title)}${w.pinned?icon('pin',14):''}</h3>`}
+ <div class="spacer"></div>${['heatmap','cohorts'].includes(w.type)?btn('axis',e(w.axis||(w.type==='heatmap'?'speaker':'category'))+' ⌄',w.id,'axis'):''}
+ <span class="handle">${icon('grip',16)}</span>${tool('editwidget','more','Edit '+(w.title||title),w.id)}</div>
+ <div class="widgetbody">${widgetBody(w,rows)}</div></section>`
+}
+function sourceCard(s){
+ const isNew=Date.now()-Date.parse(s.ingested)<86400000
+ return `<div class="srcrow">${s.visual&&ws.media[s.visual]?.retrieved?`<img src="/media/${e(s.visual)}" alt="">`:`<span class="fileicon">${icon('book',25)}</span>`}
+ <div><small>${e(s.category)} · ${date(s.published)} ${isNew?'<b class="new">New</b>':''}</small>${btn('source',e(s.title),s.id,'headline')}
+ <p>${e(s.synopsis)}</p><small>${e(s.author||'Unknown author')} · ${s.passages} passages · Recorded ${date(s.ingested)}</small></div>${tool('source','next','Open source',s.id)}</div>`
+}
+function library(){
+ const selected=group(items.map(r=>r.source))
+ const matches=items.filter(r=>view!=='pinned'||ws.pins.includes(r.id))
+ if(view==='pinned'||filters.q)return `<div class="panel">${list(matches)}${results.metadata?.length?`<h3>Source matches</h3>${results.metadata.map(source).filter(Boolean).map(sourceCard).join('')}`:''}</div>`
+ let all=view==='library'?ws.sources:sources()
+ if(Object.keys(filters).length)all=all.filter(s=>selected.includes(s.id)||!s.passages&&s.id===filters.source)
+ return `<div class="panel">${all.map(sourceCard).join('')||empty('No matching sources. Import a transcript or link.')}</div>`
+}
+function explorer(){
+ return `<div class="panel"><div class="row wrap"><input class="grow" id="findtag" placeholder="Find a tag or alias" autocomplete="off">${btn('candidates','Proposals · '+ws.pending.length,'','outline')}${btn('issues','Issue registry','','outline')}</div><div id="tagtree">${tagTree('')}</div></div>`
+}
+function tagTree(q){
+ return ws.tags.filter(t=>t.kind==='domain').map(root=>{
+  let families=ws.tags.filter(t=>t.parent===root.id).map(f=>{
+   let topics=ws.tags.filter(t=>t.parent===f.id)
+   let filtered=topics.filter(t=>[root,f,t].some(x=>(x.label+' '+x.aliases.join(' ')).toLowerCase().includes(q)))
+   if(q&&!filtered.length)return ''
+   return `<div class="family">${btn('taginfo',e(f.label),f.id,'headline')}<div class="cloud">${filtered.map(t=>btn('taginfo',e(t.label)+' <b>'+(results.tags[t.id]||0)+'</b>',t.id,'chip')).join('')}</div></div>`
+  }).join('')
+  return families?`<details ${q?'open':''}><summary>${e(root.label)}</summary>${btn('taginfo','Explore domain',root.id,'textlink')}${families}</details>`:''
+ }).join('')||empty('No matching topics.')
+}
+async function render(){
+ const seq=++request, global=isGlobal(),focus=view==='pinned'?{pinned:1}:global?{}:{study:study.id}
+ for(const b of side.querySelectorAll('[data-act=view],[data-act=study]'))b.classList.toggle('chosen',b.dataset.act==='study'?!global&&b.dataset.val===study.id:b.dataset.val===view)
+ const result=await api('search?'+queryString({...focus,...filters}))
+ if(request!==seq)return
+ results=result;items=result.items;pointRefs.clear()
+ const counts=results.analysis.coverage
+ const [title,desc]=global?({library:['Source library',filters.q?result.total+' matching statements':ws.sources.length+' sources across all Studies'],pinned:['Pinned evidence','Your saved statements across Studies.'],vocabulary:['Tag explorer',ws.tags.length+' approved terms · Select a topic to explore its relationships.']})[view]:[study.name,study.description]
+ document.title=title+' · Vox'
+ const tabs=[['board','Study'],['sources','Sources',sources().length],['positions','Positions',counts.n],['notes','Notes']]
+ const editing=['board','notes'].includes(view)
+ const filterCount=Object.values(filters).filter(Boolean).length
+ const content=editing?`<div class="grid">${study.widgets.filter(w=>view!=='notes'||['questions','notes'].includes(w.type)).sort((a,b)=>(b.pinned||0)-(a.pinned||0)).map(widget).join('')||empty('Add a widget to start this Study.')}</div>`:
+ view==='positions'?`<div class="panel"><div class="row wrap"><h3>Public positions in this corpus</h3><div class="spacer"></div>${btn('issues','Issue registry','','outline')}${btn('export',icon('download')+'Export','','outline')}</div>
+ <p>Each observation belongs to one statement. Scores follow the issue’s rubric. Cells with multiple positions retain each point. Select a cell to see the passages.</p>${matrix(items)}<h3>Position timeline</h3>${timeline(items)}<h3>Source categories</h3>${matrix(items,'category')}<h3>Documented organizations</h3>${matrix(items,'organization')}<p>Based on the selected corpus. Organizations require explicit source context. This collection emphasizes US public institutions and does not measure public opinion.</p></div>`:view==='vocabulary'?explorer():library()
+ area.innerHTML=`<div class="heading"><div><h1>${e(title)}${global?'':tool('editor','more','Study settings')}</h1><p>${e(desc)}</p></div>
+ <div class="actions">${global?'':tool('history','time','Study history','','outline')}${editing?btn('addwidget',icon('plus',17)+'Add widget','','outline'):view==='library'?btn('export',icon('download')+'Export','','outline'):''}</div></div>
+ ${global&&view==='vocabulary'?'':`<div class="tabs">${global?'<b>'+e(filters.q?'Search results':filters.tag?tagLabel(filters.tag):'All sources')+'</b>':tabs.map(([id,label,n])=>btn('view',label+(n!==undefined?' <span>'+n+'</span>':''),id,id===view?'active':'')).join('')}<div class="spacer"></div>
+ ${filterCount?btn('clear','Clear '+filterCount,'','textlink'):''}${tool('filters','sliders','Filters','','filter '+(filterCount?'selected':''))}${btn('filters','Filters','','labelBtn')}</div>`}
+ ${results.partial?`<p class="notice">Showing ${items.length} of ${result.total} statements. Charts describe this page. ${btn('morepage','Next page')} ${btn('clear','Reset filters')}</p>`:''}${content}`
+}
+
+
+const field=(label,name,value='',type='text',extra='')=>`<label>${e(label)}<input name="${name}" type="${type}" value="${e(value)}" ${extra}></label>`
+const ta=(label,name,value='',rows=4,extra='')=>`<label>${e(label)}<textarea rows="${rows}" name="${name}" ${extra}>${e(value)}</textarea></label>`
+const check=(title,name,on=false)=>`<label class="checkbox"><input type="checkbox" name="${name}" ${on?'checked':''}>${e(title)}</label>`
+const select=(label,name,opts,value='',blank='Any')=>`<label>${e(label)}<select name="${name}">${blank===null?'':`<option value="">${e(blank)}</option>`}${opts.map(o=>{let [v,t]=Array.isArray(o)?o:[o,o];return `<option value="${e(v)}" ${String(v)===String(value)?'selected':''}>${e(t)}</option>`}).join('')}</select></label>`
+const form=(name,content,label='Save')=>`<form data-name="${name}">${content}<div class="row actions"><button class="primary">${e(label)}</button>${btn('close','Cancel','','outline')}</div></form>`
+const allTags=()=>ws.tags.map(t=>[t.id,t.label])
+const issueOpts=()=>ws.issues.map(q=>[q.id+'|'+q.version,q.proposition+' · v'+q.version])
+const studyOpts=()=>ws.studies.map(s=>[s.id,s.name])
+const fields=(v,isWidget=false)=>`<div class="columns">
+ ${select('Topic','tag',allTags(),v.tag)}${select('Statement type','kind',ws.kinds,v.kind)}
+ ${select('Source','source',(isGlobal()&&!isWidget?ws.sources:sources()).map(s=>[s.id,s.title]),v.source)}
+ ${select('Issue','issue',ws.issues.map(q=>[q.id,q.proposition]),v.issue)}
+ ${field('Published from','after',v.after,'date')}${field('Through','before',v.before,'date')}
+ ${isWidget?'':select('Category','category',group(ws.sources.map(s=>s.category)),v.category)+select('Review','review',['candidate','reviewed'],v.review)}</div>`
+function observationFields(o={}){
+ return `<div class="obsfields">${select('Issue and rubric','rubric',issueOpts(),o.issue?o.issue+'|'+o.version:'','No observation')}
+ <div id="scope"></div><div class="columns">${select('Status','status',ws.statuses,o.status||'abstain',null)}
+ ${select('Ordinal','score',Object.entries(issue('care').rubric),o.score??'','Unscored')}</div>
+ ${field('Conditions or qualifications','qualifier',o.qualifier)}${ta('Evidence-based rationale','rationale',o.rationale,2)}</div>`
+}
+function syncRubric(){
+ let select=$('[name=rubric]',dialog)
+ if(!select)return
+ const q=select.value&&issue(...select.value.split('|'))
+ $('#scope').textContent=q?q.scope:''
+ const score=$('[name=score]',dialog)
+ score.disabled=$('[name=status]',dialog).value!=='expressed'
+ if(q)for(const opt of score.options)if(opt.value)opt.textContent=opt.value+' · '+q.rubric[opt.value]
+}
+function getObservation(d){
+ if(!d.rubric)return null
+ const [issue,version]=d.rubric.split('|')
+ return {issue,version:+version,status:d.status,score:d.status==='expressed'?d.score:null,rationale:d.rationale,qualifier:d.qualifier}
+}
+function position(o,editable=true){
+ const q=issue(o.issue,o.version)
+ return `<div class="position"><div class="row">${badge(o)}<b>${e(q.proposition)}</b></div>
+ <p>${e(o.rationale)}</p>${o.qualifier?`<p>Conditions · ${e(o.qualifier)}</p>`:''}
+ <small>${e(o.review)} · v${o.version} · ${e(o.method)} · ${date(o.extracted)}</small>
+ ${btn('rubric','Read rubric',o.issue+'|'+o.version,'textlink')} ${editable?btn('correct','Review or correct',o.id,'textlink'):''}</div>`
+}
+let current=null
+async function evidence(id){
+ const r=current=await api('statement?id='+encodeURIComponent(id))
+ const a=r.passages.find(p=>p.id===r.passage)
+ const before=a.body.slice(0,[...a.body].slice(0,r.offset).join('').length)
+ const after=a.body.slice(before.length+r.quote.length)
+ const old=r.history.filter(o=>!r.observations.some(x=>x.id===o.id))
+ modal('Evidence',`<small>${e(r.kind)} · ${r.minor?'Overlooked · ':''}${date(r.published)} ${pin(r)}</small>
+ <h2 class="serif">${e(r.headline)}</h2><p>${e(r.explanation)}</p>
+ <div class="row">${who(r)} ${link(r.url)}</div>
+ ${r.uncertain?`<p class="notice">Unverified speaker or automated attribution. ${btn('confirm','Confirm speaker',r.id,'textlink')}</p>`:''}
+ <blockquote><small>${e(r.title)} · Passage ${r.seq} ${a.start_ms==null?'':time(a.start_ms)+' – '+time(a.end_ms)}</small>${e(before)}<mark>${e(r.quote)}</mark>${e(after)}</blockquote>
+ <small>${e(r.meta.origin)} · ${e(r.meta.availability)} · ${e(r.caveat||'Attributed statement. Verification is separate.')}</small>
+ <div class="row wrap">${chips(r)}</div>
+ ${r.observations.map(o=>position(o)).join('')}
+ ${old.length?`<details><summary>Superseded observations · ${old.length}</summary>${old.map(o=>position(o,false)).join('')}</details>`:''}
+ ${r.links.map(l=>btn('evidence',e(l.a===id?l.relation:'Incoming · '+l.relation)+' · '+e(l.headline),l.id,'textlink')).join('')}
+ <div class="row wrap">${btn('annotate',icon('plus')+'Add statement',id,'outline')}${btn('source','Open source',r.source,'outline')}${btn('transcript','Read local text',r.source,'outline')}</div>
+ <details><summary>Adjacent passages</summary>${r.passages.map(p=>`<p><b>${e(p.name)}</b> ${e(p.body)}</p>`).join('')}</details>
+ <details><summary>Provenance and original labels</summary><pre>${e(JSON.stringify({...r,passages:undefined},null,2))}</pre></details>
+ <div class="row wrap">${[r.visual,r.portrait].filter(Boolean).map(i=>btn('credit',e(ws.media[i]?.credit),i,'tiny')).join('')}</div>`,'wide')
+}
+async function showSource(id){
+ const s=source(id), rr=await api('search?'+queryString({source:id,limit:500}))
+ modal('Source',`<h2 class="serif">${e(s.title)}</h2><p>${e(s.synopsis)}</p><small>${e(s.author)} · ${e(s.category)} · ${date(s.published)} · Recorded ${date(s.ingested)}</small><p>${e(s.rights)} · ${e(s.availability)}</p>
+ <div class="row wrap">${link(s.url)} ${btn('transcript','Local text',id,'outline')}${btn('package','Original package',id,'outline')}${btn('linkstudy','Link to Study',id,'outline')}</div>
+ ${!s.passages?btn('importlink','Add transcript',id,'primary'):''}
+ <details><summary>Source details</summary><pre>${e(JSON.stringify(s,null,2))}</pre></details>
+ ${rr.partial?'First 500 statements. Use search to narrow.':''}${list(rr.items)}`,'wide')
+}
+function editor(w){
+ editId=w.id
+ const notes=['notes','questions'].includes(w.type)
+ modal('Edit '+headings[w.type][1],form('widget',
+ field('Widget title','title',w.title||headings[w.type][1])+
+ (notes?ta('One paragraph per line · **bold** or *italic*','body',w.body,7):fields(w,true))+
+ `<div class="columns">${select('Width','size',[[1,'One column'],[2,'Two columns'],[3,'Full width']],w.size||1,null)}
+ ${select('Position','index',study.widgets.map((a,i)=>[i,(i+1)+' · '+(a.title||headings[a.type][1])]),study.widgets.indexOf(w),null)}</div>
+ ${check('Pin at the top','pinned',w.pinned)}`,'Save widget')+btn('remove','Remove widget',w.id,'danger'))
+}
+async function save(doc){
+ const next=await api('study',doc)
+ dialog.close();await reload(next.id);notify('Study saved')
+}
+function openImport(mode='text',s={}){
+ draft=null
+ const tabs=[['text','Text or subtitles'],['url','Source URL'],['json','Agent package'],['feed','RSS / Atom']]
+ let top=`<div class="tabs smalltabs">${tabs.map(([id,label])=>btn('import',label,id,mode===id?'active':'')).join('')}</div>`
+ const json=mode==='json'
+ const file=`<label class="file">${icon('upload')} Choose a ${json?'JSON':'TXT, MD, SRT or VTT'} file<input type="file" id="upload" accept="${json?'.json':'.txt,.md,.srt,.vtt'}"></label>`
+ const assist=`<div class="row wrap">${btn('example','Load Powell example','','outline')}${btn('template','Copy template','','outline')} ${link('/protocol','Protocol')}</div>`
+ const meta=field('Source title','title',s.title,'text','required')+`<div class="columns">${field('Author or channel','author',s.author)}${field('Publication date','published',s.published?.slice(0,10),'date')}</div>`+
+ field('Source URL','url',s.url,'url',mode==='url'?'required':'')+`<details><summary>Attribution, language and rights</summary><div class="columns">${field('Category','category',s.category||'Transcript')}${field('Language','language','en')}${field('Transcript origin','origin',s.origin||'Owner supplied')}${field('Availability','availability')}${field('Rights','rights',s.rights||'Local only')}${field('Retrieval date','retrieved','','date')}</div>${ta('Synopsis','synopsis',s.synopsis,2)}${field('Source tags','tags','','text','list="terms"')}</details>`
+ const inputs=mode==='feed'?field('Feed name','title','','text','required')+field('HTTPS feed','url','','url','required')+check('I have permission to use this feed. Refresh manually.','permitted'):
+ json?file+ta('Paste a Vox package','raw','',9,'required')+assist:
+ mode==='url'?'<p>Save the original link and metadata. Paste permitted text below to enable passage search. Vox does not scrape the site.</p>'+meta+ta('Optional transcript','raw','',4):
+ file+ta('Paste transcript or text','raw','',5,'required placeholder="Speaker: What I noticed was…"')+meta+field('Default speaker for unlabeled lines','speaker')
+ modal('Import source',top+form('import',`<input type="hidden" name="mode" value="${mode}"><input type="hidden" name="format" value="txt">${select('Add to Study','study',studyOpts(),study.id,null)}${inputs}<div id="preview"></div>`,mode==='feed'?'Save feed':'Preview import'),'wide')
+}
+async function submitImport(d,f){
+ const {mode,study:sid,format,raw,...meta}=d
+ if(mode==='feed'){await api('feed',{...meta,study:sid,permitted:!!meta.permitted});dialog.close();await reload(sid);return notify('Feed saved. Use News feeds to refresh.')}
+ const box=$('#preview')
+ if(draft){
+  const result=await api('import',draft)
+  dialog.close();view='sources';filters={};await reload(sid)
+  notify(result.duplicate?'Already in library · linked to Study':'Source imported')
+  await showSource(result.id);return
+ }
+ const data=mode==='json'?JSON.parse(raw.trim().replace(/^~~~(?:json)?|~~~$/gi,'').replace(/^\x60{3}(?:json)?|\x60{3}$/gi,'')):{source:meta,format,transcript:raw}
+ data.studies=[sid]
+ const p=await api('preview',data)
+ draft=data
+ box.innerHTML=`<div class="preview"><h3>${e(p.title)}</h3>${p.duplicate?'':`<p>${p.passages} passages · ${p.statements} statements · ${p.observations} candidate observations</p><b>${e(p.tags.join(' · '))}</b>${p.proposals.length?`<p>Needs review · ${e(p.proposals.join(', '))}</p>`:''}${p.preview.map(a=>`<p>${e(a.speaker||'Unknown')} ${time(a.start_ms)} — ${e(a.text)}</p>`).join('')}`}
+ ${p.warnings.map(x=>`<p class="notice">${e(x)}</p>`).join('')}</div>`
+ $('button.primary',f).textContent=p.duplicate?'Link existing source':'Confirm import'
+ box.scrollIntoView({block:'center'})
+}
+
+
+function showTag(id){
+ const t=tag(id)
+ modal(t.label,`<p>${e(t.definition)}</p><small>${e(t.kind)} · ${e(t.aliases.join(' · '))}</small>
+ <div class="row wrap">${btn('tag','Search this topic',id,'primary')}
+ ${t.parent?btn('taginfo','↑ '+e(tagLabel(t.parent)),t.parent,'outline'):''}</div>
+ ${t.related.map(([rel,other])=>btn('taginfo',e(rel+' · '+tagLabel(other)),other,'chip')).join('')}
+ <details><summary>Edit tag</summary>${form('tag',field('Tag ID','id',id,'text','readonly')+ta('Definition','definition',t.definition,2)+field('Additional aliases, comma separated','aliases'))}</details>
+ <details><summary>Merge and redirect</summary><p>Move evidence to the destination. The old name becomes an alias. Back up first.</p>${form('merge',field('Tag ID','id',id,'text','readonly')+select('Destination','target',allTags().filter(([i])=>i!==id),'','Select a tag')+check('Redirect this topic permanently','confirm'),'Merge tags')}</details>`)
+}
+async function action(a,v,b){
+ const widget=study.widgets.find(w=>w.id===v)
+ switch(a){
+ case 'close':dialog.close();break
+ case 'menu':side.classList.toggle('visible');break
+ case 'study':study=ws.studies.find(x=>x.id===v);localStorage.study=v;await go('board');break
+ case 'view':await go(v);break
+ case 'clear':await go(view);break
+ case 'morepage':await go(view,{...filters,offset:(results.offset+items.length)%results.total});break
+ case 'theme':await api('theme',{value:ws.theme==='dark'?'light':'dark'});await reload();break
+ case 'import':openImport(v||'text');break
+ case 'importlink':openImport('text',source(v));break
+ case 'clip':openImport('url',ws.headlines[+v]);break
+ case 'feed':openImport('feed');break
+ case 'refresh':{
+  b.disabled=true
+  const res=await api('refresh',{id:v});await reload();notify(res.problem||res.count+' headlines');break
+ }
+ case 'unfeed':await api('unfeed',{id:v});await reload();break
+ case 'example':{
+  const txt=await (await fetch('/example')).text()
+  $('[name=raw]',dialog).value=txt;invalidate();break
+ }
+ case 'template':{
+  const txt=await (await fetch('/template')).text()
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch{$('[name=raw]',dialog).value=txt;invalidate()}
+  break
+ }
+ case 'newstudy':case 'editor':{
+  const s=a==='newstudy'?{}:study
+  modal(s.id?'Study settings':'New Study',form(s.id?'editor':'newstudy',field('Name','name',s.name,'text','required maxlength="90"')+ta('Description','description',s.description,2)+field('Topics, comma separated','tags',s.tags?.join(', ')),s.id?'Save Study':'Create Study'));break
+ }
+ case 'filters':modal('Filter this view',form('filters',fields(filters)+field('Search words','q',filters.q),'Apply filters'));break
+ case 'history':{
+  const revisions=await api('history?study='+study.id)
+  modal('Study history',`<p>Restore a layout, title and notes as a new revision. Library sources stay linked.</p>${revisions.map((rev,i)=>`<div class="srcrow"><div><b>${e(JSON.parse(rev.document).name)}</b><small>${e(rev.edited)}</small></div>${i?btn('restore','Restore',rev.id,'outline'):'Current'}</div>`).join('')}`);break
+ }
+ case 'restore':await api('restore-study',{id:study.id,revision:study.revision,from:v});dialog.close();await reload();break
+ case 'addwidget':modal('Add widget',`<div class="chooser">${ws.widgets.map(t=>btn('add',icon(headings[t][0])+headings[t][1],t,'outline')).join('')}</div>`);break
+ case 'add':{
+  const w={type:v,size:['sources','heatmap','cohorts'].includes(v)?2:1}
+  if(view==='notes'&&!['notes','questions'].includes(v))view='board'
+  await save({...study,widgets:[...study.widgets,w]});area.lastElementChild.lastElementChild?.scrollIntoView({block:'center'});break
+ }
+ case 'editwidget':editor(widget);break
+ case 'remove':await save({...study,widgets:study.widgets.filter(w=>w.id!==v)});break
+ case 'axis':editId=v;modal('Compare by',form('axis',select('Rows','axis',['speaker','category','organization','source'],widget.axis||(widget.type==='heatmap'?'speaker':'category'),null)));break
+ case 'prev':case 'next':case 'slide':{
+  const [key,index]=v.split('|');spot[key]=a==='slide'?+index:(spot[key]||0)+(a==='prev'?-1:1)
+  const w=study.widgets.find(x=>x.id===key)
+  $('.widgetbody',b.closest('section')).innerHTML=showDeck(w,filterRows(w));break
+ }
+ case 'data':modal('Workspace data',`<p>Saved locally in SQLite. Backups contain your research and notes. Media is cached separately.</p>
+ <div class="row wrap">${btn('backup',icon('db')+'Create backup','','primary')}${btn('export','Export selection','','outline')}${btn('issues','Issue registry','','outline')}</div>
+ <p id="saved"></p><details><summary>Demonstration corpus</summary><p>The starting collection emphasizes US public institutions. Selected speeches, interviews and documents illustrate distinct views and technical details. All excerpts have original links. Coverage is incomplete.</p></details>
+ <details><summary>Illustrations and portraits</summary>${Object.entries(ws.media).map(([id,m])=>btn('credit',e(m.credit),id,'textlink')).join('<br>')}</details>
+ <details><summary>Recovery</summary><p>Close Vox before restoring. From the checkout use python -m vox restore followed by the quoted backup path. A rollback copy is made first.</p></details>`);break
+ case 'backup':$('#saved').textContent='Saved to '+(await api('backup',{})).saved;break
+ case 'export':modal('Export observations',`<p>Current Study or library selection, across all result pages. Exports contain local text. Check rights before sharing.</p>${[['json','JSON including lineage'],['csv','Observations CSV'],['summary','Summary CSV'],['pairs','Tag pairs CSV']].map(([format,l])=>`<a class="download" download href="/api/export?${e(queryString({...filters,study:isGlobal()?'':study.id,pinned:view==='pinned'?1:'',format}))}">${icon('download')} ${l}</a>`).join('')}`);break
+ case 'credit':{
+  const m=ws.media[v];modal('Visual credit',`<p>${e(m.credit)}</p><p>${e(m.license)}</p>${link(m.page,'Attribution')} · ${link(m.url,'Image')}<p>Retrieved · ${e(m.retrieved||'Not cached')}</p>`);break
+ }
+ case 'source':await showSource(v);break
+ case 'linkstudy':editId=v;modal('Link to another Study',form('link',select('Study','study',studyOpts(),study.id,null),'Link source'));break
+ case 'package':case 'transcript':{
+  const data=await api(a+'?source='+v)
+  modal(a==='package'?'Original import':'Original text',`<pre>${e(a==='package'?JSON.stringify(data,null,2):data.body||'Link only. Add a permitted transcript to inspect text.')}</pre>`,'wide');break
+ }
+ case 'drill':{
+  const {rows,ids,title}=pointRefs.get(v)
+  modal(title,`<p>${ids?ids.length+' observations · ':''}${rows.length} statements · ${group(rows.map(r=>r.source)).length} sources</p>${rows.map(r=>tile(r,true)+(ids?r.observations.filter(o=>ids.includes(o.id)).map(o=>position(o)).join(''):'')).join('')}`,'wide');break
+ }
+ case 'obs':{
+  const r=currentRows(items,v)[0]
+  if(r)await evidence(r.id)
+  else await evidence((await api('search?observation='+v)).items[0].id)
+  break
+ }
+ case 'evidence':await evidence(v);break
+ case 'pin':await api('pin',{id:v,value:!ws.pins.includes(v)});await reload();if(dialog.open)await evidence(v);break
+ case 'person':{
+  const out=await api('search?person='+v), rows=out.items,r=rows.find(x=>x.organization)||rows[0]
+  modal(profileName(r),`<p>${e(r.role||'Public context unavailable')} ${e(r.organization)} · ${date(r.published)} ${link(r.evidence,'Context')}</p>
+   <details open><summary>Public positions in this corpus</summary>${matrix(rows)}${timeline(rows)}</details>
+   <details><summary>Statements · ${out.total}</summary>${list(rows)}</details>${out.partial?'Showing first 1,500.':''}`,'wide');break
+ }
+ case 'confirm':modal('Confirm attribution',form('confirm',field('Speaker name','name',current.name,'text','required')+select('Use an existing identity only if verified','speaker_id',ws.people.map(p=>[p.identity_key,p.name+' · '+p.identity_key]),'','New identity')));break
+ case 'annotate':{
+  const r=current
+  modal('Add a statement',form('annotate',ta('Exact quote from this passage','quote',r.passages.find(x=>x.id===r.passage).body,4,'required')+
+   field('Headline','headline','','text','required')+ta('Explanation','explanation','',2)+select('Evidence type','kind',ws.kinds,'reported observation',null)+field('Caveat','caveat')+
+   field('Topics, comma separated','tags',r.tags.map(tagLabel).join(', '),'text','list="terms"')+`<datalist id="terms">${ws.tags.map(t=>`<option value="${e(t.label)}">`).join('')}</datalist>`+
+   check('Overlooked detail','minor')+select('Relation to original statement','relation',['supports','qualifies','contradicts','corrects','related'],'','None')+observationFields(),'Save statement'),'wide');syncRubric();break
+ }
+ case 'correct':{
+  let o=current?.history.find(x=>x.id===v)
+  if(!o){const hit=(await api('search?observation='+v)).items[0];current=await api('statement?id='+hit.id);o=current.history.find(x=>x.id===v)}
+  selectedObs=o
+  modal('Review observation',form('correct',`<blockquote>${e(current.quote)}</blockquote><p>This preserves the previous record. Select abstain to withdraw an unsupported score.</p>${observationFields(o)}`,'Save reviewed observation'));syncRubric();break
+ }
+ case 'tag':await go('library',{tag:v});break
+ case 'taginfo':showTag(v);break
+ case 'candidates':modal('Proposed topics',ws.pending.map(c=>btn('approve',e(c.raw),c.term,'outline')).join('')||empty('No proposals awaiting review.'));break
+ case 'approve':editId=v;modal('Review proposal',form('approve',field('Name','label',ws.pending.find(c=>c.term===v).raw)+ta('Definition','definition','',2)+select('Parent','parent',allTags())+select('Or map to an existing term','target',allTags(),'','Create new term'),'Approve'));break
+ case 'issues':modal('Issue registry',btn('newissue',icon('plus')+'Define issue','','outline')+ws.issues.map(q=>btn('rubric',e(q.proposition)+' · v'+q.version,q.id+'|'+q.version,'download')).join(''));break
+ case 'rubric':{
+  const q=issue(...v.split('|'))
+  modal('Issue rubric',`<small>${e(q.domain)} · ${e(q.id)} · v${q.version}</small><h2>${e(q.proposition)}</h2><p>${e(q.scope)}</p>${[-2,-1,0,1,2].map(n=>`<p><span class="badge c${n+2}">${n}</span> ${e(q.rubric[n])}</p>`).join('')}<p>Conditional, ambiguous, quoted, sarcastic, contradictory, unknown and abstained records have no numeric score.</p>${btn('newissue','New rubric version',v,'outline')}`);break
+ }
+ case 'newissue':{
+  const q=v?issue(...v.split('|')):{rubric:issue('care').rubric}
+  modal('Define an issue',form('issue',field('Stable ID','id',q.id,'text',v?'readonly':'required')+field('Question or proposition','proposition',q.proposition,'text','required')+field('Domain','domain',q.domain)+ta('Scope and exclusions','scope',q.scope,2)+field('Language aliases','aliases',q.aliases?.join(', '))+[-2,-1,0,1,2].map(n=>field('Level '+n,'level'+n,q.rubric[n])).join('')+field('Valid from','valid_from',q.valid_from,'date')+field('Through','valid_to',q.valid_to,'date'),'Save new version'));break
+ }
+ }
+}
+
+async function submit(f){
+ const data=Object.fromEntries(new FormData(f)),name=f.dataset.name
+ if(name==='import')return submitImport(data,f)
+ if(name==='filters')return go(view,Object.fromEntries(Object.entries(data).filter(([,v])=>v)))
+ if(name==='newstudy'||name==='editor'){
+  const doc={...data,tags:data.tags.split(',').map(t=>t.trim()).filter(Boolean)}
+  if(name==='editor')return save({...study,...doc})
+  const next=await api('study',{...doc,widgets:[{type:'sources',size:2},{type:'details'},{type:'insights'},{type:'heatmap',size:2},{type:'notes'},{type:'timeline',size:2}]})
+  view='board';filters={};localStorage.study=next.id;dialog.close();return reload(next.id)
+ }
+ if(name==='widget'||name==='axis'){
+  const widgets=structuredClone(study.widgets),index=widgets.findIndex(w=>w.id===editId)
+  if(name==='axis')widgets[index].axis=data.axis
+  else{
+   const {index:to,size,pinned,...rest}=data
+   const [w]=widgets.splice(index,1)
+   widgets.splice(+to,0,{...w,...rest,size:+size,pinned:!!pinned})
+  }
+  return save({...study,widgets})
+ }
+ if(name==='link')await api('link',{...data,source:editId})
+ if(name==='confirm'){await api('profile',{...data,passage:current.passage});await reload();return evidence(current.id)}
+ if(name==='annotate'){
+  const obs=getObservation(data)
+  const result=await api('statement',{...data,minor:!!data.minor,passage:current.passage,related:data.relation?current.id:null,observations:obs?[obs]:[]})
+  await reload();return evidence(result.id)
+ }
+ if(name==='correct'){await api('correct',{...getObservation(data),supersedes:selectedObs.id});await reload();return evidence(current.id)}
+ if(name==='tag'||name==='approve'||name==='merge'){
+  if(name==='merge'&&(!data.target||!data.confirm))throw Error('Select a destination and confirm the redirect.')
+  if(name==='approve'&&!data.target&&!data.definition.trim())throw Error('Write a definition for the new term.')
+  await api('tag',name==='approve'?{...data,id:editId,approve:true}:data)
+ }
+ if(name==='issue')await api('issue',{...data,aliases:data.aliases.split(',').filter(Boolean),rubric:Object.fromEntries([-2,-1,0,1,2].map(n=>[n,data['level'+n]]))})
+ dialog.close();await reload();notify('Saved')
+}
+function invalidate(){
+ if(!draft)return
+ draft=null
+ $('#preview').innerHTML=''
+ $('form button.primary',dialog).textContent='Preview import'
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button[data-act]')
+ if(!b)return
+ clearTimeout(timer)
+ action(b.dataset.act,b.dataset.val,b).catch(x=>notify(x.message,true))
+})
+document.addEventListener('error',ev=>{if(ev.target.tagName==='IMG')ev.target.hidden=true},true)
+document.addEventListener('submit',async ev=>{
+ ev.preventDefault()
+ if(ev.submitter)ev.submitter.disabled=true
+ try{await submit(ev.target)}catch(x){notify(x.message,true)}finally{if(ev.submitter)ev.submitter.disabled=false}
+})
+document.addEventListener('input',ev=>{
+ const el=ev.target
+ if(el.matches('.search input')){
+  clearTimeout(timer)
+  const q=el.value
+  timer=setTimeout(()=>{view='library';filters=q?{q}:{};render().catch(x=>notify(x.message,true))},180)
+ }
+ if(el.id==='findtag')$('#tagtree').innerHTML=tagTree(el.value.toLowerCase())
+ if(el.closest('[data-name=import]'))invalidate()
+ if(el.name==='status'||el.name==='rubric')syncRubric()
+})
+document.addEventListener('change',async ev=>{
+ if(ev.target.id!=='upload')return
+ const file=ev.target.files[0]
+ if(!file)return
+ if(file.size>10000000)return notify('Choose a file under 10 MB.',true)
+ const f=ev.target.form
+ f.elements.raw.value=await file.text()
+ f.elements.format.value=file.name.split('.').pop().toLowerCase()
+ if(f.elements.namedItem('title')&&!f.elements.namedItem('title').value)f.elements.namedItem('title').value=file.name.replace(/\.[^.]+$/,'')
+ invalidate()
+})
+document.addEventListener('keydown',ev=>{
+ if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&!dialog.open){ev.preventDefault();$('.search input').focus()}
+ if(ev.key==='Escape')side.classList.remove('visible')
+})
+area.addEventListener('dragstart',ev=>{
+ drag=ev.target.closest('.widgettitle')?.parentElement.dataset.widget
+ if(drag)ev.dataTransfer.setData('text/plain',drag)
+})
+area.addEventListener('dragover',ev=>{
+ const target=ev.target.closest('section')
+ if(!drag||!target)return
+ ev.preventDefault();$('.over')?.classList.remove('over');target.classList.add('over')
+})
+area.addEventListener('dragend',()=>{drag=null;$('.over')?.classList.remove('over')})
+area.addEventListener('drop',ev=>{
+ ev.preventDefault()
+ const dest=ev.target.closest('section')?.dataset.widget
+ if(!drag||!dest||dest===drag)return
+ const widgets=structuredClone(study.widgets)
+ const i=widgets.findIndex(w=>w.id===dest)
+ const [w]=widgets.splice(widgets.findIndex(w=>w.id===drag),1)
+ w.pinned=study.widgets[i].pinned;widgets.splice(i,0,w)
+ save({...study,widgets}).catch(x=>notify(x.message,true))
+})
+reload().catch(err=>{area.textContent='Unable to open workspace. '+err.message})

@@ -1,0 +1,49 @@
+{
+  "schema": "vox/1",
+  "source": {
+    "title": "Fictional template · replace me",
+    "author": "Example Forum",
+    "url": null,
+    "published": null,
+    "retrieved": null,
+    "origin": "Owner transcript",
+    "language": "en",
+    "rights": "Local only",
+    "category": "Interview",
+    "synopsis": "A fictional discussion of health care funding."
+  },
+  "method": "Record method and version",
+  "passages": [
+    {
+      "id": "p1",
+      "speaker": "Fictional Speaker",
+      "speaker_id": "example-fictional",
+      "start_ms": 4000,
+      "end_ms": 7500,
+      "text": "We must increase public funding for health care."
+    }
+  ],
+  "statements": [
+    {
+      "id": "s1",
+      "passage": "p1",
+      "headline": "A call for more public financing",
+      "kind": "recommendation",
+      "minor": true,
+      "quote": "We must increase public funding for health care.",
+      "tags": [
+        "Public funding",
+        "Health care"
+      ],
+      "observations": [
+        {
+          "issue": "care",
+          "version": 1,
+          "status": "expressed",
+          "score": 2,
+          "rationale": "Explicitly calls for an increase in public financing."
+        }
+      ]
+    }
+  ]
+}

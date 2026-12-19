@@ -1,0 +1,1 @@
+"""Vox acceptance checks."""

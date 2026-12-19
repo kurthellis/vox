@@ -1,0 +1,1612 @@
+{
+  "feeds": [
+    ["asia", "Bank of Japan · News", "https://www.boj.or.jp/en/rss/whatsnew.xml"],
+    ["macro", "Federal Reserve · Speeches", "https://www.federalreserve.gov/feeds/speeches.xml"],
+    ["tech", "NIST · News", "https://www.nist.gov/news-events/news/rss.xml"],
+    ["tech", "GAO · Watchdog Report", "https://www.gao.gov/podcast/watchdog.xml"]
+  ],
+  "studies": [
+    {
+      "id": "asia",
+      "name": "Asian Geopolitics",
+      "description": "Trade, security and the changing balance of power across the Pacific.",
+      "tags": [
+        "China",
+        "Japan",
+        "Trade",
+        "Geopolitics"
+      ],
+      "widgets": [
+        {
+          "type": "sources",
+          "size": 2
+        },
+        {
+          "type": "details"
+        },
+        {
+          "type": "insights"
+        },
+        {
+          "type": "heatmap",
+          "size": 2
+        },
+        {
+          "type": "debate",
+          "issue": "tpp"
+        },
+        {
+          "type": "tags"
+        },
+        {
+          "type": "questions",
+          "body": "Which supply chains are most exposed to targeted restrictions?\nWhat would count as evidence of a broader economic split?"
+        },
+        {
+          "type": "timeline",
+          "size": 2
+        },
+        {
+          "type": "notes",
+          "body": "**Reading notes**\nSelect a headline for the cited passage. Record your interpretation here."
+        },
+        {
+          "type": "pairs"
+        },
+        {
+          "type": "cohorts",
+          "size": 2
+        },
+        {
+          "type": "news"
+        },
+        {
+          "type": "evidence",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "name": "Technology and Society",
+      "description": "How institutions shape the design, testing and everyday use of AI.",
+      "tags": [
+        "AI",
+        "Civil rights",
+        "Technology"
+      ],
+      "widgets": [
+        {
+          "type": "sources",
+          "size": 2
+        },
+        {
+          "type": "details"
+        },
+        {
+          "type": "insights"
+        },
+        {
+          "type": "heatmap",
+          "size": 2
+        },
+        {
+          "type": "debate",
+          "issue": "order"
+        },
+        {
+          "type": "tags"
+        },
+        {
+          "type": "questions",
+          "body": "Who monitors a deployed model?\nHow does a buyer decide when to retest?"
+        },
+        {
+          "type": "timeline",
+          "size": 2
+        },
+        {
+          "type": "notes",
+          "body": "**Reading notes**\nSelect a headline for the cited passage. Record your interpretation here."
+        },
+        {
+          "type": "pairs"
+        },
+        {
+          "type": "cohorts",
+          "size": 2
+        },
+        {
+          "type": "news"
+        },
+        {
+          "type": "evidence",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "macro",
+      "name": "Global Macro",
+      "description": "A central bank’s changing language on inflation, jobs and the cost of credit.",
+      "tags": [
+        "Inflation",
+        "Monetary policy",
+        "Trade"
+      ],
+      "widgets": [
+        {
+          "type": "sources",
+          "size": 2
+        },
+        {
+          "type": "details"
+        },
+        {
+          "type": "insights"
+        },
+        {
+          "type": "heatmap",
+          "size": 2
+        },
+        {
+          "type": "debate",
+          "issue": "tight"
+        },
+        {
+          "type": "tags"
+        },
+        {
+          "type": "questions",
+          "body": "Where does a shift in borrowing costs show up first?\nDo shorter leases change the inflation lag?"
+        },
+        {
+          "type": "timeline",
+          "size": 2
+        },
+        {
+          "type": "notes",
+          "body": "**Reading notes**\nSelect a headline for the cited passage. Record your interpretation here."
+        },
+        {
+          "type": "pairs"
+        },
+        {
+          "type": "cohorts",
+          "size": 2
+        },
+        {
+          "type": "news"
+        },
+        {
+          "type": "evidence",
+          "size": 2
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "Landsat decisions, one field at a time",
+        "url": "https://svs.gsfc.nasa.gov/vis/a010000/a011000/a011097/G2012-071_Landsat_Users_Ag_captions.html",
+        "author": "NASA Goddard Space Flight Center",
+        "category": "Documentary",
+        "synopsis": "A vineyard and a forestry team use a satellite image to make decisions on the ground.",
+        "published": "2012-09-27",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "NASA SVS documentary 11097 · official transcript",
+        "availability": "Selected excerpts only",
+        "rights": "Brief attributed interview excerpts for research. Media and full transcript excluded."
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "tech"
+      ],
+      "passages": [
+        {
+          "id": "wine",
+          "speaker": "Daniel Bosch",
+          "text": "The Landsat image allows us to understand and quantify how many leaves there are in a vineyard."
+        },
+        {
+          "id": "forest",
+          "speaker": "Ben Graham",
+          "text": "high or low Leaf Area Index"
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "wine",
+          "headline": "How many leaves are in a vineyard?",
+          "explanation": "Bosch describes how vineyard managers turn an image from orbit into an estimate they can use in irrigation decisions.",
+          "kind": "firsthand account",
+          "tags": [
+            "Satellites",
+            "Measurement",
+            "Technology",
+            "NASA"
+          ]
+        },
+        {
+          "id": "s2",
+          "passage": "forest",
+          "headline": "A pine stand’s needles become a management signal",
+          "explanation": "Graham describes comparing leaf area across stands before deciding where a fertilizer treatment might help.",
+          "kind": "firsthand account",
+          "minor": true,
+          "caveat": "Short fragment from Graham’s account of mapping forest stands.",
+          "tags": [
+            "Satellites",
+            "Measurement",
+            "NASA"
+          ],
+          "links": [
+            {
+              "to": "s1",
+              "relation": "related"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "The US–China economic relationship",
+        "url": "https://home.treasury.gov/news/press-releases/jy1425",
+        "author": "Janet L. Yellen",
+        "category": "Lecture",
+        "visual": "asia",
+        "synopsis": "At Johns Hopkins, Yellen draws a boundary between protecting specific technologies and severing economic ties.",
+        "published": "2023-04-20",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "asia",
+        "macro"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "these actions will be narrowly scoped and targeted to clear objectives.",
+          "speaker": "Janet L. Yellen",
+          "speaker_id": "public-janet-l-yellen",
+          "context": {
+            "role": "Secretary of the Treasury",
+            "organization": "US Treasury",
+            "portrait": "yellen"
+          }
+        },
+        {
+          "id": "2",
+          "text": "A full separation of our economies would be disastrous for both countries.",
+          "speaker": "Janet L. Yellen",
+          "speaker_id": "public-janet-l-yellen",
+          "context": {
+            "role": "Secretary of the Treasury",
+            "organization": "US Treasury",
+            "portrait": "yellen"
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "How narrow should a security restriction be?",
+          "explanation": "Yellen sets a test for US security measures. Each should serve a specific objective.",
+          "tags": [
+            "China",
+            "National security",
+            "Export controls",
+            "Trade"
+          ],
+          "kind": "recommendation",
+          "minor": false,
+          "caveat": "Excerpt from the principles for national security actions.",
+          "observations": [
+            {
+              "issue": "controls",
+              "version": 1,
+              "status": "expressed",
+              "score": 2,
+              "rationale": "Commits to narrow measures with specific objectives.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "The costs of cutting ties with China",
+          "explanation": "Yellen argues that both economies would suffer from a complete split, even as Washington limits specific technology transfers.",
+          "tags": [
+            "China",
+            "Decoupling",
+            "Trade",
+            "United States"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "separation",
+              "version": 1,
+              "status": "expressed",
+              "score": -2,
+              "rationale": "Calls complete separation disastrous for both economies.",
+              "qualifier": ""
+            }
+          ],
+          "links": [
+            {
+              "to": "s1",
+              "relation": "qualifies"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "A Beijing briefing on economic ties",
+        "url": "https://home.treasury.gov/news/press-releases/jy1603",
+        "author": "Janet L. Yellen",
+        "category": "Press conference",
+        "visual": "tokyo",
+        "synopsis": "Two days of talks covered supply chains, sovereign debt and climate finance.",
+        "published": "2023-07-08",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "asia"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "totaled about 10 hours over two days",
+          "speaker": "Janet L. Yellen",
+          "speaker_id": "public-janet-l-yellen",
+          "context": {
+            "role": "Secretary of the Treasury",
+            "organization": "US Treasury",
+            "portrait": "yellen"
+          }
+        },
+        {
+          "id": "2",
+          "text": "the United States is not seeking to decouple from China.",
+          "speaker": "Janet L. Yellen",
+          "speaker_id": "public-janet-l-yellen",
+          "context": {
+            "role": "Secretary of the Treasury",
+            "organization": "US Treasury",
+            "portrait": "yellen"
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "Ten hours at the table",
+          "explanation": "A rare measure of the time spent in bilateral meetings during the visit. It says little about the results.",
+          "tags": [
+            "China",
+            "Diplomacy",
+            "Negotiations"
+          ],
+          "kind": "firsthand account",
+          "minor": true,
+          "caveat": "",
+          "observations": [],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "Diversification leaves room for trade",
+          "explanation": "Speaking in Beijing, Yellen describes Washington’s objective separately from the question of where critical supplies come from.",
+          "tags": [
+            "China",
+            "Decoupling",
+            "Supply chains",
+            "Trade"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "separation",
+              "version": 1,
+              "status": "expressed",
+              "score": -2,
+              "rationale": "Explicitly rejects decoupling as a US objective.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "Trade policy on the factory floor",
+        "url": "https://obamawhitehouse.archives.gov/the-press-office/2015/05/08/remarks-president-trade/",
+        "author": "Barack Obama",
+        "category": "Speech",
+        "visual": "tokyo",
+        "synopsis": "In Oregon, Obama makes the case for the Trans-Pacific Partnership through small exporters.",
+        "published": "2015-05-08",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "asia"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "Right now, there are high tariffs on American wine in that country.",
+          "speaker": "Barack Obama",
+          "speaker_id": "public-barack-obama",
+          "context": {
+            "role": "US President",
+            "organization": "White House",
+            "portrait": "obama"
+          }
+        },
+        {
+          "id": "2",
+          "text": "This deal would be a good thing.",
+          "speaker": "Barack Obama",
+          "speaker_id": "public-barack-obama",
+          "context": {
+            "role": "US President",
+            "organization": "White House",
+            "portrait": "obama"
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "A Japanese tariff in an Oregon vineyard",
+          "explanation": "Obama uses wine sales to Japan to illustrate a trade barrier faced by one family business.",
+          "tags": [
+            "Japan",
+            "Tariffs",
+            "Market access",
+            "Trade"
+          ],
+          "kind": "reported observation",
+          "minor": true,
+          "caveat": "The preceding sentence identifies Japan. Historical claim from 2015.",
+          "observations": [],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "Obama backs the Pacific trade deal",
+          "explanation": "He closes his example about wine exports by endorsing the proposed agreement.",
+          "tags": [
+            "Trade",
+            "Japan",
+            "Free trade",
+            "Market access"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "Read with the preceding example and the linked speech.",
+          "observations": [
+            {
+              "issue": "tpp",
+              "version": 1,
+              "status": "expressed",
+              "score": 2,
+              "rationale": "Endorses the deal in his concluding example about the TPP.",
+              "qualifier": ""
+            }
+          ],
+          "links": [
+            {
+              "to": "s1",
+              "relation": "related"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "A turn toward bilateral deals",
+        "url": "https://trumpwhitehouse.archives.gov/presidential-actions/presidential-memorandum-regarding-withdrawal-united-states-trans-pacific-partnership-negotiations-agreement/",
+        "author": "Donald J. Trump",
+        "category": "Memorandum",
+        "visual": "asia",
+        "synopsis": "The withdrawal order replaces the multilateral route with a preference for country-by-country negotiations.",
+        "published": "2017-01-23",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "asia"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "to deal directly with individual countries",
+          "speaker": "Donald J. Trump",
+          "speaker_id": "public-donald-j-trump",
+          "context": {
+            "role": "US President",
+            "organization": "White House",
+            "portrait": "trump"
+          }
+        },
+        {
+          "id": "2",
+          "text": "I hereby direct you to withdraw the United States as a signatory to the Trans-Pacific Partnership",
+          "speaker": "Donald J. Trump",
+          "speaker_id": "public-donald-j-trump",
+          "context": {
+            "role": "US President",
+            "organization": "White House",
+            "portrait": "trump"
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "One negotiating partner at a time",
+          "explanation": "The instruction favors bilateral bargaining for future agreements.",
+          "tags": [
+            "Trade",
+            "Negotiations",
+            "Treaties"
+          ],
+          "kind": "recommendation",
+          "minor": true,
+          "caveat": "",
+          "observations": [],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "Trump orders a US exit from the TPP",
+          "explanation": "An instruction to withdraw the US signature reverses the previous administration’s approach.",
+          "tags": [
+            "Trade",
+            "United States",
+            "Treaties",
+            "Multilateralism"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "tpp",
+              "version": 1,
+              "status": "expressed",
+              "score": -2,
+              "rationale": "Direct instruction to withdraw the US signature.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "A defense question at an economic dialogue",
+        "url": "https://trumpwhitehouse.archives.gov/briefings-statements/remarks-vice-president-japanese-deputy-prime-minister-aso-press-conference/",
+        "author": "Tarō Asō",
+        "category": "Press conference",
+        "visual": "tokyo",
+        "synopsis": "An exchange in Tokyo links regional security to the allocation of Japan’s defense budget.",
+        "published": "2017-11-20",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "asia"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "The navy is the crucial area where more budget allocation has been done",
+          "speaker": "Tarō Asō",
+          "speaker_id": "public-tar-as-",
+          "context": {
+            "role": "Deputy Prime Minister",
+            "organization": "Government of Japan",
+            "portrait": null
+          }
+        },
+        {
+          "id": "2",
+          "text": "I think this is the most appropriate allocation",
+          "speaker": "Tarō Asō",
+          "speaker_id": "public-tar-as-",
+          "context": {
+            "role": "Deputy Prime Minister",
+            "organization": "Government of Japan",
+            "portrait": null
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "A naval priority emerges in trade talks",
+          "explanation": "In the defense portion of the Q&A, Asō describes where additional resources went.",
+          "tags": [
+            "Japan",
+            "Maritime security",
+            "Defense spending"
+          ],
+          "kind": "reported observation",
+          "minor": true,
+          "caveat": "Interpreted remarks. The publication stamp differs from the April event.",
+          "observations": [],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "Asō defends the order of spending priorities",
+          "explanation": "He endorses the allocation immediately after putting naval forces first.",
+          "tags": [
+            "Japan",
+            "Defense spending",
+            "Maritime security"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "As interpreted in the transcript.",
+          "observations": [
+            {
+              "issue": "navy",
+              "version": 1,
+              "status": "expressed",
+              "score": 2,
+              "rationale": "Explicit approval of the naval priority described in the preceding sentence.",
+              "qualifier": ""
+            }
+          ],
+          "links": [
+            {
+              "to": "s1",
+              "relation": "related"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "The next phase of US–China trade",
+        "url": "https://home.treasury.gov/news/press-releases/sb0688/",
+        "author": "Scott Bessent",
+        "category": "Speech",
+        "visual": "asia",
+        "synopsis": "At a bilateral relations gala, Bessent outlines a strategy for rebalancing production and consumption.",
+        "published": "2026-11-11",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "asia",
+        "macro"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "more favorable tariff treatment for $30 billion of non-sensitive goods",
+          "speaker": "Scott Bessent",
+          "speaker_id": "public-scott-bessent",
+          "context": {
+            "role": "Secretary of the Treasury",
+            "organization": "US Treasury",
+            "portrait": "bessent"
+          }
+        },
+        {
+          "id": "2",
+          "text": "our objective is to de-risk, not to decouple.",
+          "speaker": "Scott Bessent",
+          "speaker_id": "public-scott-bessent",
+          "context": {
+            "role": "Secretary of the Treasury",
+            "organization": "US Treasury",
+            "portrait": "bessent"
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "A tariff concession with a boundary",
+          "explanation": "The number covers a subset of goods under discussion in each direction. It is a negotiating aim, not a measured saving.",
+          "tags": [
+            "Tariffs",
+            "Market access",
+            "China",
+            "Trade"
+          ],
+          "kind": "reported observation",
+          "minor": true,
+          "caveat": "",
+          "observations": [],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "Can the US reduce risk without cutting ties?",
+          "explanation": "Bessent separates the aim of reducing exposure from a break in trade with China.",
+          "tags": [
+            "China",
+            "De-risking",
+            "Decoupling",
+            "Trade"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "separation",
+              "version": 1,
+              "status": "expressed",
+              "score": -2,
+              "rationale": "Expressly rejects decoupling as the objective.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "Safety reporting in the 2023 AI order",
+        "url": "https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2023/10/30/fact-sheet-president-biden-issues-executive-order-on-safe-secure-and-trustworthy-artificial-intelligence/",
+        "author": "Biden White House",
+        "category": "Fact sheet",
+        "visual": "tokyo",
+        "synopsis": "The White House lays out a reporting requirement aimed at the most powerful models.",
+        "published": "2023-10-30",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "tech"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "Require that developers of the most powerful AI systems share their safety test results",
+          "speaker": "Biden White House",
+          "speaker_id": "public-biden-white-house",
+          "context": {
+            "role": "Executive Office",
+            "organization": "White House",
+            "portrait": null
+          }
+        },
+        {
+          "id": "2",
+          "text": "extensive red-team testing to ensure safety before public release",
+          "speaker": "Biden White House",
+          "speaker_id": "public-biden-white-house",
+          "context": {
+            "role": "Executive Office",
+            "organization": "White House",
+            "portrait": null
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "Who should see the results of AI safety tests?",
+          "explanation": "The 2023 order calls for a specific group of developers to provide test data to the federal government.",
+          "tags": [
+            "AI",
+            "AI safety",
+            "Model evaluation",
+            "AI governance",
+            "Regulation"
+          ],
+          "kind": "recommendation",
+          "minor": false,
+          "caveat": "The rest of the sentence identifies the US government as recipient.",
+          "observations": [
+            {
+              "issue": "rules",
+              "version": 1,
+              "status": "expressed",
+              "score": 2,
+              "rationale": "The requirement explicitly covers sharing results.",
+              "qualifier": "Most powerful systems only"
+            },
+            {
+              "issue": "order",
+              "version": 1,
+              "status": "expressed",
+              "score": 2,
+              "rationale": "The issuing office directs this action in its fact sheet.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "A role for testing before launch",
+          "explanation": "The order assigns NIST a role in setting standards for adversarial tests.",
+          "tags": [
+            "AI",
+            "NIST",
+            "Technical standards",
+            "Model evaluation",
+            "AI safety"
+          ],
+          "kind": "reported observation",
+          "minor": true,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "testing",
+              "version": 1,
+              "status": "expressed",
+              "score": 2,
+              "rationale": "Calls for testing before release.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "A change of course on AI regulation",
+        "url": "https://www.whitehouse.gov/fact-sheets/2025/01/fact-sheet-president-donald-j-trump-takes-action-to-enhance-americas-ai-leadership/",
+        "author": "Trump White House",
+        "category": "Fact sheet",
+        "visual": "asia",
+        "synopsis": "The new administration objects to the regulatory burden of the previous order.",
+        "published": "2025-01-23",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "tech"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "Revokes the Biden AI Executive Order",
+          "speaker": "Trump White House",
+          "speaker_id": "public-trump-white-house",
+          "context": {
+            "role": "Executive Office",
+            "organization": "White House",
+            "portrait": null
+          }
+        },
+        {
+          "id": "2",
+          "text": "revise and reissue OMB AI memoranda",
+          "speaker": "Trump White House",
+          "speaker_id": "public-trump-white-house",
+          "context": {
+            "role": "Executive Office",
+            "organization": "White House",
+            "portrait": null
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "A reversal on federal AI oversight",
+          "explanation": "The White House announces a break with the previous regulatory package. Its objection to this order leaves individual safeguards unresolved.",
+          "tags": [
+            "AI",
+            "AI governance",
+            "Deregulation",
+            "Regulation"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "order",
+              "version": 1,
+              "status": "expressed",
+              "score": -2,
+              "rationale": "Explicitly announces revocation of the earlier order.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "Procurement guidance gets another look",
+          "explanation": "Acquisition rules appear alongside the more prominent rollback of the earlier executive order.",
+          "tags": [
+            "AI",
+            "Procurement",
+            "AI governance"
+          ],
+          "kind": "reported observation",
+          "minor": true,
+          "caveat": "",
+          "observations": [],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "The quiet work of detecting change",
+        "url": "https://www.gao.gov/assets/880/873859.txt",
+        "author": "Dave Hinchman",
+        "category": "Podcast",
+        "visual": "tokyo",
+        "synopsis": "A conversation with GAO about infrastructure risks moves from everyday logistics to medical monitoring.",
+        "published": "2024-12-18",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "tech"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "optimizing supply chain performance",
+          "speaker": "Dave Hinchman",
+          "speaker_id": "public-dave-hinchman",
+          "context": {
+            "role": "Watchdog Report guest",
+            "organization": "US Government Accountability Office",
+            "portrait": null
+          }
+        },
+        {
+          "id": "2",
+          "text": "medicine uses AI to detect a patient’s irregular heartbeat",
+          "speaker": "Dave Hinchman",
+          "speaker_id": "public-dave-hinchman",
+          "context": {
+            "role": "Watchdog Report guest",
+            "organization": "US Government Accountability Office",
+            "portrait": null
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "Where automation enters infrastructure",
+          "explanation": "Hinchman points to optimizing logistics as an existing application.",
+          "tags": [
+            "AI",
+            "Supply chains",
+            "Automation",
+            "Critical infrastructure"
+          ],
+          "kind": "reported observation",
+          "minor": false,
+          "caveat": "",
+          "observations": [],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "An irregular heartbeat in a discussion about infrastructure",
+          "explanation": "A passing example shifts the focus from automating routine tasks to noticing a change in a complex system.",
+          "tags": [
+            "AI",
+            "Medicine",
+            "Health care",
+            "Measurement"
+          ],
+          "kind": "reported observation",
+          "minor": true,
+          "caveat": "An example from the guest, without a performance estimate.",
+          "observations": [],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "Measuring risk throughout a model’s life",
+        "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+        "author": "NIST",
+        "category": "Framework",
+        "visual": "asia",
+        "synopsis": "The Measure function describes evaluation as a recurring part of operations.",
+        "published": null,
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "tech"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "AI systems should be tested before their deployment and regularly while in operation.",
+          "speaker": "NIST",
+          "speaker_id": "public-nist",
+          "context": {
+            "role": "AI Risk Management Framework publisher",
+            "organization": "NIST",
+            "portrait": null
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "The second test comes after launch",
+          "explanation": "The framework pairs an initial evaluation with repeated checks while a system is in use.",
+          "tags": [
+            "AI",
+            "Risk management",
+            "Model evaluation",
+            "AI safety",
+            "Technical standards"
+          ],
+          "kind": "recommendation",
+          "minor": false,
+          "caveat": "Web section without a precise publication date.",
+          "observations": [
+            {
+              "issue": "testing",
+              "version": 1,
+              "status": "expressed",
+              "score": 2,
+              "rationale": "Recommends pre-deployment testing explicitly.",
+              "qualifier": "Voluntary framework"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "Government buyers enter the AI debate",
+        "url": "https://www.whitehouse.gov/releases/2025/04/white-house-releases-new-policies-on-federal-agency-ai-use-and-procurement/",
+        "author": "Lynne Parker",
+        "category": "Press release",
+        "visual": "tokyo",
+        "synopsis": "An administration official explains the case for putting AI to work inside federal agencies.",
+        "published": "2025-04-07",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "tech"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "which starts with utilizing these emerging technologies within the Federal Government.",
+          "speaker": "Lynne Parker",
+          "speaker_id": "public-lynne-parker",
+          "context": {
+            "role": "Principal Deputy Director, OSTP",
+            "organization": "White House",
+            "portrait": null
+          }
+        },
+        {
+          "id": "2",
+          "text": "support a competitive American AI marketplace",
+          "speaker": "Lynne Parker",
+          "speaker_id": "public-lynne-parker",
+          "context": {
+            "role": "Principal Deputy Director, OSTP",
+            "organization": "White House",
+            "portrait": null
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "Washington as an early customer",
+          "explanation": "Parker identifies government adoption as a starting point for promoting AI at home.",
+          "tags": [
+            "AI",
+            "Procurement",
+            "AI governance"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "ai-use",
+              "version": 1,
+              "status": "expressed",
+              "score": 1,
+              "rationale": "Frames use within government as the starting point of the initiative.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "The buyer can shape the market",
+          "explanation": "Parker expects procurement guidance to affect competition among suppliers.",
+          "tags": [
+            "AI",
+            "Competition policy",
+            "Procurement"
+          ],
+          "kind": "forecast",
+          "minor": true,
+          "caveat": "",
+          "observations": [],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "Inflation and the cost of waiting",
+        "url": "https://www.federalreserve.gov/newsevents/speech/powell20220826a.htm",
+        "author": "Jerome H. Powell",
+        "category": "Symposium",
+        "visual": "asia",
+        "synopsis": "At Jackson Hole, Powell weighs the risks of letting inflation persist against the cost of tightening.",
+        "published": "2022-08-26",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "macro"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "a single month's improvement falls far short",
+          "speaker": "Jerome H. Powell",
+          "speaker_id": "public-jerome-h-powell",
+          "context": {
+            "role": "Federal Reserve Chair",
+            "organization": "Federal Reserve",
+            "portrait": "powell"
+          }
+        },
+        {
+          "id": "2",
+          "text": "Restoring price stability will likely require maintaining a restrictive policy stance for some time.",
+          "speaker": "Jerome H. Powell",
+          "speaker_id": "public-jerome-h-powell",
+          "context": {
+            "role": "Federal Reserve Chair",
+            "organization": "Federal Reserve",
+            "portrait": "powell"
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "One month is too short a trend",
+          "explanation": "Powell cautions against drawing conclusions from the July inflation release alone.",
+          "tags": [
+            "Inflation",
+            "Measurement",
+            "Uncertainty"
+          ],
+          "kind": "inference",
+          "minor": true,
+          "caveat": "",
+          "observations": [],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "Why one good inflation report won’t change the course",
+          "explanation": "Powell expects policy to stay restrictive for an extended period.",
+          "tags": [
+            "Federal Reserve",
+            "Inflation",
+            "Monetary tightening",
+            "Interest rates"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "tight",
+              "version": 1,
+              "status": "expressed",
+              "score": 1,
+              "rationale": "Favors extended restraint with an explicit likelihood qualifier.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "The long delay in housing inflation",
+        "url": "https://www.federalreserve.gov/newsevents/speech/powell20230825a.htm",
+        "author": "Jerome H. Powell",
+        "category": "Symposium",
+        "visual": "tokyo",
+        "synopsis": "Powell describes how prices in new leases feed through to the wider inflation measure.",
+        "published": "2023-08-25",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "macro"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "Because leases turn over slowly, it takes time",
+          "speaker": "Jerome H. Powell",
+          "speaker_id": "public-jerome-h-powell",
+          "context": {
+            "role": "Federal Reserve Chair",
+            "organization": "Federal Reserve",
+            "portrait": "powell"
+          }
+        },
+        {
+          "id": "2",
+          "text": "Two percent is and will remain our inflation target.",
+          "speaker": "Jerome H. Powell",
+          "speaker_id": "public-jerome-h-powell",
+          "context": {
+            "role": "Federal Reserve Chair",
+            "organization": "Federal Reserve",
+            "portrait": "powell"
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "Why cheaper new leases take months to show up",
+          "explanation": "Rents on existing leases remain in the official measure as new contracts gradually replace them.",
+          "tags": [
+            "Housing",
+            "Inflation",
+            "Measurement"
+          ],
+          "kind": "inference",
+          "minor": true,
+          "caveat": "",
+          "observations": [],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "Powell holds the line at two percent",
+          "explanation": "A year after warning against an early pivot, Powell restates the long-run target.",
+          "tags": [
+            "Inflation",
+            "Federal Reserve",
+            "Monetary policy"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "target",
+              "version": 1,
+              "status": "expressed",
+              "score": 2,
+              "rationale": "Names the target and commits to retaining it.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "The case for keeping policy restrictive",
+        "url": "https://www.federalreserve.gov/newsevents/speech/bowman20230922a.htm",
+        "author": "Michelle W. Bowman",
+        "category": "Speech",
+        "visual": "asia",
+        "synopsis": "Bowman distinguishes a vote to pause from the longer path she expects for interest rates.",
+        "published": "2023-09-22",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "macro"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "raise rates further and hold them at a restrictive level for some time",
+          "speaker": "Michelle W. Bowman",
+          "speaker_id": "public-michelle-w-bowman",
+          "context": {
+            "role": "Federal Reserve Governor",
+            "organization": "Federal Reserve",
+            "portrait": null
+          }
+        },
+        {
+          "id": "2",
+          "text": "if the incoming data indicates that progress on inflation has stalled",
+          "speaker": "Michelle W. Bowman",
+          "speaker_id": "public-michelle-w-bowman",
+          "context": {
+            "role": "Federal Reserve Governor",
+            "organization": "Federal Reserve",
+            "portrait": null
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "A pause can precede another increase",
+          "explanation": "Bowman expects further increases may be appropriate alongside a longer period of restraint.",
+          "tags": [
+            "Inflation",
+            "Interest rates",
+            "Monetary tightening",
+            "Federal Reserve"
+          ],
+          "kind": "forecast",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "tight",
+              "version": 1,
+              "status": "expressed",
+              "score": 1,
+              "rationale": "Describes extended restraint as likely appropriate.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "The condition attached to another move",
+          "explanation": "Bowman makes willingness to raise rates contingent on progress in inflation data.",
+          "tags": [
+            "Inflation",
+            "Interest rates",
+            "Measurement"
+          ],
+          "kind": "recommendation",
+          "minor": true,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "rates",
+              "version": 1,
+              "status": "conditional",
+              "score": null,
+              "rationale": "She introduces a trigger for action at a future meeting.",
+              "qualifier": "Stalled or very slow progress on inflation"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "schema": "vox/1",
+      "source": {
+        "title": "When growth looks too good",
+        "url": "https://www.federalreserve.gov/newsevents/speech/waller20231018a.htm",
+        "author": "Christopher J. Waller",
+        "category": "Speech",
+        "visual": "tokyo",
+        "synopsis": "Waller outlines two paths for demand and an argument for waiting.",
+        "published": "2023-10-18",
+        "retrieved": "2026-12-19",
+        "language": "en",
+        "origin": "Selected official text · whitespace normalized",
+        "rights": "US government publication · brief attributed excerpt for research",
+        "availability": "Selected excerpts only"
+      },
+      "method": "Codex GPT-6 · editorial reading / 1",
+      "studies": [
+        "macro"
+      ],
+      "passages": [
+        {
+          "id": "1",
+          "text": "if firms pull construction forward because of good weather",
+          "speaker": "Christopher J. Waller",
+          "speaker_id": "public-christopher-j-waller",
+          "context": {
+            "role": "Federal Reserve Governor",
+            "organization": "Federal Reserve",
+            "portrait": null
+          }
+        },
+        {
+          "id": "2",
+          "text": "I believe we can wait, watch and see",
+          "speaker": "Christopher J. Waller",
+          "speaker_id": "public-christopher-j-waller",
+          "context": {
+            "role": "Federal Reserve Governor",
+            "organization": "Federal Reserve",
+            "portrait": null
+          }
+        }
+      ],
+      "statements": [
+        {
+          "id": "s1",
+          "passage": "1",
+          "headline": "Good weather can borrow growth from next quarter",
+          "explanation": "A weather window can move building work into the current period and leave less investment for the next one.",
+          "tags": [
+            "Investment",
+            "Economic growth",
+            "Measurement"
+          ],
+          "kind": "inference",
+          "minor": true,
+          "caveat": "Hypothetical timing example.",
+          "observations": [],
+          "links": []
+        },
+        {
+          "id": "s2",
+          "passage": "2",
+          "headline": "Waller makes the case for patience",
+          "explanation": "He favors waiting for more evidence on the economy before deciding on the next move.",
+          "tags": [
+            "Interest rates",
+            "Federal Reserve",
+            "Uncertainty"
+          ],
+          "kind": "argument",
+          "minor": false,
+          "caveat": "",
+          "observations": [
+            {
+              "issue": "wait",
+              "version": 1,
+              "status": "expressed",
+              "score": 2,
+              "rationale": "Explicitly advocates waiting in the current circumstances.",
+              "qualifier": ""
+            }
+          ],
+          "links": []
+        }
+      ]
+    }
+  ]
+}

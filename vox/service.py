@@ -1,0 +1,107 @@
+"""Application operations shared between the local server and automation."""
+import json
+from . import catalog, feeds, intake, media
+from .store import (attach, backup, check, dump, now, one, rows, save_study, studies, uid, VERSION, WIDGETS)
+from .query import analyze, inspect, query, sources
+
+
+def read(db, name, args, home):
+    if name == "workspace":
+        issues = rows(db, "SELECT * FROM issue ORDER BY domain, id, version DESC")
+        for item in issues:
+            for k in ["rubric", "aliases"]:
+                item[k] = json.loads(item[k])
+        return dict(schema=VERSION, studies=studies(db), widgets=WIDGETS, sources=sources(db),
+                    kinds=intake.KINDS, statuses=intake.STATUSES, issues=issues, tags=catalog.vocabulary(db),
+                    pending=rows(db, "SELECT * FROM candidate"), media=media.inventory(home),
+                    theme=one(db, "SELECT value FROM settings WHERE key='theme'") or "light",
+                    feeds=rows(db, "SELECT * FROM feed"),
+                    headlines=rows(db, "SELECT * FROM headline ORDER BY published DESC"),
+                    pins=[k[0][4:] for k in db.execute("SELECT key FROM settings WHERE key LIKE 'pin:%'")],
+                    people=rows(db, "SELECT name,identity_key FROM speaker ORDER BY name"))
+    if name == "search":
+        result = query(db, args)
+        return {**result, "analysis": analyze(result["items"])}
+    if name == "statement":
+        return inspect(db, args["id"])
+    if name == "transcript":
+        row = rows(db, "SELECT * FROM transcript WHERE source=?",args["source"])
+        check(row, "Unknown source")
+        return row[0]
+    if name == "history":
+        return rows(db, "SELECT * FROM revision WHERE study=? ORDER BY rowid DESC LIMIT 100", args["study"])
+    if name == "package":
+        return json.loads(one(db, "SELECT payload FROM intake WHERE source=?",args["source"]) or "{}")
+    raise ValueError("Unknown operation")
+
+
+def write(db, name, data, home):
+    if name == "backup":
+        return {"saved": backup(db, home / "backups")}
+    if name == "refresh":
+        return feeds.refresh(db, data["id"])
+    db.execute("BEGIN IMMEDIATE")
+    if name in ["preview", "import"]:
+        result = intake.ingest(db, data)
+        if name == "preview":
+            db.rollback()
+            result.pop("id")
+        return result
+    check(isinstance(data, dict), "Expected an object")
+    if name == "study":
+        if not data.get("id"):
+            check(isinstance(data.get("description", ""), str), "Provide a description")
+            return save_study(db, data, new=True)
+        return save_study(db, data)
+    if name == "restore-study":
+        doc = one(db, "SELECT document FROM revision WHERE id=? AND study=?",data["from"], data["id"])
+        check(doc, "Unknown revision")
+        return save_study(db,{**json.loads(doc), "revision":data["revision"]})
+    if name == "link":
+        attach(db, data["study"], data["source"])
+    elif name == "profile":
+        # Explicit owner attribution, never inferred from a job or a name match.
+        pid, speaker = data["passage"], data["name"].strip()
+        check(speaker, "Enter a speaker")
+        check(one(db, "SELECT id FROM passage WHERE id=? AND uncertain=1", pid), "Only unresolved speakers may be confirmed")
+        check(not one(db,"SELECT id FROM statement WHERE passage=? AND id IN (SELECT statement FROM observation)",pid),
+              "Passage already cited by observations. Keep original attribution.")
+        key = data.get("speaker_id") or uid("identity")
+        person = one(db,"SELECT id FROM speaker WHERE identity_key=?", key)
+        if not person:
+            person = uid("person")
+            db.execute("INSERT INTO speaker VALUES(?,?,?)", (person,speaker,key))
+        check(one(db,"SELECT name FROM speaker WHERE id=?",person) == speaker, "Identity and name differ")
+        db.execute("UPDATE passage SET speaker=?,uncertain=0 WHERE id=?",(person,pid))
+        db.execute("UPDATE search SET text=text||' '||? WHERE id IN (SELECT id FROM statement WHERE passage=?)", (speaker,pid))
+        db.execute("INSERT INTO review_log VALUES(?,?,?,?,?)",(uid("log"),"speaker",pid,now(),dump(data)))
+    elif name == "statement":
+        sid, missing, n = intake.add_statement(db,data,data["passage"],"owner",True)
+        if data.get("related"):
+            check(data["relation"] in intake.RELATIONS,"Unknown relation")
+            db.execute("INSERT INTO link VALUES(?,?,?)", (sid,data["relation"],data["related"]))
+        return {"id":sid,"pending":missing,"observations":n}
+    elif name == "correct":
+        return intake.correct(db,data)
+    elif name == "issue":
+        return catalog.issue_add(db,data)
+    elif name == "tag":
+        return catalog.tag_edit(db,data)
+    elif name == "feed":
+        return feeds.add(db,data)
+    elif name == "unfeed":
+        db.execute("DELETE FROM headline WHERE feed=?", (data["id"],))
+        db.execute("DELETE FROM feed WHERE id=?", (data["id"],))
+    elif name == "theme":
+        check(data["value"] in ("dark","light"), "Unknown theme")
+        db.execute("INSERT OR REPLACE INTO settings VALUES('theme',?)", (data["value"],))
+    elif name == "pin":
+        check(one(db, "SELECT id FROM statement WHERE id=?",data["id"]), "Missing statement")
+        key = "pin:"+data["id"]
+        if data["value"]:
+            db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (key,now()))
+        else:
+            db.execute("DELETE FROM settings WHERE key=?", (key,))
+    else:
+        raise ValueError("Unknown operation")
+    return {"ok":True}

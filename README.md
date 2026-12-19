@@ -6,9 +6,39 @@ Vox turns long-form interviews, lectures, podcasts, documentaries, essays and pu
 
 Vox is not a biography collection, a political rating service, a news publisher, or a replacement for quantitative research. Sources and authors provide context for evaluating particular statements. The primary objects are ideas, claims, explanations, evidence and competing interpretations.
 
-## Project status
+![The Asian Geopolitics Study in Chrome](docs/screens/study.png)
 
-Design seed only; no application code, deployment, external collection, paid inference or live integrations have been implemented yet.
+## Open Vox
+
+Use **Vox** in the Omni Library or double-click **Launch Vox.cmd** in this checkout. The standalone command is `python -m vox serve --open`. The server listens on [127.0.0.1 port 8953](http://127.0.0.1:8953/). Use one launcher at a time. The default runtime requires Python 3.11+ with SQLite FTS5 and JSON support. No model, account or package installation is needed. The tested version is Python 3.12.10.
+
+Open a Study, select a headline and follow the highlighted passage. A speaker's name opens their public positions in this collection. Select a heatmap cell for every contributing statement or the column heading for the exact question. Dates are publication dates where available. An asterisk marks candidate evidence.
+
+**Add your first source.** Choose Import source, paste text or choose a permitted file, enter the title, then preview and confirm. A plain transcript creates searchable passages and literal topic matches. Open a passage, confirm uncertain speaker labels, then use Add statement to write a headline and optionally classify an issue. To see a structured example, select Global Macro, Import source, Agent package, Load Powell example. It is a separate 2024 reading. Repeating the import links the existing record.
+
+**Make a Study yours.** Drag a widget header to a new location or use its menu to set position, width, scope and pin. Edit notes with *italics* and **bold** using Markdown stars. The clock beside the Study title opens revisions. Link the same source across Studies from the source panel. The pushpin on an idea saves it to Pinned evidence. A new source never rearranges your widgets. Refresh the selected feed from the News feeds widget to read public links. No refresh runs on startup.
+
+## Local data
+
+The default home is `%LOCALAPPDATA%\Vox` on Windows or `~/Vox` elsewhere. Set `VOX_HOME` or pass `--home PATH` before a command for an independent workspace. Keep it outside the checkout. First use creates the indexed workspace and sample readings. Data is local and unencrypted. Run on a trusted workstation. Other processes on that machine can reach the loopback API.
+
+```powershell
+python -m vox search "inflation" --study macro
+python -m vox search --tag "Health care"
+python -m vox import recording.srt --study tech
+python -m vox export --study asia --format json --out asia.json
+python -m vox backup
+```
+
+**Back up before an update.** Workspace data → Create backup saves a consistent SQLite snapshot under the home’s backups folder. Copy snapshots to separate storage for disaster recovery. To restore, stop only Vox, then use `python -m vox restore "PATH-TO-BACKUP.sqlite3"`. This checks integrity, saves the present state, restores the backup and runs compatible migrations. For code rollback use a known earlier working revision and a compatible backup. See [the verification report](REPORT.md).
+
+Optional `python -m vox cache-media` downloads a bounded list of credited illustrations and official portraits into the local media folder. No images are fetched just by opening a Study. Offline copies use initials or graphic backgrounds until cached. [Credit manifest](sample/credits.json) · [Source excerpts and links](sample/reader.json) · [Additional reading](sample/turn.json).
+
+## For researchers and agents
+
+[Extraction protocol and API](docs/AGENTS.md) · [Data dictionary](docs/DATA.md) · [Verification and limits](REPORT.md)
+
+The design documents below predate the working release.
 
 [Start here](docs/START_HERE.md) · [Initial build specification](docs/VOX-001.md)
 

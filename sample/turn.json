@@ -1,0 +1,77 @@
+{
+  "schema": "vox/1",
+  "source": {
+    "title": "The turn toward rate cuts",
+    "url": "https://www.federalreserve.gov/newsevents/speech/powell20240823a.htm",
+    "author": "Jerome H. Powell",
+    "category": "Symposium",
+    "visual": "asia",
+    "synopsis": "A year later, Powell signals a shift at Jackson Hole and leaves the pace open.",
+    "published": "2024-08-23",
+    "retrieved": "2026-12-19",
+    "language": "en",
+    "origin": "Selected official text · whitespace normalized",
+    "rights": "US government publication · brief attributed excerpt for research",
+    "availability": "Selected excerpts only"
+  },
+  "method": "Codex GPT-6 · editorial reading / 1",
+  "studies": [
+    "macro"
+  ],
+  "passages": [
+    {
+      "id": "1",
+      "text": "The time has come for policy to adjust.",
+      "speaker": "Jerome H. Powell",
+      "speaker_id": "public-jerome-h-powell",
+      "context": {
+        "role": "Federal Reserve Chair",
+        "organization": "Federal Reserve",
+        "portrait": null
+      }
+    },
+    {
+      "id": "2",
+      "text": "the timing and pace of rate cuts will depend on incoming data",
+      "speaker": "Jerome H. Powell",
+      "speaker_id": "public-jerome-h-powell"
+    }
+  ],
+  "statements": [
+    {
+      "id": "s1",
+      "passage": "1",
+      "headline": "Powell signals a turn toward rate cuts",
+      "explanation": "He now sees a case for easing. He leaves the schedule open to incoming evidence.",
+      "tags": [
+        "Federal Reserve",
+        "Interest rates",
+        "Monetary policy",
+        "Inflation"
+      ],
+      "kind": "argument",
+      "minor": false,
+      "caveat": "The following excerpt identifies rate cuts as the direction. Consult the original for all conditions.",
+      "observations": [
+        {
+          "issue": "tight",
+          "version": 1,
+          "status": "expressed",
+          "score": -1,
+          "rationale": "Favors moving toward cuts, without calling for an immediate end to all restraint.",
+          "qualifier": "Timing and pace remain open."
+        }
+      ],
+      "links": [{"relation":"related", "to":"s2"}]
+    },
+    {
+      "id":"s2",
+      "passage":"2",
+      "headline":"The pace of easing is still open",
+      "explanation":"Powell links the pace of cuts to incoming data.",
+      "tags":["Interest rates","Measurement"],
+      "kind":"forecast",
+      "minor":true
+    }
+  ]
+}
