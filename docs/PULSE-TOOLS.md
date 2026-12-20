@@ -1,5 +1,7 @@
 # Public Pulse for agents
 
+The [Listening Posts](LISTENING.md) panel adds manual collection through the application’s pulse-collect action. Keep that action owner initiated. The pulse catalog also reports local coverage for registered sources.
+
 Read [the owner guide](PULSE.md) and [source register](SOURCES-PULSE.md). Public Pulse handles local files and the current workspace. It has no platform crawler, remote inference client, credentials or scheduler. Restrict imports to permissioned material. Keep personal research off Git. Analyzing a convenience sample does not establish demographic identity, residence, agreement, intent or a causal mechanism.
 
 ## Call the tools

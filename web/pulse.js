@@ -1,5 +1,5 @@
 // Public Pulse · language in frozen, attributed samples
-export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,field,select,ta,e,icon,link,empty,dialog,state,btnEvidence}){
+export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,field,check,select,ta,e,icon,link,empty,dialog,state,btnEvidence}){
  let index,focus={},current,selected,page,observer
  const ask=(op,args)=>api('pulse-'+op+'?'+queryString(args))
  const modes={frequency:'Frequency',distinct:'Distinctiveness',momentum:'Momentum',concepts:'Concepts'}
@@ -104,7 +104,7 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
  async function view(filters){
   const idx=await loadIndex()
   const s=get(filters.case)||idx.cases[0]
-  const mast=`<div class="heading"><div><h1>Public Pulse</h1></div>${row(outline('registry','Communities · '+idx.communities.length),outline('book','Cultural Lexicon · '+idx.saved.length),outline('people','Professionals'),outline('import','Import snapshot'))}</div>`
+  const mast=`<div class="heading"><div><h1>Public Pulse</h1></div>${row(outline('registry','Listening Posts · '+idx.communities.length),outline('book','Cultural Lexicon · '+idx.saved.length),outline('people','Professionals'),outline('import','Import snapshot'))}</div>`
   if(!s)return mast+empty('Import a permitted snapshot to begin.')
   const a={...defaults(s),...filters,case:s.id}
   let r,problem
@@ -117,7 +117,7 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
   <div class="spacer"></div>${r?outline('export','Measurements')+cta('pin','Add to Study'):''}</div>
   ${filters.pin?'<p>Set up your cloud, then choose Add to Study.</p>':''}
   <div class="pp-modes">${entries(modes).filter(([k])=>k!=='momentum'||Object.keys(s.periods).length>1).map(([k,v])=>chip('mode',v,k,a.mode===k)).join('')}<span class="spacer"></span><div class="pp-toggle">${r?toggles(a):''}</div>${btn('p-case','Reset',s.id,'textlink')}</div>
-  ${controls(s,a)}${r?audit(s,r)+'<div class="pp-result">'+result(r,a)+'</div>':empty(problem)}
+  ${briefing(s)}${controls(s,a)}${r?audit(s,r)+'<div class="pp-result">'+result(r,a)+'</div>':empty(problem)}
   ${trail?row('<small>Read closely · full archive</small>',trail):''}
   ${s.finding?'<p class="pp-reading">'+e(s.finding)+'</p>':''}</section>
   <p class="pp-guide">${e(s.gaps)} Group labels describe the discussion, never the place of residence of a speaker.</p></section>`
@@ -170,12 +170,31 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
     ${x.matches.map(z=>passage(s,z)).join('')}
     ${row(offset?outline('offset','Previous',offset-15):'',offset+15<x.count?outline('offset','Next',offset+15):'')}</div>`,'wide')
  }
- function registry(){
-  modal('Community and permissions register',`<div class="pp"><p>Discovery records are excluded from automated intake. Geographic labels refer to subjects. Audience demographics remain unknown unless documented.</p>
-   ${index.communities.map(v=>`<details><summary>${e(v.title)} · ${e(v.region)} · ${e(v.state)}</summary>
-   <p>${e(v.language)} · ${e(v.subject)} · ${e(v.access)}</p><p>Order and moderation · ${e(v.order)}<br>Audience · ${e(v.audience)}</p>
-   <p>${e(v.rights)} · ${e(v.limits)}</p>
-   ${citation(v.url,'Community')} · ${citation(v.policy,'Access record')} · Checked ${e(v.checked)}</details>`).join('')}</div>`,'wide')
+ function briefing(s){
+  if(s.parent)return row(outline('case','← Return to briefing',s.parent))
+  if(!s.brief)return ''
+  return `<details class="lp-story" open><summary>Field briefing · ${e(s.brief.date)}</summary>
+   ${row(outline('case','Original terms & translations →',s.brief.words),s.top?outline('draw','Inspect top ten',s.id):'')}
+   <div class="lp-grid">${s.brief.sections.map(x=>`<article><h3>${e(x.heading)}</h3><p>${e(x.text)}</p>${row(...x.links.map(([label,url])=>citation(url,label)))}</article>`).join('')}</div>
+   <small>${e(s.brief.audit)}</small></details>`
+ }
+ function registry(filter=''){
+  document.querySelector('aside')?.classList.remove('visible')
+  const statuses=['Ready for use','Manual research','Permission required','Unavailable','Not yet investigated']
+  const counts=x=>index.communities.filter(c=>c.route===x).length
+  const sources=index.communities.filter(x=>!filter||x.route===filter)
+  modal('Listening Posts',`<section class="pp"><small>LOCAL BRIEFINGS · ${index.cases.length} snapshots</small>
+    ${row(...index.cases.filter(x=>x.brief).map(x=>outline('case',e(x.title),x.id)),outline('import','Import snapshot'),outline('collect','Collect one question'))}
+    <p>Open one attributed sample or import a permitted local file. Ready applies to the listed route only. No background collection.</p>
+    ${row(chip('registry','All','',!filter),...statuses.map(x=>chip('registry',e(x)+' · '+counts(x),x,x===filter)))}
+    ${sources.map(v=>{
+     const hits=index.coverage.filter(x=>x.source===v.id)
+     return `<details class="lp-source"><summary>${e(v.title)} · ${e(v.language)} · ${e(v.route)} · ${hits.reduce((n,x)=>n+x.n,0)} records</summary>
+     <b>${e(v.region)} · ${e(v.subject)}</b><p>${e(v.access)} · ${e(v.rights)}</p>
+     <p>${e(v.order)} · ${e(v.draw)}</p><p>Audience · ${e(v.audience)}. ${e(v.limits)}</p>
+     <small>${e(v.checked)} · ${e(v.checkResult)} · ${e(v.cost)}</small>
+     ${row(citation(v.url,'Community'),citation(v.policy,'Access record'),...hits.map(x=>outline('case',e(title(get(x.corpus)))+' · '+x.n+' in '+x.threads+' threads · '+date(x.checked),x.corpus)))}</details>`
+    }).join('')||empty('No posts in this category.')}</section>`,'wide')
  }
  const studyPick=()=>select('Study','study',state().ws.studies.map(x=>[x.id,x.name]),state().study.id,null)
  const person=id=>index.people.find(x=>x.id===id)
@@ -275,7 +294,8 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
    case 'p-jump':return explore({case:s.id,dedupe:'0',anchor:Object.values(s.lexicon).find(c=>c.id===v)?.piece},v)
    case 'p-term':return explore(cfg,v)
    case 'p-offset':return explore(selected,selected.term,+v)
-   case 'p-registry':return registry()
+   case 'p-registry':return registry(v)
+   case 'p-draw':return go('pulse',{case:v,limit:10,kind:'word',order:'top'})
    case 'p-export':return download(await ask('export',focus),'pulse-'+s.id)
    case 'p-lex-export':return download(await ask('export',{kind:'lexicon'}),'vox-gengo')
    case 'p-book':{
@@ -300,6 +320,11 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
     check('I have reviewed the source, attribution and reuse terms.','permission')+
     '<p>This adds a source, passage and statement to the library and Newsroom. Use its evidence view to start a question or connect an argument.</p>','Add evidence'))
    case 'p-pin':return modal('Add living word cloud',form(a,studyPick()+field('Widget title','title',s.title+' · '+modes[focus.mode]),'Add to Study'))
+   case 'p-collect':return modal('One Stack Exchange question',form(a,
+    '<p>One free API request. Keep up to 50 attributed CC BY-SA 4.0 comments on the question only. Use at most 92 UTC days. No retries or later updates.</p>'+
+    select('Site','site',['academia','expatriates','money','travel','workplace'],'',null)+field('Question ID','question','','number','required min="1"')+
+    field('First day','start','','date','required')+field('End day · excluded','end','','date','required')+
+    citation('https://stackoverflow.com/legal/api-terms-of-use','API terms')+check('I reviewed the terms and the question is suitable for local research.','reviewed'),'Collect and save'))
    case 'p-import':return modal('Import permitted snapshot',form(a,'<p>One local JSON file using the schema in docs/PULSE.md. Use authorized, minimized records with links and attribution. Files marked as fixtures stay out of the library.</p><input type="file" name="snapshot" accept=".json" required>','Inspect and import'))
    case 'p-people':{
     await loadIndex()
@@ -319,6 +344,10 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
    case 'p-set':return go('pulse',{...focus,...d,...(focus.mode==='momentum'?{against:d.group}:{})})
    case 'p-person':return profile(d.speaker)
    case 'p-role':await api('pulse-role',d);await loadIndex();return profile(d.speaker)
+   case 'p-collect':{
+    const r=await api('pulse-collect',{...d,reviewed:!!d.reviewed})
+    return go('pulse',{case:r.id})
+   }
    case 'p-import':{
     const r=await api('pulse-import',JSON.parse(await d.snapshot.text()))
     return go('pulse',{case:r.id})
@@ -336,5 +365,5 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
    }
   }
  }
- return {view,act,submit,paint,hydrate,widget}
+ return {view,act,submit,paint,hydrate,widget,posts:async()=>{await loadIndex();registry()}}
 }

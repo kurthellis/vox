@@ -13,7 +13,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Question votes, comment scores, community moderation",
-    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence."
+    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence.",
+    "route": "Ready for use",
+    "checkResult": "API responded · bounded sample",
+    "draw": "Time · score · across threads",
+    "cost": "Free quota · backoff applies"
   },
   {
     "id": "money",
@@ -29,7 +33,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Question votes, comment scores, community moderation",
-    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence."
+    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence.",
+    "route": "Ready for use",
+    "checkResult": "API responded · bounded sample",
+    "draw": "Time · score · across threads",
+    "cost": "Free quota · backoff applies"
   },
   {
     "id": "academia",
@@ -45,7 +53,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Question votes, comment scores, community moderation",
-    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence."
+    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence.",
+    "route": "Ready for use",
+    "checkResult": "API responded · bounded sample",
+    "draw": "Time · score · across threads",
+    "cost": "Free quota · backoff applies"
   },
   {
     "id": "workplace",
@@ -61,7 +73,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Question votes, comment scores, community moderation",
-    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence."
+    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence.",
+    "route": "Ready for use",
+    "checkResult": "API responded · bounded sample",
+    "draw": "Time · score · across threads",
+    "cost": "Free quota · backoff applies"
   },
   {
     "id": "travel",
@@ -77,7 +93,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Question votes, comment scores, community moderation",
-    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence."
+    "limits": "Only API-visible contributions with 4.0 terms. Preserve credits, edits and links. Deleted comments absent. Review takedowns and later reuse before sharing. No inference of residence.",
+    "route": "Ready for use",
+    "checkResult": "API responded · bounded sample",
+    "draw": "Time · score · across threads",
+    "cost": "Free quota · backoff applies"
   },
   {
     "id": "usa",
@@ -92,7 +112,11 @@
     "access": "Link only · no collection or retention",
     "order": "Platform sort and subreddit moderation",
     "policy": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
-    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only."
+    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "metafilter",
@@ -107,7 +131,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://www.metafilter.com/content_policy.mefi",
-    "limits": "Manual review · no redistribution or research API grant established. Member moderation and favorites favor regulars."
+    "limits": "Manual review · no redistribution or research API grant established. Member moderation and favorites favor regulars.",
+    "route": "Unavailable",
+    "checkResult": "No usable landing page via research client",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "tieba",
@@ -122,7 +150,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://c.tieba.baidu.com/tb/eula.html",
-    "limits": "Client agreement checked. No reuse grant verified for automated board collection. Moderation and promoted threads obscure missing voices."
+    "limits": "Client agreement checked. No reuse grant verified for automated board collection. Moderation and promoted threads obscure missing voices.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "lou",
@@ -137,7 +169,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://www.19lou.com/",
-    "limits": "Portal unavailable to research client. No API, feed license or retention grant established. Local editorial selection unknown."
+    "limits": "Portal unavailable to research client. No API, feed license or retention grant established. Local editorial selection unknown.",
+    "route": "Unavailable",
+    "checkResult": "No usable landing page via research client",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "shanghai",
@@ -152,7 +188,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://club.kdslife.com/",
-    "limits": "Discovery lead only. Terms and reuse unverified. Board moderation and ordering unknown."
+    "limits": "Discovery lead only. Terms and reuse unverified. Board moderation and ordering unknown.",
+    "route": "Unavailable",
+    "checkResult": "No usable landing page via research client",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "machi",
@@ -167,7 +207,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://www.machi.to/",
-    "limits": "No usable grant confirmed. Network identifiers present a privacy risk. Thread ordering and deletion coverage unverified."
+    "limits": "No usable grant confirmed. Network identifiers present a privacy risk. Thread ordering and deletion coverage unverified.",
+    "route": "Unavailable",
+    "checkResult": "No usable landing page via research client",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "5ch",
@@ -182,7 +226,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://labs.5ch.net/en/dataset",
-    "limits": "Licensed dataset route requires separate terms. No license acquired. Per-board filtering and removed material can change coverage."
+    "limits": "Licensed dataset route requires separate terms. No license acquired. Per-board filtering and removed material can change coverage.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "yahoo",
@@ -197,7 +245,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://news.yahoo.co.jp/",
-    "limits": "Editorially selected stories and recommendations. No comment reuse grant confirmed for the news feed."
+    "limits": "Editorially selected stories and recommendations. No comment reuse grant confirmed for the news feed.",
+    "route": "Unavailable",
+    "checkResult": "No usable landing page via research client",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "hsinchu",
@@ -212,7 +264,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://www.ptt.cc/bbs/SYSOP/M.1423018149.A.C78.html",
-    "limits": "Local board moderation, pushes and boos are not a poll. No approved collection or retention route verified."
+    "limits": "Local board moderation, pushes and boos are not a poll. No approved collection or retention route verified.",
+    "route": "Manual research",
+    "checkResult": "Index unavailable · individual links only",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "kaohsiung",
@@ -227,7 +283,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://www.ptt.cc/bbs/SYSOP/M.1423018149.A.C78.html",
-    "limits": "Local board moderation, pushes and boos are not a poll. No approved collection or retention route verified."
+    "limits": "Local board moderation, pushes and boos are not a poll. No approved collection or retention route verified.",
+    "route": "Manual research",
+    "checkResult": "Index unavailable · individual links only",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "yilan",
@@ -242,7 +302,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://www.ptt.cc/bbs/SYSOP/M.1423018149.A.C78.html",
-    "limits": "Local board moderation, pushes and boos are not a poll. No approved collection or retention route verified."
+    "limits": "Local board moderation, pushes and boos are not a poll. No approved collection or retention route verified.",
+    "route": "Manual research",
+    "checkResult": "Index unavailable · individual links only",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "lihkg",
@@ -257,7 +321,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://lihkg.com/",
-    "limits": "Terms unavailable to this check. No automated reuse. Popularity order, membership and moderation limit reach."
+    "limits": "Terms unavailable to this check. No automated reuse. Popularity order, membership and moderation limit reach.",
+    "route": "Unavailable",
+    "checkResult": "No usable landing page via research client",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "clien",
@@ -272,7 +340,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://www.clien.net/service/cs/conditions",
-    "limits": "Terms checked. No independent corpus permission confirmed. Device owners and active members self-select."
+    "limits": "Terms checked. No independent corpus permission confirmed. Device owners and active members self-select.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "dcinside",
@@ -287,7 +359,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://nstatic.dcinside.com/dc/m/useinfo/use.html",
-    "limits": "Gallery moderation and deleted material can change the visible sample. No authorized API, redistribution or retention terms established for this use."
+    "limits": "Gallery moderation and deleted material can change the visible sample. No authorized API, redistribution or retention terms established for this use.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "naira",
@@ -302,7 +378,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://www.nairaland.com/travel",
-    "limits": "No approved collection route. Bot restrictions and deleted posts. Relocation discussions attract people considering departure."
+    "limits": "No approved collection route. Bot restrictions and deleted posts. Relocation discussions attract people considering departure.",
+    "route": "Manual research",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "hausa",
@@ -317,7 +397,11 @@
     "access": "Link only · no collection or retention",
     "order": "Time or relevance, channel filtering",
     "policy": "https://developers.google.com/youtube/terms/developer-policies",
-    "limits": "Data API available with project authorization, refresh/deletion requirements and quota. No archive authorized. Viewers self-select."
+    "limits": "Data API available with project authorization, refresh/deletion requirements and quota. No archive authorized. Viewers self-select.",
+    "route": "Permission required",
+    "checkResult": "No usable landing page via research client",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "kerala",
@@ -332,7 +416,11 @@
     "access": "Link only · no collection or retention",
     "order": "Platform sort and subreddit moderation",
     "policy": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
-    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only."
+    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "westbengal",
@@ -347,7 +435,11 @@
     "access": "Link only · no collection or retention",
     "order": "Platform sort and subreddit moderation",
     "policy": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
-    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only."
+    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "tamilnadu",
@@ -362,7 +454,11 @@
     "access": "Link only · no collection or retention",
     "order": "Platform sort and subreddit moderation",
     "policy": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
-    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only."
+    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "delhi",
@@ -377,7 +473,11 @@
     "access": "Link only · no collection or retention",
     "order": "Platform sort and subreddit moderation",
     "policy": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
-    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only."
+    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "karnataka",
@@ -392,7 +492,11 @@
     "access": "Link only · no collection or retention",
     "order": "Platform sort and subreddit moderation",
     "policy": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
-    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only."
+    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "egypt",
@@ -407,7 +511,11 @@
     "access": "Link only · no collection or retention",
     "order": "Platform sort and subreddit moderation",
     "policy": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
-    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only."
+    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "jordan",
@@ -422,7 +530,11 @@
     "access": "Link only · no collection or retention",
     "order": "Platform sort and subreddit moderation",
     "policy": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
-    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only."
+    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "saudiarabia",
@@ -437,7 +549,11 @@
     "access": "Link only · no collection or retention",
     "order": "Platform sort and subreddit moderation",
     "policy": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
-    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only."
+    "limits": "Research access requires approval and deletion handling. No authorization obtained. Language is a target, actual mix unverified. Active voters and visible posts only.",
+    "route": "Permission required",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "arab",
@@ -452,7 +568,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://io.hsoub.com/",
-    "limits": "Public conversations and voting. No research feed, API rights or retention terms verified. Online professional skew."
+    "limits": "Public conversations and voting. No research feed, API rights or retention terms verified. Online professional skew.",
+    "route": "Unavailable",
+    "checkResult": "No usable landing page via research client",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "osm",
@@ -467,7 +587,11 @@
     "access": "Link only · no collection or retention",
     "order": "Unverified order and local moderation",
     "policy": "https://community.openstreetmap.org/tos",
-    "limits": "Discourse platform. Review specific post rights, third-party maps and deletion terms before reuse. Contributor selection favors mappers."
+    "limits": "Discourse platform. Review specific post rights, third-party maps and deletion terms before reuse. Contributor selection favors mappers.",
+    "route": "Manual research",
+    "checkResult": "Public landing page visible · no bulk entitlement",
+    "draw": "No automated sample authorized",
+    "cost": "Reference check only · collection cost unknown"
   },
   {
     "id": "zhwiki",
@@ -483,7 +607,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Editorial revision order or timestamp. No scores.",
-    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers."
+    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers.",
+    "route": "Ready for use",
+    "checkResult": "API responded · bounded sample",
+    "draw": "Time or revision · across pages · no rank",
+    "cost": "Public API · rate limited"
   },
   {
     "id": "zhdict",
@@ -499,7 +627,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Editorial revision order or timestamp. No scores.",
-    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers."
+    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers.",
+    "route": "Ready for use",
+    "checkResult": "Previous pilot snapshot only",
+    "draw": "Time or revision · across pages · no rank",
+    "cost": "Public API · rate limited"
   },
   {
     "id": "zhnews",
@@ -515,7 +647,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Editorial revision order or timestamp. No scores.",
-    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers."
+    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers.",
+    "route": "Ready for use",
+    "checkResult": "Previous pilot snapshot only",
+    "draw": "Time or revision · across pages · no rank",
+    "cost": "Public API · rate limited"
   },
   {
     "id": "zhtalk",
@@ -531,7 +667,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Editorial revision order or timestamp. No scores.",
-    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers."
+    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers.",
+    "route": "Ready for use",
+    "checkResult": "Previous pilot snapshot only",
+    "draw": "Time or revision · across pages · no rank",
+    "cost": "Public API · rate limited"
   },
   {
     "id": "jatalk",
@@ -547,7 +687,11 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Editorial revision order or timestamp. No scores.",
-    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers."
+    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers.",
+    "route": "Ready for use",
+    "checkResult": "Previous pilot snapshot only",
+    "draw": "Time or revision · across pages · no rank",
+    "cost": "Public API · rate limited"
   },
   {
     "id": "entalk",
@@ -563,6 +707,30 @@
     "checked": "2026-12-20",
     "audience": "Unknown",
     "order": "Editorial revision order or timestamp. No scores.",
-    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers."
+    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers.",
+    "route": "Ready for use",
+    "checkResult": "Previous pilot snapshot only",
+    "draw": "Time or revision · across pages · no rank",
+    "cost": "Public API · rate limited"
+  },
+  {
+    "id": "jawiki",
+    "title": "Japanese Wikipedia",
+    "subject": "Work, housing and transport terms",
+    "language": "Japanese",
+    "region": "Japan · topic",
+    "url": "https://ja.wikipedia.org/",
+    "policy": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+    "access": "Wikimedia Action API · revision link and attribution",
+    "rights": "CC BY-SA 4.0",
+    "state": "pilot",
+    "checked": "2026-12-20",
+    "audience": "Unknown",
+    "order": "Editorial revision order or timestamp. No scores.",
+    "limits": "Self-selected contributors and retained revision history only. Respect license, revision attribution and oversight removals. No private identifiers.",
+    "route": "Ready for use",
+    "checkResult": "API responded · bounded sample",
+    "draw": "Time or revision · across pages · no rank",
+    "cost": "Public API · rate limited"
   }
 ]

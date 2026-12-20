@@ -1,5 +1,7 @@
 # Public Pulse · field guide
 
+Vox 1.7.0 adds [Listening Posts](LISTENING.md). Opening a briefing or a saved sample stays local. Only **Collect one question** initiates a community API request from this panel.
+
 Vox 1.6.0 · 20 December 2026 · schema 7
 
 ## Start with a question

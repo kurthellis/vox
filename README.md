@@ -1,5 +1,7 @@
 # Vox
 
+**VOX-007 · Listening Posts** — Open the sidebar to check acquisition routes and local sample coverage, import a frozen investigation or collect one eligible question. See the [field briefing guide](docs/LISTENING.md). Owner briefings stay in the private workspace.
+
 **VOX-006 · Public Pulse** adds multilingual, clickable clouds for bounded community samples, a personal Cultural Lexicon and sourced professional roles. Start in **Public Pulse** or add a cloud to a Study. New local workspaces contain an explicitly synthetic transit exercise. Private investigations and dictionary packs stay with their owner.
 
 [Field guide](docs/PULSE.md) · [Permissions](docs/SOURCES-PULSE.md) · [Agent tools and exchange](docs/PULSE-TOOLS.md) · [Release report](REPORT.md)

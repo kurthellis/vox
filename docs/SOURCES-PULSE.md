@@ -1,5 +1,7 @@
 # Public Pulse · source and permission register
 
+Open [Listening Posts](LISTENING.md) for the December 20 follow-up on all 26 discovery leads. Use route, checkResult, draw and cost in the linked JSON for current triage. The earlier pilot labels below describe the first release.
+
 Reviewed 20 December 2026. [Machine-readable register](../vox/communities.json) · [guide](PULSE.md)
 
 Each record distinguishes the subject, regional variety, access, ordering and moderation, audience evidence, rights, checked date and limitations. A review link may be a discovery page where no reliable policy link was available. The label **Discovery** means link retention only. No public page, RSS feed, search result, unofficial client, third-party mirror or published API on its own established permission to archive those comments. Verify the operator’s current research terms, content license, moderation rules, removal notices and retention duties before a new collection. For unverified routes assume no reusable text. No group membership, credentials, bypass or monitoring is involved.

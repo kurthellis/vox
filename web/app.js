@@ -73,7 +73,7 @@ function modal(title,html,cls=''){
 }
 function nav(){
  side.innerHTML=`<div class="brand"><img src="/mark.svg" alt="">Vox ${tool('menu','close','Close sidebar','','mobile')}</div>
- <div class="navgroup">${[['news','feed','Newsroom'],['observatory','chart','Observatory'],['pulse','globe','Public Pulse'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
+ <div class="navgroup">${[['news','feed','Newsroom'],['observatory','chart','Observatory'],['pulse','globe','Public Pulse'],['posts','feed','Listening Posts'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
  <div class="section">Studies ${tool('newstudy','plus','New Study')}</div>
  <nav>${ws.studies.map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
  ${btn('newstudy',icon('plus')+'New Study','','muted')}
@@ -471,7 +471,7 @@ async function action(a,v,b){
  case 'close':dialog.close();break
  case 'menu':side.classList.toggle('visible');break
  case 'study':study=ws.studies.find(x=>x.id===v);localStorage.study=v;await go('board');break
- case 'view':await go(v);break
+ case 'view':if(v==='posts')return pulse.posts();await go(v);break
  case 'clear':await go(view);break
  case 'morepage':await go(view,{...filters,offset:(results.offset+items.length)%results.total});break
  case 'theme':await api('theme',{value:ws.theme==='dark'?'light':'dark'});await reload();break

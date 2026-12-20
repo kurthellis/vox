@@ -74,6 +74,10 @@ def write(db, name, data, home):
         op,body=data["tool"],data.get("input",{})
         check(isinstance(body,dict) and op in {**newsroom.READS,**newsroom.WRITES,**observatory.READS,**observatory.WRITES,**pulse.READS,**pulse.WRITES},"Unknown Vox tool")
         return read(db,op,body,home) if op in {**newsroom.READS,**observatory.READS,**pulse.READS} else write(db,op,body,home)
+    if name=="pulse-collect":
+        from .listen import collect
+        data=collect(data)
+        name="pulse-import"
     if name in ("lab-run","lab-search"):
         return observatory.run_installed(db,data,name=="lab-search")
     if name == "check-channel":

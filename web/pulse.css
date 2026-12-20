@@ -98,3 +98,10 @@
  .pp-modes .pp-toggle .spacer{flex:1}
  .pp-sheet>.pp-row:first-child>div:first-child{flex-basis:100%}
 }
+
+.lp-story,.lp-source{padding:10px 14px;background:var(--wash);border-radius:10px}
+.lp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;margin:12px 0}
+.lp-grid article{min-width:0;padding:14px;background:var(--paper);border-radius:9px}
+.lp-grid p{color:var(--ink);line-height:1.55}
+.lp-grid a,.lp-source a{font-size:12px}
+.lp-source .pp-row,.lp-story>.pp-row{margin-top:9px}

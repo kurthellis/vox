@@ -70,6 +70,25 @@ def normalize_piece(d,spec):
         check(m.get("stanceTarget") and m.get("reviewer"),"Specify the proposition and reviewer")
 
 
+def validate_brief(b):
+    check(isinstance(b,dict),"Expected a briefing")
+    name(b.get("words"))
+    bounded(b.get("date"))
+    bounded(b.get("audit"),3500)
+    sections=b.get("sections")
+    check(isinstance(sections,list) and 1<=len(sections)<=40,"Invalid sections")
+    for section in sections:
+        check(isinstance(section,dict),"Invalid section")
+        bounded(section.get("heading"))
+        bounded(section.get("text"),6000)
+        links=section.get("links")
+        check(isinstance(links,list) and len(links)<=20,"Invalid references")
+        for pair in links:
+            check(isinstance(pair,list) and len(pair)==2,"Expected label and URL")
+            bounded(pair[0])
+            check(re.fullmatch(r"https?://[^\s]+",bounded(pair[1],4096)),"Use HTTP(S) references")
+
+
 def ingest(db,data):
     started=time.perf_counter()
     key=name(data["id"])
@@ -79,6 +98,10 @@ def ingest(db,data):
         check(prior==fingerprint,"Snapshot is immutable. Choose a new ID for changed evidence.")
         return dict(id=key,duplicate=True)
     spec={k:v for k,v in data.items() if k!="items"}
+    if "brief" in spec:
+        validate_brief(spec["brief"])
+    if "parent" in spec:
+        name(spec["parent"])
     for k in ("title","scope","prompt","unit","selection","gaps"):
         bounded(spec[k],3500)
     check(type(spec["fixture"]) is bool and type(spec["top"]) is bool,"Declare fixture and ranking status")
@@ -130,7 +153,10 @@ def catalog(db):
     saved=[json.loads(r[0]) for r in db.execute("SELECT item FROM pulse_save ORDER BY rowid DESC")]
     people=rows(db,"""SELECT s.id,s.name,count(r.id) AS n FROM speaker s LEFT JOIN pulse_role r ON s.id=r.speaker
                        GROUP BY s.id ORDER BY name""")
-    return dict(cases=cases,communities=REGISTRY,saved=saved,people=people,roles=ROLE_TYPES)
+    coverage=rows(db,"""SELECT json_extract(meta,'$.source') AS source,corpus,count(*) AS n,
+                         count(distinct thread) AS threads,max(json_extract(meta,'$.fetched')) AS checked
+                         FROM pulse_piece GROUP BY 1,2 ORDER BY checked DESC""")
+    return dict(coverage=coverage,cases=cases,communities=REGISTRY,saved=saved,people=people,roles=ROLE_TYPES)
 
 
 def pieces(db,spec):

@@ -1,5 +1,11 @@
 # Vox · VOX-006 Public Pulse
 
+## VOX-007 · Listening Posts · 20 December 2026
+
+Vox 1.7.0 continues on schema 7. The [methods and results](docs/LISTENING.md) cover the sampling comparison, translation review and acquisition limits. The public release contains the reader, source checks, tests and bounded collection code. Investigation files remain local.
+
+## Previous release
+
 **20 December 2026 · main · Vox 1.6.0 · SQLite schema 7**
 
 Open **Public Pulse** for an original-language word cloud, then select any term. Consult the [owner guide and methods](docs/PULSE.md), [community register](docs/SOURCES-PULSE.md) and [Toolbot contract](docs/PULSE-TOOLS.md). The [synthetic workshop](sample/pulse.json) is safe for testing. Attributed community texts, dictionary data, sounds, private research, local screenshots and workspace copies stay outside the public repository.
