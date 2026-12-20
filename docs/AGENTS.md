@@ -1,5 +1,7 @@
 # Extract a source for Vox
 
+For queued material, use [the local Newsroom operations](NEWSROOM.md) to inspect the record, acquire a permitted package and review candidate connections. Keep the original URL, supply source rights and specify the inspection level. The queue uses the same vox/1 contract and defers Study placement to review.
+
 Send the following instructions to an external agent with a permitted transcript, the current issue registry and relevant vocabulary from `python -m vox workspace`. Keep private material local unless the owner specifically allows it to leave. No key, provider call or automatic extraction is bundled.
 
 > Return one UTF-8 JSON object using the vox/1 example. Preserve the supplied spelling of speakers and verbatim evidence. Keep the original link, rights, language, publication precision, transcript origin, retrieval date and caveats. Separate statements of fact from evidence that they are true. Write short, specific headlines and explanations. Identify the central arguments first. Read again for overlooked measurements, counterexamples, constraints, qualifications and passing technical details. Keep each meaningful aside as its own statement with minor set to true. Add supporting or conflicting links when warranted. Use the controlled vocabulary. Propose unfamiliar terms in the same tag arrays. Never invent a quote, date, identity, motive, confidence number or review.

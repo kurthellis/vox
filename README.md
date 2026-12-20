@@ -12,6 +12,8 @@ Vox is not a biography collection, a political rating service, a news publisher,
 
 Use **Vox** in the Omni Library or double-click **Launch Vox.cmd** in this checkout. The standalone command is `python -m vox serve --open`. The server listens on [127.0.0.1 port 8953](http://127.0.0.1:8953/). Use one launcher at a time. The default runtime requires Python 3.11+ with SQLite FTS5 and JSON support. No model, account or package installation is needed. The tested version is Python 3.12.10.
 
+**Open the Newsroom.** Choose **Sources** to follow a permitted feed or keep a manual reference. **Manual check** fetches only the selected feeds. Use **Review queue** to inspect why an item surfaced, preserve a passage and decide which Studies should include it. **Watchlists** combine research interests. **Briefings** saves a selection you can reopen. No acquisition runs unattended. See [The Living Newsroom](docs/NEWSROOM.md).
+
 Open a Study, select a headline and follow the highlighted passage. A speaker's name opens their public positions in this collection. Select a heatmap cell for every contributing statement or the column heading for the exact question. Dates are publication dates where available. An asterisk marks candidate evidence.
 
 **Add your first source.** Choose Import source, paste text or choose a permitted file, enter the title, then preview and confirm. A plain transcript creates searchable passages and literal topic matches. Open a passage, confirm uncertain speaker labels, then use Add statement to write a headline and optionally classify an issue. To see a structured example, select Global Macro, Import source, Agent package, Load Powell example. It is a separate 2024 reading. Repeating the import links the existing record.

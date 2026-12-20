@@ -237,7 +237,7 @@ def ingest(db, raw, trusted=False):
     for study in studies:
         attach(db, study, source)
     pending = classify(db, "source", source, src.get("tags", []))
-    pids, sids, candidates, parsed = {}, {}, set(), []
+    pids, candidates, parsed = {}, set(), []
     hints = auto_terms(db, (a["text"] for a in passages)) if not claims else None
     cursor = 0
     for i, a in enumerate(passages, 1):
@@ -281,6 +281,13 @@ def ingest(db, raw, trusted=False):
             parsed[-1]["tags"] = next(hints)
     if candidates:
         warnings.append(f"{len(candidates)} unknown or automatically parsed speakers. Verify before scoring.")
+    count,sids,labels = store_claims(db,claims,pids,parsed,method,pending,trusted)
+    return dict(id=source, title=title, duplicate=False, passages=len(parsed), statements=len(sids), observations=count,
+                tags=sorted(labels), proposals=sorted(set(pending)), warnings=warnings, preview=parsed[:6])
+
+
+def store_claims(db, claims, pids, parsed, method, pending, trusted=False):
+    sids = {}
     covered = {str(c.get("passage", c.get("passage_id"))) for c in claims}
     items = claims + [dict(passage=a["id"], tags=a.get("tags", []), raw=True) for a in parsed if a["id"] not in covered]
     count, links, labels = 0, [], set()
@@ -301,5 +308,22 @@ def ingest(db, raw, trusted=False):
         other, rel = str(obj["to"]), obj["relation"]
         check(other in sids and sids[other] != st and rel in RELATIONS, f"Invalid statement relationship to {other}")
         db.execute("INSERT INTO link VALUES(?,?,?)", (st, rel, sids[other]))
-    return dict(id=source, title=title, duplicate=False, passages=len(parsed), statements=len(items), observations=count,
-                tags=sorted(labels), proposals=sorted(set(pending)), warnings=warnings, preview=parsed[:6])
+    return count,sids,labels
+
+
+def extract_existing(db, source, pack):
+    """Attach a first structured pass to identical, already acquired passages."""
+    p, _, _, _, _, _, passages, claims = normalize(pack)
+    if not claims or one(db, """SELECT 1 FROM statement t JOIN passage p ON t.passage=p.id
+                     WHERE p.source=? AND t.method NOT LIKE 'verbatim / lexical%'""",source):
+        return None
+    existing = rows(db, "SELECT id,body FROM passage WHERE source=? ORDER BY seq",source)
+    check([r["body"] for r in existing]==[a["text"] for a in passages],
+          "Match the original passage boundaries and whitespace before extracting")
+    pids={str(a.get("id",n)):r["id"] for n,(a,r) in enumerate(zip(passages,existing),1)}
+    check(len(pids)==len(passages),"Repeated passage ID")
+    pending=[]
+    count,sids,labels=store_claims(db,claims,pids,[],p.get("method") or "manual extraction",pending)
+    db.execute("INSERT INTO intake VALUES(?,?,?,?)",(uid("import"),source,dump(p),now()))
+    return dict(id=source, duplicate=False, existing_text=True, statements=len(sids), observations=count,
+                tags=sorted(labels), proposals=sorted(set(pending)), warnings=[])

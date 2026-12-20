@@ -2,7 +2,11 @@
 
 [Argument maps, dimensions and portable exports](MAPPING.md) extend the statement and issue model below.
 
-SQLite is authoritative. Migrations in vox/001.sql through 004.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
+SQLite is authoritative. Migrations in vox/001.sql through 005.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
+
+## Discovery and review
+
+The [Newsroom guide](NEWSROOM.md) describes owner controls and the local API. In schema 5, outlet identifies a discovery channel with optional contributor linkage. Dispatch stores a lead, original URL, normalized key, publication and discovery dates, stage, revision and a cached explanation of relevance. Source_key indexes existing library URLs. Appearance stores possible copies. Dispatch_log preserves changes independently of immutable evidence and map history. Fetch_run stores the request lease, publisher response digest, timings and outcomes. Desk_object stores versioned settings for watchlists and snapshots for saved briefings. The newsroom setting controls visible sections and signals.
 
 ## Analysis unit
 

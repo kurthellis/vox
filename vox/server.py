@@ -65,6 +65,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(result)
         files = {"/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
+                 "/newsroom.js":"web/newsroom.js", "/newsroom.css":"web/newsroom.css",
                  "/mapping.js":"web/mapping.js", "/mapping.css":"web/mapping.css",
                  "/protocol":"docs/AGENTS.md"}
         if path in files:

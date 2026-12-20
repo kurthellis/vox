@@ -1,3 +1,34 @@
+# Vox · VOX-004 The Living Newsroom
+
+**19 December 2026 · main · Vox 1.4.0 · SQLite schema 5**
+
+Open **Newsroom** to inspect new discoveries, compare a source with earlier evidence and build a briefing. Choose **Manual check** to read selected feeds. Open **Sources** to follow, edit or pause them. The first launch migrates an existing database after a backup. The earlier Study boards retain their arrangement and research. [Read the owner guide](docs/NEWSROOM.md).
+
+OpenAI Codex (GPT-6) implemented and tested this revision at the requested high effort on base `a5f72ce27bb3f41fece48ba97c0dc0786b3fe849`. No subagents, model services or recurring jobs were used. The release timestamp, exact published commit and contributor are available from `git log -1 --format="%aI %H %an %s"` at this revision. Owner-specific readings, checks, watchlists, screenshots and the installation receipt are kept outside version control.
+
+## VOX-004 checks and limits
+
+* Twenty-two Python tests cover evidence integrity, migration, immutable map revisions, selected exports, canonical links, possible copies, changed metadata, replay, first extraction against existing text, superseded sources, saved snapshots, filter intersections, recovery and feed cooldowns.
+* The desktop and narrow-window Chrome workflow exercises a manual source, an inspection, permitted structured text, Study acceptance, pausing a watchlist, filtering and snapshot reuse through a correction and process restart. The Study and map regression suite uses a separate disposable database.
+* The private migration was rehearsed against a copy. The before/after comparison checked original Study documents, notes, collections, map citations, analytical values, evidence, feeds and history. Sample data is independent of these local readings.
+* A manual sample of 47 distinct public feed addresses returned usable metadata from 23. Twenty-one were selected for the first reading list. Their median successful download and parse time was 578 ms. The remaining attempts included redirects, permission responses, TLS verification failures, size limits and unusable feed data. No restrictions were bypassed.
+* In a populated in-memory copy, 3,000 synthetic discoveries took 8.27 s and grew SQLite’s page allocation by 10,240,000 bytes. An immediate replay suppressed 3,000 of 3,000 in 1.14 s with no added pages. Median times over seven reads were 21 ms for a middle queue page, 20 ms for a relevance page and below 1 ms for a record inspection. Earlier full-list relevance sorting took about 1.6 s. Cached signal flags and an indexed order reduced that cost. These are measurements on one workstation. Watch and Study intersections still filter the eligible records locally. Storage for real texts and snapshots depends on their length.
+* Initial inspection in an isolated Chrome profile using the populated workspace took 2.2 s from navigation to the opening lead. Reload took 2.6 s and a queue search took 190 ms. Device load, browser startup and database contents affect these timings.
+* No automated model calls are needed for discovery, matching, review, snapshots or export. A structured package can carry many readings in one pass. Model calls for deeper editorial analysis depend on source length and authorized tooling. Token counts, compute use and assistant cost were unavailable.
+
+From the checkout with Python 3.11+ and an optional Playwright Core installation, run the following checks. `VOX_PLAYWRIGHT` may identify an external module path. The benchmark uses synthetic leads in memory.
+
+```text
+python -m unittest discover -s tests
+python -m tests.desk_benchmark
+node tests/browser.cjs
+node tests/newsroom.cjs
+```
+
+A current database requires the matching application. To roll back, close Vox, preserve a full current backup and use the pre-upgrade backup with its corresponding earlier application. Restoring an older snapshot omits later work. No automated publisher checks or quantitative integration are included.
+
+---
+
 # Vox · VOX-003 Intellectual Mapping
 
 **19 December 2026 · main · Vox 1.3.0 · SQLite schema 4**

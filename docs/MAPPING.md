@@ -71,6 +71,8 @@ python -m vox export --format map --map MAP_ID --out selected.json
 
 ## Portable selection
 
+From Vox 1.4 the vox-map/1 object also includes a discovery array. Each available record links a selected source ID to the discovered URL, normalized URL, publication, discovery and acquisition times, channel and access method, rights, inspection level, signature, current event and story. Earlier library items may have no discovery record. A missing timestamp stays unknown. Notes and unrelated queue entries are excluded.
+
 `GET /api/export?format=map&map=ID` writes UTF-8 JSON with schema `vox-map/1`. Omit `map` to export a broader filtered selection. Export is independent of the visible page, up to 50,000 selected statements. The earlier JSON and CSV paths remain available.
 
 * `statements` carries IDs, passage references, exact quotes and character offsets, speaker, extraction lineage, publication date, available recording times in milliseconds, qualifications, topic IDs and active issue observations. `sources` supplies citation metadata, URL, rights, text availability and fingerprint.

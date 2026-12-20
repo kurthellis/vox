@@ -252,7 +252,9 @@ def portable(db, filters, items):
                   dump(sorted({t for r in items for t in r["tags"]})))
     links = rows(db, """WITH selected AS (SELECT value FROM json_each(?))
         SELECT * FROM link WHERE a IN selected AND b IN selected""",dump(ids))
-    return dump(dict(schema="vox-map/1",exported=now(),filters=filters,issues=definitions,
+    from .newsroom import provenance
+    discovery=provenance(db,{r["source"] for r in items})
+    return dump(dict(discovery=discovery,schema="vox-map/1",exported=now(),filters=filters,issues=definitions,
         dimensions=[r for r in dimensions(db) if (r["id"],r["version"]) in used],maps=maps,
         sources=sources, tags=topics,links=links,statements=[dict(r,**spans[r["id"]]) for r in items],
         dictionary="docs/MAPPING.md")).encode()

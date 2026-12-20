@@ -169,7 +169,7 @@ class Case(unittest.TestCase):
         old.close()
         initialize(home,False)
         new=connect(home)
-        self.assertEqual((one(new,"pragma user_version"),one(new,"select value from settings where key='theme'")),(4,"dark"))
+        self.assertEqual((one(new,"pragma user_version"),one(new,"select value from settings where key='theme'")),(5,"dark"))
         self.assertTrue(list((home/"backups").glob("*.sqlite3")))
         new.close()
 
@@ -178,8 +178,11 @@ class Case(unittest.TestCase):
         key=self.post("feed",dict(title="Press",url="https://example.org/rss",study=s["id"],permitted=True))["id"]
         for doc in [b'<rss><channel><item><title>One</title><link>https://example.org/1</link></item></channel></rss>',
                     b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><link href="/a"/><title>Two</title></entry></feed>']:
-            with patch.object(feeds,"download",return_value=doc):self.assertEqual(self.post("refresh",{"id":key})["count"],1)
-        with patch.object(feeds,"download",return_value=b'<!DOCTYPE foo><html/>'):
+            with patch.object(feeds,"download",return_value=(doc,{})):
+                self.assertEqual(self.post("refresh",{"id":key})["count"],1)
+            with self.db:
+                self.db.execute("UPDATE outlet SET retry=NULL WHERE id=?",(key,))
+        with patch.object(feeds,"download",return_value=(b'<!DOCTYPE foo><html/>',{})):
             self.assertIn("problem",self.post("refresh",{"id":key}))
         self.assertEqual(one(self.db,"SELECT title FROM headline"),"Two")
         with self.assertRaises(ValueError):feeds.download("https://127.0.0.1/feed")

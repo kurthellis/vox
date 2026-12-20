@@ -128,7 +128,7 @@ class MappingTests(unittest.TestCase):
         initialize(home,seed=False)
         with closing(connect(home)) as updated:
             self.assertEqual(studies(updated),[original])
-            self.assertEqual(one(updated,"pragma user_version"),4)
+            self.assertEqual(one(updated,"pragma user_version"),5)
         import sqlite3
         with closing(sqlite3.connect(next((home/"backups").glob("*.sqlite3")))) as saved:
             self.assertEqual(one(saved,"pragma user_version"),3)

@@ -1,3 +1,4 @@
+import {newsroom} from './newsroom.js'
 import {mapping,instruments} from './mapping.js'
 const $ = (sel,root=document) => root.querySelector(sel)
 const dialog = $('dialog'), area = $('#content')
@@ -42,7 +43,7 @@ const empty=msg=>`<div class="empty">${e(msg)}</div>`
 const text=(str)=>e(str).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')
 const headings={...instruments,sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
 const shortIssue={tpp:'Pacific trade pact',industry:'Domestic investment',separation:'US–China decoupling',controls:'Targeted restrictions',navy:'Naval priority',order:'2023 AI order',testing:'Pre-release testing',rules:'Safety reporting','ai-use':'Federal AI adoption',tight:'Longer restraint',target:'2% target',wait:'Wait for data',rates:'Rate increase',care:'Public care funding'}
-let ws,study,results,items=[],filters={},view='board',timer,request=0,spot={},messageTimer,activeTab='board',draft,drag,selectedObs,editId
+let ws,study,results,items=[],filters={},view='news',timer,request=0,spot={},messageTimer,activeTab='board',draft,drag,selectedObs,editId
 const side=$('aside')
 const issue=(id,v)=>ws.issues.find(q=>q.id===id&&(!v||q.version==v))
 const tag=id=>ws.tags.find(t=>t.id===id)
@@ -50,7 +51,7 @@ const source=id=>ws.sources.find(s=>s.id===id)
 const sources=()=>ws.sources.filter(s=>s.studies?.split(',').includes(study.id))
 const profileName=r=>r.name||'Unattributed'
 const studyIcon=s=>({asia:'globe',macro:'chart',tech:'chip'}[s.id]||'book')
-const isGlobal=()=>['library','pinned','vocabulary'].includes(view)
+const isGlobal=()=>['news','library','pinned','vocabulary'].includes(view)
 async function api(path,data) {
  const res=await fetch('/api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
  const obj=await res.json()
@@ -70,7 +71,7 @@ function modal(title,html,cls=''){
 }
 function nav(){
  side.innerHTML=`<div class="brand"><img src="/mark.svg" alt="">Vox ${tool('menu','close','Close sidebar','','mobile')}</div>
- <div class="navgroup">${[['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
+ <div class="navgroup">${[['news','feed','Newsroom'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
  <div class="section">Studies ${tool('newstudy','plus','New Study')}</div>
  <nav>${ws.studies.map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
  ${btn('newstudy',icon('plus')+'New Study','','muted')}
@@ -79,7 +80,8 @@ function nav(){
  $('header').innerHTML=`${tool('menu','menu','Open sidebar','','mobile')}<label class="search">${icon('search',20)}<input type="search" autocomplete="off" placeholder="Search all sources, speakers and ideas" aria-label="Search all sources" value="${e(filters.q)}"><kbd>Ctrl K</kbd></label><div class="spacer"></div>${btn('import',icon('plus')+'Import source','','primary')}`
 }
 async function reload(sid=study?.id||localStorage.study){
- ws=await api('workspace')
+ const [library,desk]=await Promise.all([api('workspace'),api('desk')])
+ ws={...library,desk}
  study=ws.studies.find(x=>x.id===sid)||ws.studies[0]
  document.documentElement.dataset.theme=ws.theme
  nav(); await render()
@@ -244,6 +246,12 @@ function tagTree(q){
 async function render(){
  const seq=++request, global=isGlobal(),focus=view==='pinned'?{pinned:1}:global?{}:view==='maps'&&filters.whole?{map:maps.choose()}:{study:study.id}
  for(const b of side.querySelectorAll('[data-act=view],[data-act=study]'))b.classList.toggle('chosen',b.dataset.act==='study'?!global&&b.dataset.val===study.id:b.dataset.val===view)
+ if(view==='news'){
+  document.title='Newsroom · Vox'
+  const html=await news.view(filters)
+  if(seq===request){items=[];pointRefs.clear();area.innerHTML=html}
+  return
+ }
  const [result,doc]=await Promise.all([api('search?'+queryString({...focus,...filters})),view==='maps'?maps.loadDoc():null])
  if(request!==seq)return
  results=result;items=result.items;pointRefs.clear()
@@ -253,7 +261,7 @@ async function render(){
  const tabs=[['board','Study'],['maps','Maps'],['sources','Sources',sources().length],['positions','Positions',counts.n],['notes','Notes']]
  const editing=['board','notes'].includes(view)
  const filterCount=Object.values(filters).filter(Boolean).length
- const content=view==='maps'?maps.view(doc,items,result,filters):editing?`${view==='board'?maps.strip():''}<div class="grid">${study.widgets.filter(w=>view!=='notes'||['questions','notes'].includes(w.type)).sort((a,b)=>(b.pinned||0)-(a.pinned||0)).map(widget).join('')||empty('Add a widget to start this Study.')}</div>`:
+ const content=view==='maps'?maps.view(doc,items,result,filters):editing?`${view==='board'?news.activity(study)+maps.strip():''}<div class="grid">${study.widgets.filter(w=>view!=='notes'||['questions','notes'].includes(w.type)).sort((a,b)=>(b.pinned||0)-(a.pinned||0)).map(widget).join('')||empty('Add a widget to start this Study.')}</div>`:
  view==='positions'?`<div class="panel"><div class="row wrap"><h3>Public positions in this corpus</h3><div class="spacer"></div>${btn('issues','Issue registry','','outline')}${btn('export',icon('download')+'Export','','outline')}</div>
  <p>Each observation belongs to one statement. Scores follow the issue’s rubric. Cells with multiple positions retain each point. Select a cell to see the passages.</p>${matrix(items)}<h3>Position timeline</h3>${timeline(items)}<h3>Source categories</h3>${matrix(items,'category')}<h3>Documented organizations</h3>${matrix(items,'organization')}<p>Based on the selected corpus. Organizations require explicit source context. This collection emphasizes US public institutions and does not measure public opinion.</p></div>`:view==='vocabulary'?explorer():library()
  area.innerHTML=`<div class="heading"><div><h1>${e(title)}${global?'':tool('editor','more','Study settings')}</h1><p>${e(desc)}</p></div>
@@ -406,7 +414,9 @@ const maps=mapping({activity:()=>interaction,state:()=>({ws,study,view,results,f
  openStudy:async (id,data)=>{study=ws.studies.find(x=>x.id===id);localStorage.study=id;await go('maps',data)},
  refreshMap:async (id,whole)=>{dialog.close();view='maps';filters=whole?{whole:'1'}:{};localStorage.study=id;await reload(id)}
 })
+const news=newsroom({state:()=>({ws,study,filters}),api,btn,tool,icon,e,link,date,form,field,select,ta,check,modal,notify,empty,queryString,go,reload,activity:()=>interaction})
 async function action(a,v,b){
+ if(a.startsWith('n-'))return news.act(a,v)
  if(a.startsWith('m-'))return maps.act(a,v)
  const widget=study.widgets.find(w=>w.id===v)
  switch(a){
@@ -518,8 +528,9 @@ async function action(a,v,b){
  }
 }
 
-async function submit(f){
+async function submit(f,submitter){
  const data=Object.fromEntries(new FormData(f)),name=f.dataset.name
+ if(name.startsWith('n-'))return news.submit(name,data,f,submitter)
  if(name.startsWith('m-'))return maps.submit(name,data,f)
  if(name==='import')return submitImport(data,f)
  if(name==='filters'){
@@ -575,7 +586,7 @@ document.addEventListener('error',ev=>{if(ev.target.tagName==='IMG')ev.target.hi
 document.addEventListener('submit',async ev=>{
  ev.preventDefault()
  if(ev.submitter)ev.submitter.disabled=true
- try{await submit(ev.target)}catch(x){notify(x.message,true)}finally{if(ev.submitter)ev.submitter.disabled=false}
+ try{await submit(ev.target,ev.submitter)}catch(x){notify(x.message,true)}finally{if(ev.submitter)ev.submitter.disabled=false}
 })
 document.addEventListener('input',ev=>{
  const el=ev.target

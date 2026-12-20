@@ -1,11 +1,15 @@
 """Application operations shared between the local server and automation."""
 import json
-from . import catalog, feeds, intake, mapping, media
+from . import catalog, feeds, intake, mapping, media, newsroom
 from .store import (attach, backup, check, dump, now, one, rows, save_study, studies, uid, VERSION, WIDGETS)
 from .query import analyze, inspect, query, sources
 
 
 def read(db, name, args, home):
+    if name == "toolbot":
+        return {"read":newsroom.READS,"write":newsroom.WRITES,"protocol":"docs/NEWSROOM.md"}
+    if name in newsroom.READS:
+        return newsroom.read(db,name,args)
     if name == "workspace":
         issues = rows(db, "SELECT * FROM issue ORDER BY domain, id, version DESC")
         for item in issues:
@@ -18,7 +22,7 @@ def read(db, name, args, home):
                     feeds=rows(db, "SELECT * FROM feed"),
                     headlines=rows(db, "SELECT * FROM headline ORDER BY published DESC"),
                     pins=[k[0][4:] for k in db.execute("SELECT key FROM settings WHERE key LIKE 'pin:%'")],
-                    people=rows(db, "SELECT name,identity_key FROM speaker ORDER BY name"))
+                    people=rows(db, "SELECT id,name,identity_key FROM speaker ORDER BY name"))
     if name == "map":
         return mapping.get(db,args)
     if name == "map-evidence":
@@ -45,9 +49,17 @@ def read(db, name, args, home):
 
 
 def write(db, name, data, home):
+    if name == "toolbot":
+        op,body=data["tool"],data.get("input",{})
+        check(isinstance(body,dict) and op in {**newsroom.READS,**newsroom.WRITES},"Unknown newsroom tool")
+        return read(db,op,body,home) if op in newsroom.READS else write(db,op,body,home)
+    if name == "check-channel":
+        return newsroom.refresh(db,data["id"])
     if name == "backup":
         return {"saved": backup(db, home / "backups")}
     if name == "refresh":
+        if one(db,"SELECT 1 FROM outlet WHERE id=?",data["id"]):
+            return newsroom.refresh(db,data["id"])
         return feeds.refresh(db, data["id"])
     db.execute("BEGIN IMMEDIATE")
     if name in ["preview", "import"]:
@@ -55,10 +67,16 @@ def write(db, name, data, home):
         if name == "preview":
             db.rollback()
             result.pop("id")
+        else:
+            result["dispatch"] = newsroom.imported(db,result)
         return result
     check(isinstance(data, dict), "Expected an object")
+    if name in newsroom.WRITES:
+        return newsroom.write(db,name,data)
     if name == "map":
-        return mapping.save(db,data)
+        doc=mapping.save(db,data)
+        newsroom.mark_map(db,doc)
+        return doc
     if name == "dimension":
         return mapping.define(db,data)
     if name == "study":
@@ -93,16 +111,23 @@ def write(db, name, data, home):
         if data.get("related"):
             check(data["relation"] in intake.RELATIONS,"Unknown relation")
             db.execute("INSERT INTO link VALUES(?,?,?)", (sid,data["relation"],data["related"]))
+        newsroom.evidence_changed(db,[sid],"extracted",dict(statement=sid))
         return {"id":sid,"pending":missing,"observations":n}
     elif name == "correct":
-        return intake.correct(db,data)
+        result=intake.correct(db,data)
+        statement=one(db,"SELECT statement FROM observation WHERE id=?",result["id"])
+        newsroom.evidence_changed(db,[statement],"corrected",dict(observation=result["id"]))
+        return result
     elif name == "issue":
         return catalog.issue_add(db,data)
     elif name == "tag":
         return catalog.tag_edit(db,data)
     elif name == "feed":
-        return feeds.add(db,data)
+        result=feeds.add(db,data)
+        newsroom.bootstrap(db)
+        return result
     elif name == "unfeed":
+        db.execute("UPDATE outlet SET enabled=0 WHERE id=?", (data["id"],))
         db.execute("DELETE FROM headline WHERE feed=?", (data["id"],))
         db.execute("DELETE FROM feed WHERE id=?", (data["id"],))
     elif name == "theme":

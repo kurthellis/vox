@@ -20,7 +20,7 @@ def public_url(link):
     return u
 
 
-def download(link, cap=MAX_BYTES):
+def download(link, cap=MAX_BYTES, *, validators=None):
     u = public_url(link)
     ips = socket.getaddrinfo(u.hostname, 443, type=socket.SOCK_STREAM)
     check(ips and all(ipaddress.ip_address(ip[4][0]).is_global and
@@ -29,17 +29,30 @@ def download(link, cap=MAX_BYTES):
     conn = HTTPSConnection(u.hostname, timeout=8, context=ssl.create_default_context())
     conn._create_connection = lambda addr, timeout, *args: socket.create_connection((ips[0][4][0], 443), timeout)
     try:
-        conn.request("GET", (u.path or "/") + ("?" + u.query if u.query else ""), headers={"User-Agent": "VoxReader/1"})
+        headers = {"User-Agent": "VoxReader/1"}
+        if validators:
+            for k, field in [("If-None-Match", "etag"), ("If-Modified-Since", "modified")]:
+                if validators.get(field):
+                    headers[k] = validators[field]
+        conn.request("GET", (u.path or "/") + ("?" + u.query if u.query else ""), headers=headers)
         result = conn.getresponse()
+        if validators is not None and result.status == 304:
+            return None, {}
+        if result.status in (429,503):
+            exc = ValueError(f"HTTP {result.status}. Publisher asked for a later check.")
+            exc.retry_after = result.getheader("Retry-After")
+            raise exc
         check(result.status == 200, f"HTTP {result.status}. Check permission and use the final HTTPS URL.")
         data = result.read(cap+1)
         check(len(data) <= cap, "Download too large")
+        if validators is not None:
+            return data, {"etag": result.getheader("ETag"), "modified": result.getheader("Last-Modified")}
         return data
     finally:
         conn.close()
 
 
-def parse_feed(data, base):
+def parse_feed(data, base, detailed=False):
     text = data.decode("utf-8-sig")
     check("<!DOCTYPE" not in text.upper() and "<!ENTITY" not in text.upper(), "DTD and entities are unsupported")
     root = ET.fromstring(text)
@@ -64,7 +77,9 @@ def parse_feed(data, base):
                 published = date(parsedate_to_datetime(stamp).isoformat())
             except (TypeError, ValueError, OverflowError):
                 published = None
-        found[target] = (target, title[:500], published)
+        author = item.findtext("author/name") or item.findtext("creator") or item.findtext("author")
+        record = dict(url=target, title=title[:500], published=published, byline=(author or "").strip()[:280])
+        found[target] = record if detailed else (target, title[:500], published)
         if len(found) == 80:
             break
     check(found, "No usable headlines. Previous results preserved.")

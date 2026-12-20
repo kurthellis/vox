@@ -21,6 +21,9 @@ def main():
         cmd.add_argument("file",help="UTF-8 package, or - for stdin")
         cmd.add_argument("--title")
         cmd.add_argument("--study")
+    cmd=sub.add_parser("toolbot")
+    cmd.add_argument("tool",nargs="?",default="help")
+    cmd.add_argument("input",nargs="?",default="{}")
     for action in ["search","export"]:
         cmd = sub.add_parser(action)
         cmd.add_argument("q",nargs="?",default="")
@@ -44,6 +47,12 @@ def main():
     if action=="serve":
         return server.serve(home,args["port"],args["open"])
     with closing(connect(home)) as db, db:
+        if action=="toolbot":
+            if args["tool"]=="help":
+                return service.read(db,"toolbot",{},home)
+            raw=args["input"]
+            text=sys.stdin.read() if raw=="-" else Path(raw[1:]).read_text(encoding="utf-8-sig") if raw.startswith("@") else raw
+            return service.write(db,"toolbot",dict(tool=args["tool"],input=json.loads(text)),home)
         if action=="export":
             out, fmt = args.pop("out"),args.pop("format")
             with out.open("xb") as f:

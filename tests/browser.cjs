@@ -38,7 +38,7 @@ async function open(){
  page.on("pageerror",err=>{errors.push(err.message);console.log(err.message)})
  page.on("response",r=>{if(r.status()>=400)console.log(r.status(),r.url())})
  const t=performance.now()
- await page.goto(url);await wait(".featuretitle")
+ await page.goto(url);await wait(".newsroom");await click("nav button");await wait(".featuretitle")
  return Math.round(performance.now()-t)
 }
 async function run(){
@@ -48,7 +48,7 @@ async function run(){
  await shot("study")
  console.log("Study rendered",timings)
  const t=performance.now()
- await page.reload();await wait(".featuretitle");timings.warm_page_ms=Math.round(performance.now()-t)
+ await page.reload();await wait(".newsroom");await click("nav button");await wait(".featuretitle");timings.warm_page_ms=Math.round(performance.now()-t)
  await click('.matrix .cell');await wait("dialog .position")
  await click("dialog .headline");await wait("dialog mark");await shot("evidence")
  assert.ok((await page.locator("dialog mark").textContent()).length>5)
@@ -176,7 +176,7 @@ async function run(){
  await see('dialog','An aside about care')
  await page.keyboard.press('Escape')
  await click('nav [data-val=asia]');await seeAfter('Asian Geopolitics')
- await page.reload();await wait('.featuretitle')
+ await page.reload();await wait('.newsroom');await click('nav button');await wait('.featuretitle')
  await page.setViewportSize({width:390,height:844})
  await shot("phone")
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
@@ -185,4 +185,9 @@ async function run(){
  fs.writeFileSync(path.join(target,"browser.json"),JSON.stringify(timings))
 }
 async function seeAfter(title){await page.getByRole("heading",{name:title,exact:false}).first().waitFor()}
-run().catch(async e=>{console.error(e);if(page&&!page.isClosed()){console.error((await page.locator('body').innerText()).slice(-650));await shot("failure")}process.exitCode=1}).finally(async()=>{await browser?.close();await stop()})
+run().catch(async e=>{console.error(e);if(page&&!page.isClosed()){console.error((await page.locator('body').innerText()).slice(-650));await shot("failure")}process.exitCode=1}).finally(async()=>{
+ // Release the disposable server even if Chrome takes time to close on Windows.
+ await stop()
+ try{if(page&&!page.isClosed())await page.close()}
+ finally{await browser?.close()}
+})
