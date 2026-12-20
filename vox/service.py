@@ -1,14 +1,17 @@
 """Application operations shared between the local server and automation."""
 import json
-from . import catalog, feeds, intake, mapping, media, newsroom, observatory
+from . import catalog, feeds, intake, mapping, media, newsroom, observatory, pulse
 from .store import (attach, backup, check, dump, now, one, rows, save_study, studies, uid, VERSION, WIDGETS)
 from .query import analyze, inspect, query, sources
 
 
 def read(db, name, args, home):
     if name == "toolbot":
-        return {"read":{**newsroom.READS,**observatory.READS},"write":{**newsroom.WRITES,**observatory.WRITES},
+        return {"read":{**newsroom.READS,**observatory.READS,**pulse.READS},"write":{**newsroom.WRITES,**observatory.WRITES,**pulse.WRITES},
+                "pulse":"docs/PULSE.md",
                 "protocol":"docs/NEWSROOM.md","research":"docs/OBSERVATORY.md"}
+    if name in pulse.READS:
+        return pulse.read(db,name,args)
     if name in observatory.READS:
         return observatory.read(db,name,args)
     if name=="opening":
@@ -69,8 +72,8 @@ def read(db, name, args, home):
 def write(db, name, data, home):
     if name == "toolbot":
         op,body=data["tool"],data.get("input",{})
-        check(isinstance(body,dict) and op in {**newsroom.READS,**newsroom.WRITES,**observatory.READS,**observatory.WRITES},"Unknown Vox tool")
-        return read(db,op,body,home) if op in {**newsroom.READS,**observatory.READS} else write(db,op,body,home)
+        check(isinstance(body,dict) and op in {**newsroom.READS,**newsroom.WRITES,**observatory.READS,**observatory.WRITES,**pulse.READS,**pulse.WRITES},"Unknown Vox tool")
+        return read(db,op,body,home) if op in {**newsroom.READS,**observatory.READS,**pulse.READS} else write(db,op,body,home)
     if name in ("lab-run","lab-search"):
         return observatory.run_installed(db,data,name=="lab-search")
     if name == "check-channel":
@@ -91,6 +94,8 @@ def write(db, name, data, home):
             result["dispatch"] = newsroom.imported(db,result)
         return result
     check(isinstance(data, dict), "Expected an object")
+    if name in pulse.WRITES:
+        return pulse.write(db,name,data)
     if name in observatory.WRITES:
         return observatory.write(db,name,data)
     if name in newsroom.WRITES:

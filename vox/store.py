@@ -8,7 +8,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("VOX_HOME") or Path(os.getenv("LOCALAPPDATA", Path.home())) / "Vox")
-VERSION = 6
+VERSION = 7
 
 
 def now():
@@ -95,6 +95,8 @@ def initialize(home=HOME, seed=True, target=VERSION):
                     ingest(db, package, trusted=True)
                 for sid, name, link in corpus.get("feeds", []):
                     db.execute("INSERT INTO feed VALUES(?,?,?,?,NULL,NULL)", (uid("feed"), sid, link, name))
+                from .pulse import ingest as add_snapshot
+                add_snapshot(db,json.loads((ROOT / "sample" / "pulse.json").read_bytes()))
                 db.execute("INSERT INTO settings VALUES('sample','1')")
             if target >= 5:
                 from .newsroom import bootstrap
@@ -103,7 +105,7 @@ def initialize(home=HOME, seed=True, target=VERSION):
 
 WIDGETS = ["sources", "insights", "details", "debate", "heatmap", "tags", "timeline", "evidence",
            "notes", "questions", "news", "cohorts", "pairs", "arguments", "tests", "balance", "coverage",
-           "connections", "claims", "shifts", "discoveries"]
+           "connections", "claims", "shifts", "discoveries", "pulse"]
 
 
 def save_study(db, obj, new=False):

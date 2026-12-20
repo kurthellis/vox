@@ -1,5 +1,9 @@
 # Vox
 
+**VOX-006 · Public Pulse** adds multilingual, clickable clouds for bounded community samples, a personal Cultural Lexicon and sourced professional roles. Start in **Public Pulse** or add a cloud to a Study. New local workspaces contain an explicitly synthetic transit exercise. Private investigations and dictionary packs stay with their owner.
+
+[Field guide](docs/PULSE.md) · [Permissions](docs/SOURCES-PULSE.md) · [Agent tools and exchange](docs/PULSE-TOOLS.md) · [Release report](REPORT.md)
+
 **A living research workspace for the intelligence inside public discourse.**
 
 Vox turns long-form interviews, lectures, podcasts, documentaries, essays and public commentary into searchable, attributable observations and arguments. The goal is to uncover valuable insights, especially incidental or overlooked details, and assemble them into durable topical Studies.

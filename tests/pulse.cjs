@@ -1,0 +1,51 @@
+// Public synthetic workshop only. Run from the repository root.
+const {chromium}=require(process.env.VOX_PLAYWRIGHT || '../.local/node_modules/playwright-core')
+const assert=require('node:assert/strict'), path=require('node:path'), {spawn}=require('node:child_process'),{once}=require('node:events'),rl=require('node:readline')
+
+const fs=require('node:fs'),os=require('node:os')
+const home=fs.mkdtempSync(path.join(os.tmpdir(),'vox-public-'))
+let child,browser
+async function run(){
+ child=spawn('python',['-m','vox','--home',home,'serve','--port','0'],{windowsHide:true,stdio:['ignore','pipe','inherit']})
+ const url=(await once(rl.createInterface({input:child.stdout}),'line'))[0]
+ browser=await chromium.launch({channel:process.env.VOX_BROWSER||'chrome',headless:true})
+ const page=await browser.newPage()
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.setDefaultTimeout(20000)
+ await page.goto(url+'#pulse=workshop')
+ const cloud=page.locator('.pp-cloud.ready')
+ await cloud.waitFor()
+ const ids=()=>cloud.locator('button').evaluateAll(nodes=>nodes.map(x=>x.dataset.val))
+ const original=await ids()
+ await page.locator('[data-act=p-label][data-val=english]').click()
+ assert.deepEqual(await ids(),original)
+ await page.locator('[data-act=p-layout][data-val=table]').click()
+ await page.locator('.pp-scroll [data-act=p-term]').filter({hasText:'末班车'}).first().click()
+ await page.locator('dialog mark').first().waitFor()
+ assert.match(await page.locator('dialog').innerText(),/I did not catch the last train/)
+ assert.equal(await page.locator('[data-act=p-cite]').count(),0)
+ await page.locator('[data-act=p-save]').first().click()
+ await page.locator('[data-name=p-save] button.primary').click()
+ await page.waitForSelector('[data-act=p-book]:has-text("1")')
+ await page.locator('[data-act=p-mode][data-val=distinct]').click()
+ await page.locator('.pp-guide .plus').waitFor()
+ await page.locator('[data-act=p-mode][data-val=momentum]').click()
+ await page.waitForSelector('.is-on[data-val=momentum]')
+ await page.locator('[data-act=p-mode][data-val=concepts]').click()
+ await page.locator('[data-act=p-term][data-val=theme-late]').waitFor()
+ await page.locator('[data-act=p-layout][data-val=cloud]').click()
+ await page.setViewportSize({width:390,height:844})
+ await cloud.waitFor()
+ await page.waitForFunction(()=>document.querySelector('.pp-cloud').dataset.width<390)
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0)
+ await page.locator('[data-act=p-pin]').click()
+ await page.locator('[data-name=p-pin] button.primary').click()
+ await page.locator('.pp-widget .ready').waitFor()
+ assert.deepEqual(errors,[])
+ console.log('Passed workshop in Chrome including reading, save, four modes, narrow view and Study')
+}
+run().catch(err=>{console.error(err);process.exitCode=1}).finally(async()=>{
+ if(browser)await browser.close()
+ if(child&&child.exitCode===null){child.kill();await once(child,'exit')}
+})

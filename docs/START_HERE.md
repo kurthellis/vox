@@ -1,6 +1,8 @@
 # Start here — Vox
 
-Recorded 2026-12-18 Eastern. This is the initial design seed; there is no running app or code yet.
+Vox 1.6.0 is the current local application. Open it from Omni or read the [launch instructions](../README.md). To compare community samples, start with [Public Pulse](PULSE.md). The [release report](../REPORT.md) covers verification and known limits.
+
+## Original project direction · 18 December 2026
 
 Read [VOX-001](VOX-001.md) for the product intent, build scope, data model, workflows and acceptance gates. Use the existing repository and one local-first app. Start from the current branch; check live state before touching any installation. Keep user data outside Git and public-source rights in view.
 

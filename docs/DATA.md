@@ -2,7 +2,13 @@
 
 [Argument maps, dimensions and portable exports](MAPPING.md) extend the statement and issue model below.
 
-SQLite is authoritative. Migrations in vox/001.sql through 006.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
+SQLite is authoritative. Migrations in vox/001.sql through 007.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
+
+## Public Pulse
+
+[Schema 7](../vox/007.sql) adds local snapshots (pulse_case), cited originals and indexed scalar spans (pulse_piece), source-bound model results (pulse_cache), saved examples (pulse_save), links to statements (pulse_link), attributed lexical resources (pulse_gloss) and dated professional evidence (pulse_role). The last table references existing speakers only. A community passage carries its permitted attribution independently of any speaker. Role records are separate claims with as-of dates.
+
+A pulse widget stores the snapshot ID and draw settings in the ordinary Study revision. Its case and original text survive independently of the widget. A new reading can be attached without changing the frozen token index. Full database backups include all of these tables. The [portable measurement and personal exchange files](PULSE-TOOLS.md) are deliberately narrower. Recheck reuse rights before sharing.
 
 ## Discovery and review
 

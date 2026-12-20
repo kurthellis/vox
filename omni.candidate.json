@@ -3,10 +3,10 @@
   "project": "vox",
   "id": "vox",
   "title": "Vox",
-  "edition": "VOX-005",
-  "summary": "Investigate claims, track forecasts and connect evidence to saved Econoland studies from the Intelligence Observatory.",
+  "edition": "VOX-006",
+  "summary": "Explore public conversations, compare language across samples and save cited words and phrases in Public Pulse.",
   "author": "Codex (GPT-6)",
-  "created": "2026-12-18",
+  "created": "2026-12-20",
   "report": "REPORT.md",
   "runtime": {
     "tool": "python",
@@ -40,7 +40,8 @@
     "research",
     "public discourse",
     "evidence",
-    "studies"
+    "studies",
+    "Public Pulse"
   ],
   "data_home": "%LOCALAPPDATA%/Vox"
 }

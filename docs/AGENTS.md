@@ -1,5 +1,7 @@
 # Extract a source for Vox
 
+Use [Public Pulse tools](PULSE-TOOLS.md) for authorized community snapshots, sampling, cached translations, clouds, personal vocabulary and professional role claims. [Review source permissions](SOURCES-PULSE.md) before collecting material. Preserve language, attribution and offsets. Promote a sample as one reported observation and keep community authors separate from professional identities. The shared Toolbot operations work offline.
+
 For queued material, use [the local Newsroom operations](NEWSROOM.md) to inspect the record, acquire a permitted package and review candidate connections. Keep the original URL, supply source rights and specify the inspection level. The queue uses the same vox/1 contract and defers Study placement to review.
 
 Send the following instructions to an external agent with a permitted transcript, the current issue registry and relevant vocabulary from `python -m vox workspace`. Keep private material local unless the owner specifically allows it to leave. No key, provider call or automatic extraction is bundled.

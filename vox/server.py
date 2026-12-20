@@ -26,7 +26,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; "
-                         "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+                         "media-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         if getattr(self,"static_tag",None):
             self.send_header("ETag",self.static_tag)
             self.send_header("Cache-Control","private, no-cache")
@@ -73,6 +73,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(result)
         files = {"/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
+                 "/pulse.js":"web/pulse.js", "/pulse.css":"web/pulse.css",
                  "/observatory.js":"web/observatory.js", "/observatory.css":"web/observatory.css",
                  "/newsroom.js":"web/newsroom.js", "/newsroom.css":"web/newsroom.css",
                  "/mapping.js":"web/mapping.js", "/mapping.css":"web/mapping.css",

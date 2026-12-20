@@ -1,3 +1,40 @@
+# Vox · VOX-006 Public Pulse
+
+**20 December 2026 · main · Vox 1.6.0 · SQLite schema 7**
+
+Open **Public Pulse** for an original-language word cloud, then select any term. Consult the [owner guide and methods](docs/PULSE.md), [community register](docs/SOURCES-PULSE.md) and [Toolbot contract](docs/PULSE-TOOLS.md). The [synthetic workshop](sample/pulse.json) is safe for testing. Attributed community texts, dictionary data, sounds, private research, local screenshots and workspace copies stay outside the public repository.
+
+## Delivered
+
+* Thirty-seven reviewed source records distinguish eleven routes used in a one-off pilot from twenty-six discovery leads. Automated collection, account access and scheduled monitoring are absent. Import requires a declared reuse basis. The professional-role vocabulary does not apply to ordinary commenters.
+* The pilot covers 955 COVID-related comments from five Stack Exchange communities, 359 city-tag assignments, 323 historical Chinese excerpts, 159 editorial exchanges and two formulations of one Hong Kong remark. These 1,798 records include repeated sources and revisions. They do not represent 1,798 independent opinions.
+* Four reproducible views share term identifiers. Original lexical counts, document comparisons and changes come from the stored token index. Model themes have exact anchors and show the number of cited passages. The theme labels and coverage are provisional.
+* Public Pulse is integrated with Study history, evidence, Newsroom, map citations, research notebooks, the Observatory and personal JSON exchange. Measurement exports preserve the draw. A local dictionary builder and reader interfaces need no paid services. Schema 7 adds seven tables with automatic upgrade backup. Pilot material is installed separately in a new Study.
+
+## Checks and costs
+
+On Windows, all 36 tests passed with `python -m unittest discover`. The suite covers the earlier system plus Unicode spans, original-language counts, score ordering, duplicate handling, smoothed comparisons, identity preservation, anchored readings, cache reuse, provider routing, provenance guards, role dates, lexicon exchange, offline dictionary lookup and migration recovery. `node tests/pulse.cjs` uses Chrome and `VOX_PLAYWRIGHT` pointing to an installed playwright-core module. The synthetic browser run passed import-on-first-open, original and English identity, four modes, narrow view, save and adding a Study widget. The private rehearsal additionally covered all five cases, source highlights, ranked sampling, live controls, a playable synthetic word and professional history. Layout tests at 1,440 and 390 pixels found no overlapping term boxes or horizontal page overflow.
+
+| Synthetic records | Parse and store | Cloud median, 3 runs | Navigation to cloud, one run | Redisplay median, 5 runs |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 129 ms | 46 ms | 3,084 ms | 45 ms |
+| 1,000 | 745 ms | 558 ms | 1,164 ms | 32 ms |
+| 5,000 | 11,067 ms | 4,048 ms | 4,971 ms | 27 ms |
+
+The synthetic volume series repeated two templates with unique suffixes and 40 thread lanes. It displayed 20–22 terms. The first navigation includes a cold page. Subsequent runs reuse the same browser. Redisplay is a local language-label change through layout, without recomputing counts. Large samples still require a full scan. Host load and vocabulary diversity matter. Performance on these templates is not a capacity guarantee.
+
+The one-off network receipts cover 60 Stack Exchange API responses (12.28 s transfer) and 58 Wikimedia responses (41.10 s), plus four resource downloads (7.62 s). These times exclude intentional pauses, research browsing, retries and setup. Final rehearsal tokenization and storage of the 1,798 records took 12.35 s. Loading, validating and caching 18 supplied readings took 78.72 ms on a separate in-memory database. Repeating all 18 returned 18 cache hits in 36.81 ms. These measure offline handling only. Model authoring happened in the coding session and has no isolated inference timing. No paid calls, subscriptions or third-party model charges were incurred for this release.
+
+## Negative results and scope
+
+There is no representative sentiment measure. Selecting popular questions shapes all subsequent draws, even chronological ones. Four city tags on a travel site do not provide four independent samples of residents. Shared URLs are excluded on both sides of city contrasts. Historical pages repeat wording across years. In the editorial sample, the Chinese and English caps filled in the first window. A three-language time comparison is unsupported. Dictionary first senses sometimes treated common forms as names or inflected fragments as unrelated words. Contextual labels were corrected for the leading cases. Other ambiguity remains. In particular, negation checks can mistake a lexicalized negative for a lost logical operator. No independent bilingual panel certified these readings. Coverage and confidence are separate questions.
+
+## Contribution and provenance
+
+OpenAI Codex (GPT-6) carried out the research, implementation, pilot curation, provisional interpretation, tests and release, with no delegated agents. The owner supplied the brief and existing workspace. The base was `324dd34588842f0f1bebf37d2ed6baa31d2461fb`. Reviewed the [separate translation experiment](https://github.com/kurthellis/vox/tree/ddf47fde0b9b76c3b58328872c2bb6b0423314ac/experiments/translation), [shared research roadmap](https://github.com/kurthellis/emergent-society-lab/blob/6fcc9181640debacea88c2a2033698c747732d58/docs/vault/research/I-20261218-commentary-intelligence-atlas.md) and [Gengo architecture](https://github.com/kurthellis/gengo/blob/134284435db4958fa3d6a27f24ffa9b967810d3f/docs/ARCHITECTURE.md). No changes to those projects or the experiment branch. Use `git log -1 --format="%aI %H %an %s"` at this release for its publication commit and contributor. The private delivery record contains installation verification and owner-specific counts.
+
+---
+
 # Vox · VOX-005 The Intelligence Observatory
 
 **19 December 2026 · main · Vox 1.5.0 · SQLite schema 6**

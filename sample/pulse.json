@@ -1,0 +1,206 @@
+{
+  "id": "workshop",
+  "fixture": true,
+  "title": "The last train",
+  "scope": "Offline workshop · invented drafts",
+  "prompt": "Where do the two invented routes differ?",
+  "unit": "examples",
+  "top": true,
+  "selection": "Written examples with invented scores and two equal windows. Every record is synthetic.",
+  "gaps": "Tests only. No public comments or observed attitudes.",
+  "groups": {
+    "east": "East line",
+    "west": "West line"
+  },
+  "periods": {
+    "before": {
+      "start": "2024-03-01",
+      "end": "2024-03-08",
+      "label": "First week"
+    },
+    "after": {
+      "start": "2024-03-08",
+      "end": "2024-03-15",
+      "label": "Second week"
+    }
+  },
+  "phrases": [
+    "last train",
+    "末班车",
+    "終電",
+    "bus stop"
+  ],
+  "concepts": [
+    {
+      "id": "theme-late",
+      "label": "After hours",
+      "summary": "Two invented examples about missing a late train.",
+      "model": "Codex · synthetic test",
+      "evidence": [
+        {
+          "id": "e1",
+          "quote": "last train"
+        },
+        {
+          "id": "e4",
+          "quote": "終電"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "e1",
+      "community": "east",
+      "thread": "route-0",
+      "period": "before",
+      "lang": "en",
+      "body": "I can't miss the last train. Train delays again! #Transit",
+      "score": 1,
+      "published": "2024-03-01",
+      "meta": {
+        "topic": "Fictional transit exercise",
+        "credit": "Vox fixture authors",
+        "rights": "Synthetic example",
+        "url": "https://example.org/vox-fixture/e1",
+        "source": "fixture",
+        "fetched": "2026-12-20"
+      }
+    },
+    {
+      "id": "e2",
+      "community": "east",
+      "thread": "route-0",
+      "period": "before",
+      "lang": "en",
+      "body": "The last train reaches the market.",
+      "score": 6,
+      "published": "2024-03-02",
+      "meta": {
+        "topic": "Fictional transit exercise",
+        "credit": "Vox fixture authors",
+        "rights": "Synthetic example",
+        "url": "https://example.org/vox-fixture/e2",
+        "source": "fixture",
+        "fetched": "2026-12-20"
+      }
+    },
+    {
+      "id": "e3",
+      "community": "east",
+      "thread": "route-1",
+      "period": "after",
+      "lang": "zh",
+      "body": "🚋 我没有赶上末班车。",
+      "score": 4,
+      "published": "2024-03-08",
+      "meta": {
+        "topic": "Fictional transit exercise",
+        "credit": "Vox fixture authors",
+        "rights": "Synthetic example",
+        "url": "https://example.org/vox-fixture/e3",
+        "source": "fixture",
+        "fetched": "2026-12-20"
+      },
+      "readings": {
+        "translation": {
+          "model": "Fixture adapter",
+          "basis": "synthetic reading",
+          "prompt": "offline/v1",
+          "span": "我没有赶上末班车",
+          "text": "I did not catch the last train."
+        }
+      }
+    },
+    {
+      "id": "e4",
+      "community": "east",
+      "thread": "route-1",
+      "period": "after",
+      "lang": "ja",
+      "body": "終電には間に合わない。",
+      "score": 3,
+      "published": "2024-03-09",
+      "meta": {
+        "topic": "Fictional transit exercise",
+        "credit": "Vox fixture authors",
+        "rights": "Synthetic example",
+        "url": "https://example.org/vox-fixture/e4",
+        "source": "fixture",
+        "fetched": "2026-12-20"
+      }
+    },
+    {
+      "id": "e5",
+      "community": "west",
+      "thread": "route-2",
+      "period": "before",
+      "lang": "en",
+      "body": "We need a bus stop here.",
+      "score": 0,
+      "published": "2024-03-01",
+      "meta": {
+        "topic": "Fictional transit exercise",
+        "credit": "Vox fixture authors",
+        "rights": "Synthetic example",
+        "url": "https://example.org/vox-fixture/e5",
+        "source": "fixture",
+        "fetched": "2026-12-20"
+      }
+    },
+    {
+      "id": "e6",
+      "community": "west",
+      "thread": "route-2",
+      "period": "before",
+      "lang": "en",
+      "body": "The bus stop has no shelter.",
+      "score": 8,
+      "published": "2024-03-02",
+      "meta": {
+        "topic": "Fictional transit exercise",
+        "credit": "Vox fixture authors",
+        "rights": "Synthetic example",
+        "url": "https://example.org/vox-fixture/e6",
+        "source": "fixture",
+        "fetched": "2026-12-20"
+      }
+    },
+    {
+      "id": "e7",
+      "community": "west",
+      "thread": "route-3",
+      "period": "after",
+      "lang": "en",
+      "body": "Bus service reached the park.",
+      "score": 4,
+      "published": "2024-03-08",
+      "meta": {
+        "topic": "Fictional transit exercise",
+        "credit": "Vox fixture authors",
+        "rights": "Synthetic example",
+        "url": "https://example.org/vox-fixture/e7",
+        "source": "fixture",
+        "fetched": "2026-12-20"
+      }
+    },
+    {
+      "id": "e8",
+      "community": "west",
+      "thread": "route-3",
+      "period": "after",
+      "lang": "en",
+      "body": "The bus stop has no shelter.",
+      "score": 1,
+      "published": "2024-03-09",
+      "meta": {
+        "topic": "Fictional transit exercise",
+        "credit": "Vox fixture authors",
+        "rights": "Synthetic example",
+        "url": "https://example.org/vox-fixture/e8",
+        "source": "fixture",
+        "fetched": "2026-12-20"
+      }
+    }
+  ]
+}
