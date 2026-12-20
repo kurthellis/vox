@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Vox · Translation field notes</title>
+<style>
+:root{color-scheme:light;--ink:#182d33;--dim:#53666a;--teal:#006656;--muted:#e3efea;--sky:#f3f5f2;--line:#d6dfdb;--warn:#9a3825}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font:15px/1.52 system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(1500px,94%);margin:auto}header{background:#112e34;color:#fff;padding:14px 0}
+.row,.toolbar,nav,.meta{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.end{margin-left:auto}.row>*,.toolbar>*,nav>*{min-width:0}
+.logo{font:italic bold 34px Georgia,serif;letter-spacing:-2px;padding-right:14px;border-right:1px solid #618484}
+.kicker,small,label.cap{font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:700}
+header .kicker{color:#b8e4d8}.toolbar{justify-content:space-between;margin:22px 0 14px}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(25px,3vw,38px)/1.12 Georgia,serif;letter-spacing:-.035em}
+h2{font:normal 24px/1.16 Georgia,serif}h3{font-size:15px}a{color:var(--teal)}
+button,.button,select,textarea{font:inherit;color:inherit;border-radius:6px;background:white;border:1px solid #bdcbc6;max-width:100%}
+button,.button,select{min-height:36px;font-size:13px;font-weight:600;padding:7px 11px;cursor:pointer}
+button:hover,.button:hover,select:hover{border-color:var(--teal);background:var(--muted)}
+button:disabled{opacity:.45;cursor:default}button.primary,button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+header button,header .button{background:transparent;border-color:#507175;color:white}header button:hover,header .button:hover{color:var(--ink)}
+:focus-visible{outline:3px solid #ec965d;outline-offset:2px}
+nav{padding:12px;background:#e4ebe7;border-radius:10px;margin:15px 0 10px}
+#pick{flex:1;min-width:min(100%,210px)}#mode{font-size:13px;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(260px,30%) minmax(0,1fr);gap:16px;align-items:start;margin:15px 0 40px}
+aside,article,#stats{background:white;border:1px solid var(--line);border-radius:10px;min-width:0;padding:19px}
+aside{position:sticky;top:12px;border-top:4px solid var(--teal);max-height:calc(100vh - 24px);overflow:auto}
+aside h2{margin:10px 0}.text{font-size:18px;line-height:1.75;white-space:pre-wrap;unicode-bidi:plaintext}
+aside .text{border-block:1px solid var(--line);padding:16px 0;margin:14px 0}
+.meta{font-size:12px;color:var(--dim);gap:6px}.meta+.meta{margin-top:5px}.note{font-size:13px;color:var(--dim);margin:6px 0}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+article{padding:16px;box-shadow:0 2px 4px #103c3010}
+article .text{font:18px/1.53 Georgia,serif;margin:14px 0}
+article.extract .text{font:14px/1.55 system-ui,sans-serif}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+summary{font-size:13px;cursor:pointer;font-weight:650;color:var(--teal)}
+.tag,.letter{background:var(--muted);color:var(--teal);font-size:12px;font-weight:700;padding:3px 7px;border-radius:5px}
+.letter{font:bold 19px/1.3 Georgia;text-align:center;min-width:32px}
+.warn{color:var(--warn);background:#faeee6}#status{font-size:12px;color:#c2e5dd}
+.axis{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-top:6px;gap:4px}
+.axis select{min-height:29px;padding:3px 7px}
+textarea{font-size:14px;width:100%;padding:9px;resize:vertical}
+#stats{margin-top:10px;overflow:auto}table{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:6px 10px}th:first-child,td:first-child{text-align:left}
+[hidden]{display:none!important}
+@media(max-width:1080px){main{grid-template-columns:minmax(270px,37%) 1fr}#cards{grid-template-columns:1fr}}
+@media(max-width:770px){main{display:block}aside{position:static;max-height:none;margin-bottom:12px}nav .end{margin-left:0}nav select{max-width:100%}article .text{font-size:17px}header .end{margin-left:0}#pick{flex-basis:100%}}
+</style>
+<header><div class="wrap row"><span class="logo">Vox</span><span class="kicker">Field notes · 001</span>
+<span class="end" id="status" role="status"></span><button id="save">Export judgments</button><button id="load">Import</button><input id="file" type="file" accept=".json" hidden>
+</div></header>
+<div class="wrap">
+<div class="toolbar"><h1>Reading across languages</h1>
+<div class="row"><button id="show" class="primary" aria-pressed="false">Reveal models</button>
+<button id="summary" hidden>Scorecards</button></div></div>
+<div id="mode"></div>
+<section id="stats" hidden></section>
+<nav aria-label="Review filters">
+<select id="task" aria-label="Task"><option value="A">A · Translation</option><option value="B">B · Intelligence</option></select>
+<select id="language" aria-label="Language"></select>
+<select id="level" aria-label="Difficulty"><option value="">Both levels</option><option value="news">News</option><option value="challenge">Challenge</option></select>
+<select id="pick" aria-label="Passage"></select>
+<div class="row end"><button id="prev" aria-label="Previous passage">←</button><span id="count"></span><button id="next" aria-label="Next passage">→</button></div>
+</nav>
+<div class="row" id="pairs"><small>Compare</small><select id="left" aria-label="First answer"></select><select id="right" aria-label="Second answer"></select><button id="all">Show all</button>
+<span id="progress" class="end note"></span></div>
+<main><aside id="source"></aside><section id="cards" aria-live="polite" aria-label="Compared outputs"></section></main>
+</div>
+<script type="application/json" id="payload">{{PAYLOAD}}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), D=JSON.parse($('payload').textContent), stats=D.stats;
+const names={nmt:"Translation Basic",luna:"GPT-6 Luna",terra:"GPT-6.1 Terra",haiku:"Claude Haiku 5.5",deepseek:"DeepSeek V4 Flash",gemini:"Gemini 2.5 Flash Lite",sol:"GPT-6.2 Sol"};
+const paths={A:"Passage only",context:"With context","B-direct":"Original","B-nmt":"Via Google","B-own":"Via own translation"};
+const ident="vox/1/"+stats.locks.A.deck+"/"+stats.locks.B.deck;
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const link=(url,title)=>/^https:\/\//.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a>`:esc(title);
+const opt=(key,title,selected)=>`<option value="${esc(key)}" ${selected?"selected":""}>${esc(title)}</option>`;
+const task=()=>$('task').value;
+let visible=false, items=[], cards=[], notes={}, active;
+const valid=new Map();
+for(const [group,answers] of Object.entries(D.cards))for(const x of answers)valid.set(group[0]+"/"+x.label,x.scores);
+function check(o){
+ if(!o||typeof o!=="object"||Array.isArray(o))return false;
+ return Object.entries(o).every(([k,v])=>valid.has(k)&&v&&typeof v==="object"&&!Array.isArray(v)&&
+ Object.entries(v).every(([a,b])=>typeof b==="string"&&(a==="note"||a==="verdict"&&["usable","material","unsure"].includes(b)||Object.hasOwn(valid.get(k),a)&&["0","1","2"].includes(b))));
+}
+try{const n=JSON.parse(localStorage.getItem(ident)||"{}");if(check(n))notes=n}
+catch{$('status').textContent="Storage unavailable · use export"}
+function remember(){
+ try{localStorage.setItem(ident,JSON.stringify(notes));$('status').textContent="Saved in this browser"}
+ catch{$('status').textContent="Export to keep edits"}
+ progress()
+}
+function progress(){
+ $('progress').textContent=Object.keys(notes).length+" of "+valid.size+" reviewed";
+ for(const el of document.querySelectorAll("[data-mark]"))el.textContent=notes[el.dataset.mark]?"Edited":"";
+}
+function filter(keep=""){
+ const b=task()==="B";
+ $('level').disabled=b;
+ const pool=D.corpus.filter(x=>D.cards[task()+"/"+x.id]&&(b||!$('level').value||x.level===$('level').value));
+ const langs=new Set(pool.map(x=>x.lang)), old=$('language').value;
+ $('language').innerHTML=opt("","All languages")+Array.from(langs).map(l=>opt(l,D.langs[l],l===old)).join("");
+ items=pool.filter(x=>!$('language').value||x.lang===$('language').value);
+ $('pick').innerHTML=items.map(s=>opt(s.id,s.id.toUpperCase()+" · "+s.variant,s.id===keep)).join("");
+ passage();
+}
+function passage(reset=true){
+ const idx=$('pick').selectedIndex;
+ if(idx<0){$('cards').textContent="No graded results for this subset.";$('source').replaceChildren();return}
+ const s=items[idx];active=s.id;cards=D.cards[task()+"/"+s.id];
+ $('count').textContent=(idx+1)+" / "+items.length;
+ $('prev').disabled=idx===0;$('next').disabled=idx===items.length-1;
+ const title=s.id==="ar2"?"Article created "+s.date+" · revised 2026-11-22":s.date;
+ const loc=s.revision?s.url+"?oldid="+s.revision:s.url;
+ $('source').innerHTML=`<div class="row"><span class="tag">${esc(s.id.toUpperCase())}</span><span class="kicker">${esc(s.level)}</span></div>
+ <h2>${esc(s.variant)}</h2><div class="meta">${esc(s.lang)} · ${esc(s.script)} · ${[...s.text].length} characters</div>
+ <div class="text" dir="auto" lang="${esc(s.lang)}">${esc(s.text)}</div>
+ <p class="note">${link(loc,s.source)}</p><p class="note">${esc(s.by)} · ${esc(title)}</p><div class="meta">${link(s.license_url,s.license)} ${s.revision?"· revision "+esc(s.revision):""}</div>
+ <details><summary>Read nearby text</summary><p class="note">${s.id==="ar2"?"Page title used in the context test":s.level==="challenge"?"Background used in the context test":"Neighboring text"}</p><p dir="auto" lang="${esc(s.lang)}">${esc(s.id==="ar2"?s.context:s.nearby||s.context)}</p>${s.id==="ar2"&&s.nearby?`<p class="note">Earlier in the article</p><p dir="auto" lang="ar">${esc(s.nearby)}</p>`:""}</details>
+ <details><summary>Check interpretation</summary><p class="note">${esc(s.anchor.replace("State broadcaster Xinhua","State news agency Xinhua"))}</p>
+ ${s.parallel?link(s.parallel.url,"English parallel")+"<p class='note'>Compare wording against the local text.</p>":"<p class='note'>No paired English edition in this study.</p>"}</details>
+ <details><summary>Review guide</summary><p class="note">A major error scores 0, a smaller loss 1 and sound wording 2. Blank means unscored. Only applicable dimensions appear. Mark material if a reader could report a different fact or stance. Scores are provisional. Export your own review to keep a backup.</p></details>`;
+ for(const id of ["left","right"]){
+  const current=reset?"":$(id).value;
+  $(id).innerHTML=opt("",id==="left"?"Any answer":"Add answer")+cards.map(x=>opt(x.label,describe(x),x.label===current)).join("");
+ }
+ paint()
+}
+const letter=x=>x.label.split("/").pop();
+function describe(x){return letter(x)+(visible?" · "+names[x.route]+" · "+paths[x.task]:"")}
+function fields(x,key){
+ const mine=notes[key]||{};
+ const row=(id,name,values)=>`<label class="axis">${esc(name)}<select data-field="${id}">${values.map(([v,t])=>opt(v,t,v===mine[id])).join("")}</select></label>`;
+ return `<details><summary>Add judgment</summary>
+ ${row("verdict","My verdict",[["","—"],["usable","Usable"],["material","Material error"],["unsure","Unsure"]])}
+ <div class="note">0 major · 1 minor · 2 sound</div>
+ ${Object.keys(x.scores).map(k=>row(k,D.axes[task()][k],[["","—"],["0","0"],["1","1"],["2","2"]])).join("")}
+ <label class="note">My notes<textarea rows="3" data-field="note">${esc(mine.note)}</textarea></label></details>`
+}
+function card(x){
+ const key=task()+"/"+x.label;
+ const score=Object.values(x.scores).reduce((a,b)=>a+b)*50/Object.keys(x.scores).length;
+ return `<article class="${task()==="B"?"extract":""}" data-key="${esc(key)}">
+ <div class="row"><span class="letter">${esc(letter(x))}</span><h3>${visible?esc(names[x.route]):"Answer "+esc(letter(x))}</h3><span class="meta end" data-mark="${esc(key)}"></span></div>
+ ${visible?`<p class="note">${esc(paths[x.task])} · ${x.seconds.toFixed(2)} s · $${x.usd.toFixed(7)}<br>${esc(x.model)} ${esc(x.provider)}</p>`:""}
+ <div class="text" dir="auto">${esc(x.text)}</div>
+ ${fields(x,key)}
+ ${visible?`<details><summary>Provisional score · ${score.toFixed(0)} / 100 ${x.material?" · Material error":""}</summary>
+ <p class="note">${x.uncertain?"Judge uncertain. ":""}${esc(x.note)}</p>${x.audit?`<p class="note">Self-check · ${esc(x.audit)}</p>`:""}
+ ${Object.entries(x.scores).map(([k,v])=>`<div class="axis">${esc(D.axes[task()][k])}<span class="tag ${v===0?"warn":""}">${v}</span></div>`).join("")}</details>`:""}</article>`
+}
+function paint(){
+ const selected=Array.from(new Set([$('left').value,$('right').value].filter(Boolean)));
+ $('cards').innerHTML=(selected.length?selected.map(k=>cards.find(x=>x.label===k)):cards).map(card).join("");
+ $('mode').textContent=visible?"Identities shown · Model judgments are provisional. Costs are gross per successful attempt.":"Blind review · Letters shuffle for each passage. The challenge set mixes translations with and without context.";
+ $('show').textContent=visible?"Hide models":"Reveal models";
+ $('show').setAttribute("aria-pressed",String(visible));$('summary').hidden=!visible;if(!visible)$('stats').hidden=true;
+ progress();
+}
+
+$('cards').addEventListener("input",ev=>{
+ const field=ev.target.dataset.field;if(!field)return;
+ const k=ev.target.closest("article").dataset.key;
+ const obj=notes[k]??={};
+ if(ev.target.value)obj[field]=ev.target.value;else delete obj[field];
+ if(!Object.keys(obj).length)delete notes[k];
+ remember();
+});
+$('show').onclick=()=>{visible=!visible;passage(false)};
+$('left').onchange=$('right').onchange=paint;
+$('all').onclick=()=>{$('left').value=$('right').value="";paint()};
+$('language').onchange=$('level').onchange=$('task').onchange=()=>filter(active);
+$('pick').onchange=()=>passage();
+for(const [id,n] of [["prev",-1],["next",1]])$(id).onclick=()=>{$('pick').selectedIndex+=n;passage()};
+$('save').onclick=()=>{
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({ident,notes},null,2)],{type:"application/json"}));
+ a.download="vox-judgments.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ try{
+  const f=e.target.files[0];if(!f)return;
+  const data=JSON.parse(await f.text());
+  if(data.ident!==ident||!check(data.notes))throw Error();
+  if(Object.keys(data.notes).some(k=>k in notes)&&!confirm("Replace overlapping judgments with imported entries?"))return;
+  Object.assign(notes,data.notes);remember();paint()
+ }catch{$("status").textContent="Invalid file or another review deck"}
+ finally{e.target.value=""}
+};
+$('summary').onclick=()=>{
+ const box=$('stats');
+ box.hidden=!box.hidden;
+ if(box.hidden)return;
+ box.innerHTML=`<h2>Translation scorecard</h2><p class="note">Blind model ratings · Baseline only · n = ${stats.phases.A.ok}. Means include lesser losses. Material flags are separate. Small purposive sample.</p>
+ <table><thead><tr><th>Route</th><th>Mean / 100</th><th>Material</th><th>Median s</th><th>Gross USD</th></tr></thead><tbody>
+ ${Object.entries(stats.models).filter(([,v])=>v.graded).sort((a,b)=>b[1].mean-a[1].mean).map(([k,v])=>`<tr><td>${esc(names[k])}</td><td>${v.mean.toFixed(1)}</td><td>${v.bad}/${v.graded}</td><td>${v.p50.toFixed(2)}</td><td>${v.gross.toFixed(7)}</td></tr>`).join("")}</tbody></table>
+ <p class="note">All stages · ${stats.total.count} attempts · $${stats.total.gross.toFixed(6)} gross · $${stats.total.allowance.toFixed(6)} with an unused Google allowance. Provider invoices unverified.</p>
+ <details><summary>Excluded attempts (${D.gaps.length})</summary><p class="note">Only completed responses appear on the cards. Truncated text and attempt history are in the private journal.</p>
+ ${D.gaps.map(g=>`<div class="meta">${esc([g.id,g.task,g.route,"attempt "+g.attempt,g.status,g.stop||g.http].join(" · "))}</div>`).join("")}</details>`;
+};
+filter();
+</script>
+</html>

@@ -1,0 +1,98 @@
+{
+  "sources": {
+    "https://www.voachinese.com/a/china-summons-city-officials-over-alleged-sale-of-sick-pig-meat-20261219/8237910.html": {
+      "retrieved": "2026-12-20T15:48:46.965004+00:00",
+      "response_sha256": "0c49a109677cf04572f90ebc6f2af398febbce93d5c98dcb4e5881700ff6fac5",
+      "bytes_captured": 116210
+    },
+    "https://www.voacantonese.com/a/hkce-election/3782399.html": {
+      "retrieved": "2026-12-20T15:51:03.785250+00:00",
+      "response_sha256": "70ad5edbbc9d80c5edbaae51124096ca5e9e4693f8d5b4fcf57d9909a0f2482c",
+      "bytes_captured": 147832
+    },
+    "https://zh.wikinews.org/wiki/%E3%80%8A%E7%AB%8B%E5%A0%B4%E6%96%B0%E8%81%9E%E3%80%8B%E6%A1%88%EF%BC%9A%E6%8E%A7%E6%96%B9%E6%8C%87%E5%BD%B1%E7%89%87%E9%85%8D%E4%B8%AD%E6%96%87%E5%AD%97%E5%B9%95%E6%98%AF%E7%B5%A6%E4%B8%8D%E6%87%82%E7%B2%B5%E8%AA%9E%E7%9A%84%E4%BA%BA%E7%9C%8B": {
+      "retrieved": "2026-12-20T15:51:04.988038+00:00",
+      "response_sha256": "910e86a2585db3e9edfdebb4c18f6b3a84fa208028fff51cf9933afaf947ae41",
+      "bytes_captured": 116226
+    },
+    "https://yo.globalvoices.org/2026/11/17/2121/": {
+      "retrieved": "2026-12-20T15:48:57.380993+00:00",
+      "response_sha256": "6405f1d70c1502e198f99405c749beb62b670540389b29fb1baa1598e5423d63",
+      "bytes_captured": 182783
+    },
+    "https://www.voahausa.com/a/masu-zanga-zanga-sun-taru-a-legas-da-abuja-akan-tsadar-rayuwa/7805952.html": {
+      "retrieved": "2026-12-20T15:51:03.814980+00:00",
+      "response_sha256": "6a445e25cc17e804288c75877e3973ea5c54a65dd871f2ee485b133062b22bf4",
+      "bytes_captured": 86059
+    },
+    "https://www.voahausa.com/a/ana-fargabar-sabon-harin-anambra-ya-hallaka-mazauna-garin-nibo/7830443.html": {
+      "retrieved": "2026-12-20T15:51:04.377549+00:00",
+      "response_sha256": "daada1d737377ce021beb0b27a3d6569abb62d19baac7deba9227eae5779ab82",
+      "bytes_captured": 78106
+    },
+    "https://www.voasomali.com/a/2791151.html": {
+      "retrieved": "2026-12-20T15:48:44.371432+00:00",
+      "response_sha256": "f15ced2a0c061facbdafec9b305b36661073ea9b79e540f70eba2abcced0c299",
+      "bytes_captured": 84140
+    },
+    "https://www.voasomali.com/a/3723811.html": {
+      "retrieved": "2026-12-20T15:51:03.762511+00:00",
+      "response_sha256": "11a43471459fbd168dfa78461e0edfd79624e0825c2d9098969788cba69109b9",
+      "bytes_captured": 82903
+    },
+    "https://am.globalvoices.org/2020/05/981": {
+      "retrieved": "2026-12-20T15:49:49.291466+00:00",
+      "response_sha256": "0349f37d2c7ea8a86d432c67ef1589a9c1cf7c88eac2a21525b835f4040f85c6",
+      "bytes_captured": 199046
+    },
+    "https://ar.globalvoices.org/2026/12/16/100927/": {
+      "retrieved": "2026-12-20T15:48:44.766006+00:00",
+      "response_sha256": "391f7d24f8e40c2ea84b4ee687922814e75757aac75e1753504d3023108359b6",
+      "bytes_captured": 187452
+    },
+    "https://arz.wikipedia.org/wiki/ثورة_25_يناير": {
+      "retrieved": "2026-12-20T15:48:49.998737+00:00",
+      "response_sha256": "c8a8911a02d8bc0b08d141983ce8516932b2b9f838d8cd11a7e8b5ef683053c3",
+      "bytes_captured": 709822
+    },
+    "https://ur.globalvoices.org/2023/05/11/2416/": {
+      "retrieved": "2026-12-20T15:48:52.482027+00:00",
+      "response_sha256": "ea573289f75aa9dd16b65bfb3ab49e6acd366f6511f339f1a75ea1e3099d0b68",
+      "bytes_captured": 148404
+    },
+    "https://my.globalvoices.org/2017/08/1549": {
+      "retrieved": "2026-12-20T15:49:48.945817+00:00",
+      "response_sha256": "8417c513a0419a29a401ace5a74342407b2d7f2f9ac4e53b477944cd6157e83e",
+      "bytes_captured": 187151
+    },
+    "https://bn.globalvoices.org/2026/12/01/66939/": {
+      "retrieved": "2026-12-20T15:49:51.111722+00:00",
+      "response_sha256": "ba08a542fbd72a997249501813d16c0d35d40e1dcc130b8c86d49cf9b0b8b25b",
+      "bytes_captured": 203245
+    },
+    "https://www.voatiengviet.com/a/7287754.html": {
+      "retrieved": "2026-12-20T15:48:46.378544+00:00",
+      "response_sha256": "e74bef714eb345aab530ad587fcff3a83647d0ee967e94f99ba02da0f48d19a6",
+      "bytes_captured": 110380
+    },
+    "https://jp.globalvoices.org/2026/10/23/65906/": {
+      "retrieved": "2026-12-20T15:48:42.672746+00:00",
+      "response_sha256": "f3d700b105b00d0ae4b5fb59915d4c929e372ee8f98932ec6b5a489aa54c63fb",
+      "bytes_captured": 182650
+    }
+  },
+  "supplement": {
+    "so1": {
+      "nearby": "Wasaaradda Qorsheynta iyo ikaashiga Caalamiga ah ayaa Muqdisho ku soo bandhitay maanta sahanka oo lagu sheegay in qiyaasta dadka Soomaaliya ay tahay 12.3 malyuun oo qof.",
+      "reason": "Restore the full neighboring sentence in the reader. This item had no context arm."
+    },
+    "am1": {
+      "nearby": "ከተለያዩ የምስራቅ አፍሪካ ሀገራት የተወጣጡ መሪዎች በታላቁ የኢትዮጵያ ቤተ-መንግስት ውስጥ የተሰራውን የአንድነት ፓርክ ምረቃ ስነ-ስርዓት ለማክበር በጥቅምት ወር 2012 ዓ.ም የሀገሪቷ ዋና ከተማ በሆነችው አዲስ አበባ ተገኝተው ነበር።",
+      "reason": "Restore the full neighboring sentence in the reader. This item had no context arm."
+    },
+    "ar2": {
+      "nearby": "بعد ما اتقتل أنور السادات سنة 1981 مسك حكم مصر حسنى مبارك ، و نظام الحكم فى مصر هو نظام شبه رئاسى بيحكم البلد بقانون الطوارئ (القانون رقم 162 لسنة 1958) ",
+      "reason": "Excerpt before paragraph 11. Only the page title was supplied to the context arm."
+    }
+  }
+}
