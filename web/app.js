@@ -1,3 +1,4 @@
+import {observatory} from './observatory.js'
 import {newsroom} from './newsroom.js'
 import {mapping,instruments} from './mapping.js'
 const $ = (sel,root=document) => root.querySelector(sel)
@@ -51,7 +52,7 @@ const source=id=>ws.sources.find(s=>s.id===id)
 const sources=()=>ws.sources.filter(s=>s.studies?.split(',').includes(study.id))
 const profileName=r=>r.name||'Unattributed'
 const studyIcon=s=>({asia:'globe',macro:'chart',tech:'chip'}[s.id]||'book')
-const isGlobal=()=>['news','library','pinned','vocabulary'].includes(view)
+const isGlobal=()=>['news','observatory','library','pinned','vocabulary'].includes(view)
 async function api(path,data) {
  const res=await fetch('/api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
  const obj=await res.json()
@@ -71,13 +72,34 @@ function modal(title,html,cls=''){
 }
 function nav(){
  side.innerHTML=`<div class="brand"><img src="/mark.svg" alt="">Vox ${tool('menu','close','Close sidebar','','mobile')}</div>
- <div class="navgroup">${[['news','feed','Newsroom'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
+ <div class="navgroup">${[['news','feed','Newsroom'],['observatory','chart','Observatory'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
  <div class="section">Studies ${tool('newstudy','plus','New Study')}</div>
  <nav>${ws.studies.map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
  ${btn('newstudy',icon('plus')+'New Study','','muted')}
  <div class="bottom"><div class="navgroup">${btn('data',icon('db')+'Workspace data')}${btn('theme',icon(ws.theme==='dark'?'sun':'moon')+(ws.theme==='dark'?'Light theme':'Dark theme'))}</div>
  <div class="status"><i></i> Local workspace</div></div>`
  $('header').innerHTML=`${tool('menu','menu','Open sidebar','','mobile')}<label class="search">${icon('search',20)}<input type="search" autocomplete="off" placeholder="Search all sources, speakers and ideas" aria-label="Search all sources" value="${e(filters.q)}"><kbd>Ctrl K</kbd></label><div class="spacer"></div>${btn('import',icon('plus')+'Import source','','primary')}`
+}
+async function openDesk(){
+ const target=new URLSearchParams(location.hash.slice(1)).get('research')
+ if(target&&/^question_[a-f0-9]{16}$/.test(target)){view='observatory';filters={id:target}}
+ ws=await api('opening')
+ study=ws.studies.find(x=>x.id===localStorage.study)||ws.studies[0]
+ document.documentElement.dataset.theme=ws.theme
+ nav();await render()
+}
+let pending
+async function libraryReady(){
+ if(!ws.partial)return
+ const initial=ws
+ try{
+  pending??=api('workspace')
+  const library=await pending
+  if(initial===ws){
+   ws={...library,desk:initial.desk}
+   study=ws.studies.find(x=>x.id===study.id)||ws.studies[0]
+  }
+ }finally{pending=null}
 }
 async function reload(sid=study?.id||localStorage.study){
  const [library,desk]=await Promise.all([api('workspace'),api('desk')])
@@ -244,8 +266,17 @@ function tagTree(q){
  }).join('')||empty('No matching topics.')
 }
 async function render(){
+ if(!['news','observatory'].includes(view))await libraryReady()
+ const hash=view==='observatory'&&filters.id?'#research='+encodeURIComponent(filters.id):''
+ if(location.hash!==hash)history.replaceState(null,'',location.pathname+hash)
  const seq=++request, global=isGlobal(),focus=view==='pinned'?{pinned:1}:global?{}:view==='maps'&&filters.whole?{map:maps.choose()}:{study:study.id}
  for(const b of side.querySelectorAll('[data-act=view],[data-act=study]'))b.classList.toggle('chosen',b.dataset.act==='study'?!global&&b.dataset.val===study.id:b.dataset.val===view)
+ if(view==='observatory'){
+  document.title='Observatory · Vox'
+  const html=await scope.view(filters)
+  if(seq===request){items=[];pointRefs.clear();area.innerHTML=html}
+  return
+ }
  if(view==='news'){
   document.title='Newsroom · Vox'
   const html=await news.view(filters)
@@ -319,7 +350,7 @@ let interaction=0
 dialog.addEventListener('cancel',()=>{interaction++})
 async function evidence(id){
  const ticket=++interaction
- const [r,related]=await Promise.all([api('statement?id='+encodeURIComponent(id)),api('related?id='+encodeURIComponent(id))])
+ const [r,related,research]=await Promise.all([api('statement?id='+encodeURIComponent(id)),api('related?id='+encodeURIComponent(id)),api('research-links?statement='+encodeURIComponent(id))])
  if(ticket!==interaction)return
  current=r
  const a=r.passages.find(p=>p.id===r.passage)
@@ -331,6 +362,7 @@ async function evidence(id){
  <div class="row">${who(r)} ${link(r.url)}</div>
  ${r.uncertain?`<p class="notice">Unverified speaker or automated attribution. ${btn('confirm','Confirm speaker',r.id,'textlink')}</p>`:''}
  <blockquote><small>${e(r.title)} · Passage ${r.seq} ${a.start_ms==null?'':time(a.start_ms)+' – '+time(a.end_ms)}</small>${e(before)}<mark>${e(r.quote)}</mark>${e(after)}</blockquote>
+ <div class="row wrap">${btn('o-start','Ask a question',id,'outline')}${btn('o-attach','Add to question',id,'outline')}${btn('o-forecast','Track prediction',id,'outline')}${research.map(q=>btn('o-open',e(q.title),q.id,'textlink')).join('')}</div>
  <small>${e(r.meta.origin)} · ${e(r.meta.availability)} · ${e(r.caveat||'Attributed statement. Verification is separate.')}</small>
  <div class="row wrap">${chips(r)}</div>
  ${r.observations.map(o=>position(o)).join('')}
@@ -415,7 +447,10 @@ const maps=mapping({activity:()=>interaction,state:()=>({ws,study,view,results,f
  refreshMap:async (id,whole)=>{dialog.close();view='maps';filters=whole?{whole:'1'}:{};localStorage.study=id;await reload(id)}
 })
 const news=newsroom({state:()=>({ws,study,filters}),api,btn,tool,icon,e,link,date,form,field,select,ta,check,modal,notify,empty,queryString,go,reload,activity:()=>interaction})
+const scope=observatory({api,btn,icon,e,link,date,form,field,select,ta,check,modal,notify,empty,queryString,go})
 async function action(a,v,b){
+ if(a.startsWith('o-'))return scope.act(a,v,b)
+ if(!['close','menu'].includes(a)&&!(a==='view'&&v==='observatory'))await libraryReady()
  if(a.startsWith('n-'))return news.act(a,v)
  if(a.startsWith('m-'))return maps.act(a,v)
  const widget=study.widgets.find(w=>w.id===v)
@@ -529,7 +564,8 @@ async function action(a,v,b){
 }
 
 async function submit(f,submitter){
- const data=Object.fromEntries(new FormData(f)),name=f.dataset.name
+ const data=Object.fromEntries(new FormData(f)),name=f.getAttribute('data-name')
+ if(name.startsWith('o-'))return scope.submit(name,data,f)
  if(name.startsWith('n-'))return news.submit(name,data,f,submitter)
  if(name.startsWith('m-'))return maps.submit(name,data,f)
  if(name==='import')return submitImport(data,f)
@@ -635,4 +671,4 @@ area.addEventListener('drop',ev=>{
  w.pinned=study.widgets[i].pinned;widgets.splice(i,0,w)
  save({...study,widgets}).catch(x=>notify(x.message,true))
 })
-reload().catch(err=>{area.textContent='Unable to open workspace. '+err.message})
+openDesk().catch(err=>{area.textContent='Unable to open workspace. '+err.message})

@@ -8,7 +8,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("VOX_HOME") or Path(os.getenv("LOCALAPPDATA", Path.home())) / "Vox")
-VERSION = 5
+VERSION = 6
 
 
 def now():

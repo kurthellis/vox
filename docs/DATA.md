@@ -2,7 +2,7 @@
 
 [Argument maps, dimensions and portable exports](MAPPING.md) extend the statement and issue model below.
 
-SQLite is authoritative. Migrations in vox/001.sql through 005.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
+SQLite is authoritative. Migrations in vox/001.sql through 006.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
 
 ## Discovery and review
 
@@ -22,3 +22,7 @@ A blank cell means no recorded observation in this selection. Null scores preser
 * Summary cells use axis (speaker, source, organization or category), group, issue and version. n counts points, counts is a distribution by integer label or unscored status, candidates counts unreviewed points, statements, speakers, sources and days count distinct known references, ids lists every contributing observation. Missing organization or speaker is excluded from its corresponding axis. Coverage counts all selected points before that exclusion. Groups describe source-specific documentation. They do not classify personal identity. Source categories are editorial metadata.
 * Pair rows contain a, b, n and ids. Each distinct tag pair counts once per statement, including inherited tags. ids identifies statements. Tag chips count direct appearances. The topic search filter expands descendants and resolves aliases. Related tags are suggestions. No embeddings or paid calls are involved.
 * The board limits results to 1,500 statements per page with a partial-result notice. Exports cover up to 50,000 selected statements and reject broader selections. Narrow by dates or source to partition larger exports. A backup, unlike an export, includes original text, tags, intake packages, revisions, corrections, feed headlines, settings and notes. Treat both as private.
+
+## Research history
+
+Schema 6 adds `research` for current question and forecast headers and `research_version` for immutable dated documents, including frozen origin metadata. `research_evidence` joins each version to its actual statements. `research_thread` pins explanations to inquiry history. `empirical` binds one immutable laboratory return to a plan revision with a unique digest and Investigation/run pair. `assessment` appends dated readings of that return. Original passages, interpretations and Study layout are untouched. A restored Vox backup can display these records without a laboratory installation. Keep the separate Econoland data home for full-resolution evidence. See [the research contracts](OBSERVATORY.md).

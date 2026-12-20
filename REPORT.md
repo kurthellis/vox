@@ -1,4 +1,22 @@
-# Vox · VOX-004 The Living Newsroom
+# Vox · VOX-005 The Intelligence Observatory
+
+**19 December 2026 · main · Vox 1.5.0 · SQLite schema 6**
+
+Open **Observatory** in the sidebar or choose **Ask a question** on a passage. Compare competing explanations and missing evidence, save test plans, run available series in the local Econoland workspace, and bring the dated results back to an argument map. **Track prediction** preserves the passage, conditions, horizon and review history. The [owner and operator guide](docs/OBSERVATORY.md) covers the portable workflow.
+
+Econoland remains optional. Vox runs no analysis on startup. Upgrading backs up the existing Vox database. Full quantitative inputs and dated analytical files live in the separate Econoland data home. Owner material stays out of this repository.
+
+## Verification
+
+OpenAI Codex (GPT-6) implemented and tested VOX-005 at the requested high effort on base `1ab2dc35a360d78c0a3ffe839f4d0abf6198e3f7`. The publication commit and contributor are available with `git log -1`. No paid model service, background monitoring or new deployment was introduced.
+
+* 26 Python checks passed with `python -m unittest discover -s tests`. Browser suites in `tests/browser.cjs`, `tests/newsroom.cjs` and `tests/observatory.cjs` passed with Chrome and Playwright Core. The latter exercises citations, plan download, revisions, forecasts, reload and mobile layout.
+* Three private round trips checked 20 Study widgets against the saved summaries. The optional adapter uses the existing `econoland.laboratory/1` implementation, RI-ECONO-LABORATORY-001. No Econoland code change. An intermittent Composer static-resource load failure on refresh was observed. Explicit reopen and calculation checks succeeded. A saved return remains readable in Vox.
+* On the same database copy, Chrome viewport and visible-lead criterion, one navigation plus four reloads moved from 607 to 498 ms median. First navigation was 1,966 then 1,857 ms. The old long tail included time before the first API call. The previous single 6.2 s launch was not replicated. The opening snapshot removes a second request wave and avoids loading full Study documents. This small sample is diagnostic, not a latency guarantee.
+
+## Earlier releases
+
+## Vox · VOX-004 The Living Newsroom
 
 **19 December 2026 · main · Vox 1.4.0 · SQLite schema 5**
 

@@ -1,13 +1,31 @@
 """Application operations shared between the local server and automation."""
 import json
-from . import catalog, feeds, intake, mapping, media, newsroom
+from . import catalog, feeds, intake, mapping, media, newsroom, observatory
 from .store import (attach, backup, check, dump, now, one, rows, save_study, studies, uid, VERSION, WIDGETS)
 from .query import analyze, inspect, query, sources
 
 
 def read(db, name, args, home):
     if name == "toolbot":
-        return {"read":newsroom.READS,"write":newsroom.WRITES,"protocol":"docs/NEWSROOM.md"}
+        return {"read":{**newsroom.READS,**observatory.READS},"write":{**newsroom.WRITES,**observatory.WRITES},
+                "protocol":"docs/NEWSROOM.md","research":"docs/OBSERVATORY.md"}
+    if name in observatory.READS:
+        return observatory.read(db,name,args)
+    if name=="opening":
+        # One snapshot for all six sections. Defer the library and the full Study documents.
+        desk=newsroom.summary(db)
+        front=[]
+        used=set()
+        for scope in desk["prefs"]["sections"]:
+            page=newsroom.choose(db,dict(scope=scope,sort="recent" if scope=="leads" else "relevance",limit=9))
+            chosen=[i for i in page["items"] if i["id"] not in used][:2 if used else 3]
+            used.update(i["id"] for i in chosen)
+            for item in chosen:
+                item["related"]={"tags":item["related"]["tags"][:4],"maps":item["related"]["maps"] if scope=="questions" else []}
+            front.append(dict(total=page["total"],items=chosen))
+        return dict(desk=desk,front=front,partial=True,theme=one(db,"SELECT value FROM settings WHERE key='theme'") or "light",
+                    tags=rows(db,"SELECT id,label FROM tag"),mapping=mapping.catalog(db),
+                    studies=[dict(id=x["id"],name=x["name"],widgets=[]) for x in studies(db)])
     if name in newsroom.READS:
         return newsroom.read(db,name,args)
     if name == "workspace":
@@ -51,8 +69,10 @@ def read(db, name, args, home):
 def write(db, name, data, home):
     if name == "toolbot":
         op,body=data["tool"],data.get("input",{})
-        check(isinstance(body,dict) and op in {**newsroom.READS,**newsroom.WRITES},"Unknown newsroom tool")
-        return read(db,op,body,home) if op in newsroom.READS else write(db,op,body,home)
+        check(isinstance(body,dict) and op in {**newsroom.READS,**newsroom.WRITES,**observatory.READS,**observatory.WRITES},"Unknown Vox tool")
+        return read(db,op,body,home) if op in {**newsroom.READS,**observatory.READS} else write(db,op,body,home)
+    if name in ("lab-run","lab-search"):
+        return observatory.run_installed(db,data,name=="lab-search")
     if name == "check-channel":
         return newsroom.refresh(db,data["id"])
     if name == "backup":
@@ -71,6 +91,8 @@ def write(db, name, data, home):
             result["dispatch"] = newsroom.imported(db,result)
         return result
     check(isinstance(data, dict), "Expected an object")
+    if name in observatory.WRITES:
+        return observatory.write(db,name,data)
     if name in newsroom.WRITES:
         return newsroom.write(db,name,data)
     if name == "map":

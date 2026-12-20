@@ -13,6 +13,9 @@ from .store import ROOT, connect, check, dump, one
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    timeout = 12
+
     def log_message(self, *args):
         pass  # No research queries in server logs.
 
@@ -24,7 +27,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                          "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
-        self.send_header("Cache-Control", "private, max-age=3600" if mime == "image/jpeg" else "no-store")
+        if getattr(self,"static_tag",None):
+            self.send_header("ETag",self.static_tag)
+            self.send_header("Cache-Control","private, no-cache")
+            self.static_tag=None
+        else:
+            self.send_header("Cache-Control", "private, max-age=3600" if mime == "image/jpeg" else "no-store")
         self.send_header("Content-Length", str(len(content)))
         if filename:
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
@@ -65,6 +73,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(result)
         files = {"/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
+                 "/observatory.js":"web/observatory.js", "/observatory.css":"web/observatory.css",
                  "/newsroom.js":"web/newsroom.js", "/newsroom.css":"web/newsroom.css",
                  "/mapping.js":"web/mapping.js", "/mapping.css":"web/mapping.css",
                  "/protocol":"docs/AGENTS.md"}
@@ -79,6 +88,14 @@ class Handler(BaseHTTPRequestHandler):
         mime = {".js":"application/javascript",".css":"text/css",".md":"text/plain; charset=utf-8",
                 ".html":"text/html; charset=utf-8",".json":"application/json",".svg":"image/svg+xml",
                 ".jpg":"image/jpeg"}.get(target.suffix)
+        if path in files and target.suffix in (".js",".css",".svg"):
+            self.static_tag=f'"{target.stat().st_mtime_ns}-{target.stat().st_size}"'
+            if self.headers.get("If-None-Match")==self.static_tag:
+                self.send_response(304)
+                self.send_header("ETag",self.static_tag)
+                self.end_headers()
+                self.static_tag=None
+                return
         self.send(target.read_bytes(),mime or "application/octet-stream")
 
     def do_GET(self):

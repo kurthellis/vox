@@ -61,3 +61,7 @@ GET `/api/toolbot` describes the same allowlist. POST `/api/toolbot` takes `{"to
 ## Portability
 
 **Workspace data** provides backup and restore. A database backup includes queue history, watchlists, original packages, evidence, notebooks, layouts and saved briefing snapshots. An [exported map](MAPPING.md) carries only selected evidence and its relevant discovery provenance. Check for personal information and rights constraints before sharing any export. No Econoland data transfer or quantitative test execution is included.
+
+## Following an idea into a study
+
+Vox 1.5 uses `GET /api/opening` for the first desk snapshot. This includes the visible selection, preferences, tags and navigation. Use `workspace` for full Study documents. New discoveries may point to an existing [Observatory](OBSERVATORY.md) record via the same source or a strong thread match. Inspect the passage before linking it. These suggestions do not update a plan, start a calculation or endorse a conclusion.

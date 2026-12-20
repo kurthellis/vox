@@ -254,7 +254,14 @@ def portable(db, filters, items):
         SELECT * FROM link WHERE a IN selected AND b IN selected""",dump(ids))
     from .newsroom import provenance
     discovery=provenance(db,{r["source"] for r in items})
-    return dump(dict(discovery=discovery,schema="vox-map/1",exported=now(),filters=filters,issues=definitions,
+    research=rows(db,"""SELECT DISTINCT t.inquiry,t.map_version,t.thread,e.statement,t.research,t.revision,
+         a.id finding,a.investigation,a.run,json_extract(a.result,'$.study') study,
+         json_extract(a.result,'$.level') level
+         FROM research_thread t JOIN research_evidence e USING(research,revision)
+         JOIN empirical a USING(research,revision)
+         WHERE t.inquiry IN (SELECT value FROM json_each(?)) AND e.statement IN (SELECT value FROM json_each(?))
+         ORDER BY a.received DESC LIMIT 500""",dump([m["id"] for m in maps]),dump(ids))
+    return dump(dict(research=research,discovery=discovery,schema="vox-map/1",exported=now(),filters=filters,issues=definitions,
         dimensions=[r for r in dimensions(db) if (r["id"],r["version"]) in used],maps=maps,
         sources=sources, tags=topics,links=links,statements=[dict(r,**spans[r["id"]]) for r in items],
         dictionary="docs/MAPPING.md")).encode()

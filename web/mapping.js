@@ -160,6 +160,7 @@ export function mapping(ui) {
    return tabs+`<section class="map-cover"><div class="weave" aria-hidden="true">${weave()}</div>
     <div class="overline">Argument map · ${full?'Across studies':'This study'} · Revision ${doc.revision}</div>
     <h2>${e(doc.title)}</h2><p>${e(doc.summary)}</p>
+    ${doc.research?.length?`<div class="o-returns"><strong>Observatory · ${doc.research.length} linked</strong>${doc.research.map(r=>`<div>${btn('o-open',e(r.title)+' →',r.id,'textlink')} <small>${e(r.status)} · ${r.runs} returns</small>${r.finding?`<p>${e(r.finding)}</p>`:''}</div>`).join('')}</div>`:''}
     <div class="map-counts">${drill(number(hits.length,'statement'),hits,'',doc.title)}
      ${drill(number(group(hits.map(r=>r.source)).length,'source'),hits,'','Distinct sources')}
      ${drill(number(group(attributed.map(r=>r.speaker)).length,'contributor'),attributed,'','Contributing identities')}
@@ -248,7 +249,9 @@ export function mapping(ui) {
  }
  async function loadDoc(){
    const id=choose()
-   return id?get(id):null
+   if(!id)return null
+   const [doc,research]=await Promise.all([get(id),api('research-links?map='+encodeURIComponent(id))])
+   return {...doc,research}
  }
  async function navigate(id,scope){
    const m=catalog().maps.find(m=>m.id===id)

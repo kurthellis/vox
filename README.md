@@ -20,6 +20,10 @@ Open a Study, select a headline and follow the highlighted passage. A speaker's 
 
 **Make a Study yours.** Drag a widget header to a new location or use its menu to set position, width, scope and pin. Edit notes with *italics* and **bold** using Markdown stars. The clock beside the Study title opens revisions. Link the same source across Studies from the source panel. The pushpin on an idea saves it to Pinned evidence. A new source never rearranges your widgets. Refresh the selected feed from the News feeds widget to read public links. No refresh runs on startup.
 
+## Investigate a statement
+
+Open a saved passage and choose **Ask a question**, **Add to question** or **Track prediction**. The [Observatory](docs/OBSERVATORY.md) keeps competing explanations, variables, expected comparisons, historical revisions, findings and subsequent interpretations linked to the evidence. Use the optional local Econoland operator for a saved test, or carry a structured research plan and result between applications. Ordinary reading, forecasts and saved returns need only Vox.
+
 ## Compare explanations
 
 Open **Maps** in any Study. Start with an observation using **Connect to map** in its evidence window, or choose **New map** to begin with a question. Write an explanation, add its strongest objection and record what could distinguish the two. One statement can support several ideas and challenge another. Each connection has its own rationale and review status.

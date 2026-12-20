@@ -67,7 +67,8 @@ export function newsroom(ui){
  }
  async function overview(){
    const info=desk()
-   const loads=await Promise.all(info.prefs.sections.map(scope=>query({scope,sort:scope==='leads'?'':'relevance',limit:9})))
+   const loads=ws().front||await Promise.all(info.prefs.sections.map(scope=>query({scope,sort:scope==='leads'?'':'relevance',limit:9})))
+   delete ws().front
    const sections=info.prefs.sections.map((scope,i)=>({scope,...loads[i]}))
    const top=sections.find(s=>s.items.length)?.items[0]
    const used=new Set(top?[top.id]:[])
@@ -143,7 +144,7 @@ export function newsroom(ui){
 
  async function inspect(id){
     const ticket=ui.activity()
-    const d=await api('dispatch?id='+encodeURIComponent(id))
+    const [d,research]=await Promise.all([api('dispatch?id='+encodeURIComponent(id)),api('research-links?item='+encodeURIComponent(id))])
     if(ticket!==ui.activity())return
     draft={d}
     const r=d.related,o=byId(d.channel),p=desk().prefs
@@ -179,6 +180,7 @@ export function newsroom(ui){
        ${btn('evidence',e(c.headline),c.id,'headline')}<p>${e(c.explanation)}</p>
        ${d.links.filter(x=>x.statement===c.id).map(l=>`<div>${btn('m-cite',e(l.stance)+' · '+e(l.review)+' · '+e(l.title),[l.inquiry,l.id,c.id].join('|'),'textlink')}</div>`).join('')}
        ${btn('m-start','Connect to a map',c.id,'textlink')}</div>`).join('')}`:''}
+     ${research.length?panel('Related research',research.map(x=>`<p>${btn('o-open',e(x.title)+' →',x.id,'textlink')} · ${x.runs} returns</p>`).join(''),true):''}
      ${panel('Why this surfaced',`<p>Shared topics and words suggest where to look. They cannot establish support or disagreement.</p>${reasons}${ms}${!ms&&!reasons?'No match under current settings.':''}`,!d.source)}
      ${ready?form('n-accept',onList('dest','Include in Studies',studyOpts(),d.placements.length?d.placements:[...proposed])+
        '<p>Acceptance records your selection. Each interpretation and issue position retains its own review status.</p>','Accept into Studies'):''}

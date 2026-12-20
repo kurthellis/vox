@@ -1,0 +1,61 @@
+.o{--accent:#146c64;--warm:#9a572b;--tint:#e2f2ec;--amber:#fdf6e8;max-width:1400px;margin:auto;overflow-wrap:anywhere}
+[data-theme=dark] .o{--accent:#80e1ce;--warm:#f2bd84;--tint:#1b3939;--amber:#352b23}
+.o-sky{margin:18px 0 15px;border-top:3px double var(--accent);border-bottom:1px solid var(--line);padding:16px 0 21px}
+.o-sky small,.o-grid small:first-child{color:var(--accent);text-transform:uppercase;font-weight:650;letter-spacing:.1em;font-size:11px}
+.o-sky h1{font:normal clamp(28px,3vw,46px)/1.13 var(--serif);margin:8px 0 0;letter-spacing:-.025em}
+.o .o-desc{font:19px/1.5 var(--serif);max-width:75ch}
+.o-switch{margin:0 0 15px}
+.o form.o-filter,.o form.row{max-width:520px}
+.o-grid,.o-page{display:grid;gap:18px;margin:18px 0;align-items:start}
+.o-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.o-page{grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr)}
+.o-grid>.o-box{align-self:stretch;display:flex;flex-direction:column}
+.o-box{min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:20px;margin:0}
+.o-page .o-box{margin-bottom:16px}
+.o-head{display:block;font:normal 25px/1.15 var(--serif);margin:18px 0 7px;text-align:left}
+.o-grid footer{font-size:12px;color:var(--muted);margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.o p{margin:6px 0 14px;white-space:pre-line;line-height:1.6}
+.o h3{font:normal 21px/1.18 var(--serif);margin:0 0 14px}
+.o-chip{display:inline-block;background:var(--tint);color:var(--accent);padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600}
+.o-findings{border-top:3px solid var(--accent)}
+.o-gaps{background:var(--amber)}
+.o-gaps dt,.o-gaps h3{color:var(--warm)}
+.o dl{margin:0}
+.o dt{font-weight:600;color:var(--accent);margin:10px 0 2px}
+.o dd{margin:0 0 10px;white-space:pre-line}
+.o-hyp,.o-history,.o-source,.o-return{border-top:1px solid var(--line);padding:13px 0 4px}
+.o-hyp{display:flex;gap:12px}
+.o-hyp b{color:var(--accent);font:18px var(--serif)}
+.o-history small,.o-source small,.o code{display:block;margin:4px 0}
+.o details{margin:12px 0}
+.o summary{font-weight:600;cursor:pointer;color:var(--accent)}
+.o code{font:12px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);max-height:300px;overflow:auto}
+.o-table{overflow:auto;max-height:380px;margin:10px 0}
+.o table{border-collapse:collapse;font-size:13px;width:100%;white-space:normal}
+.o table th,.o table td{padding:8px 10px;min-width:78px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:normal}
+.o table th{background:var(--wash);position:sticky;top:0}
+.o table td:nth-child(2){font-variant-numeric:tabular-nums}
+.o-editor fieldset{border:1px solid var(--line);background:var(--wash);border-radius:9px;min-width:0;margin:10px 0;padding:12px}
+.o-editor label{margin:10px 0}
+.o-editor .row label{flex:1;min-width:0}
+.o-editor .textlink{display:block;text-align:left;margin:7px 0}
+.o-editor .checkbox{align-items:flex-start}
+.o-editor .checkbox input{margin-top:3px;flex-shrink:0}
+#o-series,#o-matches{max-height:220px;overflow:auto}
+.o-returns{position:relative;max-height:280px;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;color:var(--ink)}
+.o-returns p{font:14px/1.5 "Segoe UI",sans-serif;margin:4px 0 12px}
+.o-returns div{margin-top:6px}
+@media(max-width:1050px){.o-page{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:600px){.o-box{padding:14px}.o .row{flex-wrap:wrap}.o-head{font-size:22px}.o-page>*{min-width:0}}
+.o form[data-name=o-filter]{display:flex;flex-direction:row;flex-wrap:nowrap}
+.o form[data-name=o-filter] input{flex:1;min-width:0}
+.o-grid p,.o-return p,.o-source p{color:var(--ink)}
+.o-grid .o-head{min-height:2.32em}
+.o-grid>.o-box{margin:0}
+.o-grid>.o-box>.row{align-items:flex-start}
+.o-grid>.o-box>.row>small{min-height:1.5em}
+.o-grid>.o-box>.row .o-chip{white-space:nowrap}
+.o-grid>.o-box>.row{display:grid;grid-template-columns:1fr;gap:7px;justify-items:start}
+.o-grid .spacer{display:none}
+.o-grid>.o-box>small{font-weight:600;color:var(--warm)}
+.o-editor input[name=source]{max-width:16px}
