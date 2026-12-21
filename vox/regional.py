@@ -77,6 +77,26 @@ def read(db):
 def install(db,pack):
     """A local curator supplies source-keyed annotations and bounded observation snapshots."""
     check(pack['schema']==KEY and len(dump(pack).encode())<=2_000_000,'Unsupported regional pack')
+    directory=pack.get('directory')
+    if directory is not None:
+        check(isinstance(directory,dict) and directory.get('schema')=='vox.directory/1','Unsupported directory')
+        orgs=directory.get('organizations')
+        edges=directory.get('edges')
+        check(isinstance(orgs,dict) and isinstance(edges,list),'Missing directory records')
+        for org in orgs.values():
+            check(isinstance(org,dict) and all(isinstance(org.get(k),str) and org[k].strip()
+                  for k in ('name','purpose','scope','url')) and org['url'].startswith('https://'),'Incomplete organization')
+        seen=set()
+        for x in edges:
+            check(isinstance(x,dict) and all(isinstance(x.get(k),str) and x[k].strip()
+                  for k in ('person','org','period','relation','url')) and x['url'].startswith('https://'),'Incomplete affiliation')
+            check(x['person'] in pack['people'] and x['org'] in orgs,'Unresolved affiliation')
+            key=tuple(x[k] for k in ('person','org','period','relation'))
+            check(key not in seen,'Duplicate affiliation')
+            seen.add(key)
+        for person in pack['people'].values():
+            for source in person.get('works',[]):
+                check(one(db,'SELECT id FROM source WHERE id=?',source),'Unresolved publication')
     for source,meta in pack['records'].items():
         check(one(db,'SELECT id FROM source WHERE id=?',source),'Import source first')
         for statement in meta.get('passages',{}):

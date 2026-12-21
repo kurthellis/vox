@@ -62,7 +62,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
  function ribbon(){
   if(!active())return ''
   const values=unique(state().items.map(r=>meta(r)[dim()]))
-  return `<div class="rd-ribbon"><label>Lookup <select name="word-delay">${[[0,'Instant'],[350,'350 ms'],[750,'750 ms'],[-1,'Click only']].map(([n,t])=>`<option value="${n}" ${Number(localStorage.getItem('vox-delay')??350)===n?'selected':''}>${t}</option>`).join('')}</select></label><label>Spacing <select name="rd-spacing">${['compact','comfortable','spacious'].map(x=>`<option ${root.dataset.spacing===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  return `<div class="rd-ribbon">${button('directory','People & institutions')}<label>Lookup <select name="word-delay">${[[0,'Instant'],[350,'350 ms'],[750,'750 ms'],[-1,'Click only']].map(([n,t])=>`<option value="${n}" ${Number(localStorage.getItem('vox-delay')??350)===n?'selected':''}>${t}</option>`).join('')}</select></label><label>Spacing <select name="rd-spacing">${['compact','comfortable','spacious'].map(x=>`<option ${root.dataset.spacing===x?'selected':''}>${x}</option>`).join('')}</select></label>
    ${study().widgets.some(w=>w.type==='industry')?button('jump','Country economy ↓'):''}${button('palette',axes[dim()]+' ▾')}${values.map(v=>`<span style="--accent:${color(v)}">${button('facet',v,v)}</span>`).join('')}${button('assign','Source context')}${button('palette','Edit colors')}</div>`
  }
  function entries(rows){
@@ -104,7 +104,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
    ${lead?image(r.photo||study().cover,'rd-cover'):voice?'':image(r.photo,'rd-thumb')}
    <div class="rd-content">${voice?byline(r):lead?`<p class="ed-label">${e(r.outlet||r.by)} · ${date(r.published)} · Archive</p>`:''}
    ${btn('evidence',e(r.headline),r.id,'rd-head')}
-   ${reading(r)}${trail(r)}${study().widgets.some(w=>w.type==='industry'&&pack.countries?.[w.country]?.refs.includes(r.source))?button('jump','Compare companies and investment →'):''}${lead?button('place','Explore the evidence →',r.source):''}</div></article>`
+   ${reading(r)}${study().world?'<p>'+e(r.explanation)+'</p>':''}${trail(r)}${study().widgets.some(w=>w.type==='industry'&&pack.countries?.[w.country]?.refs.includes(r.source))?button('jump','Compare companies and investment →'):''}${lead?button('place','Explore the evidence →',r.source):''}</div></article>`
  }
  function place(id){
   if(id.includes(','))return modal('Nearby evidence','<div class="rd-panel">'+id.split(',').map(k=>'<p>'+button('place',source(k)?.title||'Source',k)+'</p>').join('')+'</div>')
@@ -113,13 +113,41 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   const r=rows[0]
   modal(r.title,`<div class="rd-panel">${image(r.photo,'rd-cover')}${(r.places||[]).map(p=>`<p><b>${e(p.field)}</b> · ${e(p.path)} · ${e(p.status)}<br>${e(p.note)}</p>`).join('')}${rows.map(x=>article(x,'correspondents')).join('')}</div>`,'wide')
  }
+ function contributors(r){
+  const a=record(r.source)
+  const primary=a.passages?.[r.id]?.profile||a.profile||r.speaker
+  const related=Object.keys(pack.people||{}).filter(id=>id===primary||pack.people[id].works?.includes(r.source))
+  return related.length?'<p>People in this source · '+related.map(id=>button('background',pack.people[id].name,id)).join(' · ')+'</p>':''
+ }
+ function associations(id){
+  const d=pack.directory
+  if(!d)return ''
+  const person=pack.people?.[id]
+  return (person?.region?'<p>'+e(person.region)+' · '+e((person.languages||[]).join(', '))+'</p>':'')+
+   d.edges.filter(x=>x.person===id).map(x=>'<p>'+button('institution',d.organizations[x.org].name,x.org)+' · '+e(x.relation)+' · '+e(x.period)+' '+href(x.url,'Evidence')+'</p>').join('')+
+   (person?.works||[]).map(s=>'<p>'+btn('source',e(source(s)?.title||'Open publication'),s,'textlink')+'</p>').join('')
+ }
+ function directory(){
+  const group=(label,data,action)=>'<section><h3>'+e(label)+'</h3>'+Object.entries(data||{}).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,p])=>'<p data-directory-row>'+button(action,p.name,id)+' · '+e([p.region,p.scope,p.role].filter(Boolean).join(' · '))+'</p>').join('')+'</section>'
+  modal('People & institutions','<label>Search names, roles or regions<input type="search" id="directory-search"></label><div class="rd-panel">'+group('People',pack.people,'background')+group('Institutions',pack.directory?.organizations,'institution')+'</div>','wide')
+  const input=document.getElementById('directory-search')
+  input.oninput=()=>{for(const row of input.closest('dialog').querySelectorAll('[data-directory-row]'))row.hidden=!row.textContent.toLowerCase().includes(input.value.toLowerCase().trim())}
+ }
+ function institution(id){
+  const d=pack.directory,org=d.organizations[id]
+  const edges=d.edges.filter(x=>x.org===id)
+  const works=new Set(edges.flatMap(x=>pack.people[x.person].works||[]))
+  modal(org.name,'<div class="rd-panel">'+button('directory','All people & institutions')+'<h3>'+e(org.scope)+'</h3><p>'+e(org.purpose)+' '+href(org.url,'Record')+'</p>'+
+   edges.map(x=>'<p>'+button('background',pack.people[x.person].name,x.person)+' · '+e(x.relation)+' · '+e(x.period)+' '+href(x.url,'Source')+'</p>').join('')+
+   '<h3>Related reading by or about these people</h3>'+Array.from(works,s=>'<p>'+btn('source',e(source(s)?.title||'Publication'),s,'textlink')+'</p>').join('')+'</div>','wide')
+ }
  function person(r){
   const p=profile(r)||{},history=entries(state().items).filter(x=>idOf(r)===idOf(x)).sort((a,b)=>String(a.published).localeCompare(String(b.published)))
   modal(p.name||r.by,`<div class="rd-panel">${image(p.image,'rd-thumb')}<h3>${e(p.native)}</h3>
    <p>${e(p.role||[r.role,r.organization].filter(Boolean).join(' · ')||'No verified professional affiliation.')}</p>
    <p>${e(p.bio)}</p><p>${e(p.tie)}</p><p>${e(p.lens)}</p><small>${e(p.checked)}</small> ${(p.links||[]).map(([t,u])=>href(u,t)).join(' · ')}
    ${r.speaker?btn('person','Full contributor record',r.speaker,'outline'):''}
-   <h3>On the record · ${history.length}</h3><small>Ordered by publication. A change in wording alone does not demonstrate a change of position.</small>
+   ${associations(idOf(r))}<h3>On the record · ${history.length}</h3><small>Ordered by publication. A change in wording alone does not demonstrate a change of position.</small>
    ${history.map(x=>`<section>${reading(x)}${trail(x)}</section>`).join('')}</div>`,'wide')
  }
  function term(r){
@@ -132,7 +160,8 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   ${button('save','Save to Cultural Lexicon',r.id,'outline')} ${btn('p-book','Saved Cultural Lexicon','','outline')}${button('export','Export vocabulary object',r.id)}</div>`)
  }
  function metrics(w){
-  const all=pack.series||[],s=all.find(x=>x.code===w.metric)||all[0]
+  if(w.world==='choose'||(w.world==null&&isJournal()))return '<p>Edit this widget to select a region.</p>'
+  const all=(w.world?pack.worldSeries?.[w.world]:pack.series)||[],s=all.find(x=>x.code===w.metric)||all[0]
   if(!s)return '<p>No local observation snapshot.</p>'
   const year=w.year||'2024',list=Object.entries(s.values)
   const max=Math.max(1,...list.map(([,x])=>Math.abs(x[year]||0)))
@@ -143,8 +172,11 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
     return `<div style="--accent:${color(k,'subject')}"><span>${e(k)}</span><svg viewBox="0 0 90 24" aria-label="History">${dots}</svg><i style="width:${Math.abs(n||0)*100/max}%"></i><b>${numeric(n)}</b></div>`
    }).join('')}</div><small>${e(s.label)} · ${year} · magnitude bars, signed values. Dots show each country’s own range from ${s.years[0]} to ${s.years.at(-1)}. — missing.<br>${href(s.url,'World Bank WDI')} · retrieved ${e(s.at)} · historical snapshot</small></div>`
  }
+ function isJournal(){return !!state().ws.studies.find(x=>x.layoutOnly&&x.id===study().template)}
  function market(w,expanded=false){
-  const rates=pack.fx
+  if(w.world==='choose'||(w.world==null&&isJournal()))return '<p>Edit this widget to select a region.</p>'
+  if(!expanded&&w.world&&pack.worldCurrencies?.[w.world])w={...w,currencies:pack.worldCurrencies[w.world]}
+  const rates=w.world?pack.worldFX:pack.fx
   if(!rates)return '<p>No exchange observations.</p>'
   const i=+(w.interval||1),base=rates[0],prev=rates[i]
   return `<div class="rd-money"><div class="rd-controls"><b>Units per US dollar</b>${expanded?e(intervals[i-1][1]):intervals.map(([k,t])=>button('interval',t,k,+k===i?'rd-on':'rd-link')).join('')}</div>
@@ -154,7 +186,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
    }).join('')}</div>
    <small>${href(base.url,base.day)} vs ${href(prev.url,prev.day)} · Frankfurter daily snapshot · retrieved ${e(base.at)} / ${e(prev.at)} · historical, no live feed</small>
    ${w.currencies?.length?button('fx','All currencies',w.id):''}
-   <details><summary>Indices, yields and trading partners</summary>${(pack.context||[]).map(x=>`<p>${href(x.url,x.label)} · ${e(x.text)} · retrieved ${e(x.at)}</p>`).join('')}</details></div>`
+   <details><summary>${w.world?'Industry and trade notes':'Indices, yields and trading partners'}</summary>${((w.world?pack.worldContext?.[w.world]:pack.context)||[]).map(x=>`<p>${href(x.url,x.label)} · ${e(x.text)} · retrieved ${e(x.at)}</p>`).join('')}</details></div>`
  }
  function body(w,rows,seen){
   const t=w.type
@@ -229,10 +261,11 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   area.querySelectorAll('.rd-lazy').forEach(x=>observer.observe(x))
  }
  function editor(w){
+  const regions=()=>select('Snapshot region','world',[['choose','Select a region'],['','East and Southeast Asia'],['mena','Middle East & North Africa'],['afr','Sub-Saharan Africa'],['south','South Asia'],['eur','Europe'],['lat','Latin America']],w.world??(isJournal()?'choose':''),null)
   if(w.type==='industry')return select('Country snapshot','country',Object.entries(pack.countries||{}).map(([id,x])=>[id,x.country]),w.country,'Choose country')
   if(w.type==='inquiry')return '<label>Analysis<textarea name="body" rows="6">'+e(w.body)+'</textarea></label>'
-  if(w.type==='markets')return select('Comparison','interval',intervals,w.interval||1,null)
-  if(w.type==='economy')return select('Indicator','metric',(pack.series||[]).map(x=>[x.code,x.label]),w.metric,null)+select('Year','year',pack.series?.[0]?.years||[],w.year||'2024',null)
+  if(w.type==='markets')return regions()+select('Comparison','interval',intervals,w.interval||1,null)
+  if(w.type==='economy')return regions()+select('Indicator','metric',((w.world?pack.worldSeries?.[w.world]:pack.series)||[]).map(x=>[x.code,x.label]),w.metric,null)+select('Year','year',pack.series?.[0]?.years||[],w.year||'2024',null)
   return ''
  }
  async function update(id,key,value){
@@ -312,9 +345,11 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
    case 'rd-assign':return assign(v)
    case 'rd-place':return place(v)
    case 'rd-person':return person(entry())
+   case 'rd-directory':return directory()
+   case 'rd-institution':return institution(v)
    case 'rd-background':{
     const p=pack.people[v]
-    return modal(p.name,image(p.image,'rd-thumb')+'<h3>'+e(p.native)+'</h3><p>'+e(p.bio)+'</p><p>'+e(p.tie)+'</p><small>'+e(p.checked)+'</small> '+p.links.map(([t,u])=>href(u,t)).join(' · '))
+    return modal(p.name,button('directory','All people & institutions')+'<p>'+e(p.role)+'</p>'+associations(v)+image(p.image,'rd-thumb')+'<h3>'+e(p.native)+'</h3><p>'+e(p.bio)+'</p><p>'+e(p.tie)+'</p><small>'+e(p.checked)+'</small> '+(p.links||[]).map(([t,u])=>href(u,t)).join(' · '))
    }
    case 'rd-term':return term(entry())
    case 'rd-photo':{
@@ -354,9 +389,9 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   }).join('')
  }
  function overlay(rows){
-   const names=unique(rows.map(p=>record(p.source).subject)),s=pack.series?.find(x=>x.code==='SP.POP.TOTL')
+   const names=unique(rows.map(p=>record(p.source).subject)),s=(study().world?pack.worldSeries?.[study().world]:pack.series)?.find(x=>x.code==='SP.POP.TOTL')
    if(!s||!names.length)return ''
    return `<details class="rd-pop"><summary>Population · 2024 · national context</summary>${names.map(n=>e(n)+' · '+numeric(s.values[n]?.['2024'])).join('<br>')}<br>${href(s.url,'World Bank WDI')} · retrieved ${e(s.at)}</details>`
  }
- return {tags,pins,overlay,load,active,ribbon,body,editor,act,submit,mount,marker,places,routes,place}
+ return {contributors,tags,pins,overlay,load,active,ribbon,body,editor,act,submit,mount,marker,places,routes,place}
 }

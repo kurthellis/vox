@@ -1,3 +1,11 @@
+# VOX-013 · People and institutions
+
+The regional reading ribbon now opens a searchable directory. An institution connects people through dated relationships with evidence links. Publications point to the original library records. See [the curator guide](docs/VOICES.md).
+
+This release integrates Vault navigation and per-region economic selection. Regional Intelligence Journal v1 ships as a reusable layout. The public application contains no owner directory, private Study snapshot or local media. Database schema 7 is unchanged. Older regional packs work without directory data.
+
+## Previous release
+
 # Vox · VOX-011 Intelligence Journal
 
 Vox 1.11.0 · based on a8be78a9fe053a6995d2cf3423966741a1d1e825. [Reading and agent guide](docs/JOURNAL.md) · [preview package](sample/journal.json).

@@ -38,7 +38,7 @@ def read(db, name, args, home):
             front.append(dict(total=page["total"],items=chosen))
         return dict(desk=desk,front=front,partial=True,theme=one(db,"SELECT value FROM settings WHERE key='theme'") or "light",
                     tags=rows(db,"SELECT id,label FROM tag"),mapping=mapping.catalog(db),
-                    studies=[dict(id=x["id"],name=x["name"],favorite=x.get("favorite",False),widgets=[]) for x in studies(db)])
+                    studies=[dict(id=x["id"],name=x["name"],favorite=x.get("favorite",False),vault=x.get("vault",False),layoutOnly=x.get("layoutOnly",False),widgets=[]) for x in studies(db)])
     if name in newsroom.READS:
         return newsroom.read(db,name,args)
     if name == "workspace":

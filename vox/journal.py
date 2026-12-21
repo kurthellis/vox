@@ -14,7 +14,11 @@ def compose(db, package):
     check(not sid or old and old['revision'] == patch.get('revision'), 'Unknown or stale Study')
     doc = {**old, **patch}
     if not old and 'widgets' not in doc:
-        doc['widgets'] = regional.layouts()['Intelligence journal']
+        if 'template' in doc:
+            from .atlas import compose as layout
+            doc = layout(db, doc)
+        else:
+            doc['widgets'] = regional.layouts()['Intelligence journal']
     pack = regional.read(db)
     profiles = package.get('profiles', {})
     check(isinstance(profiles, dict), 'Supply profiles by stable ID')
@@ -27,6 +31,16 @@ def compose(db, package):
         check(not person.get('image') or person['image'] in pack.get('images',{}), 'Unknown portrait')
         check(key in pack.get('people',{}) or one(db,'SELECT id FROM speaker WHERE id=?',key)
               or person.get('background') is True, 'Unknown speaker')
+    directory = package.get('directory')
+    if directory is not None:
+        check(pack and isinstance(directory,dict) and directory.get('schema')=='vox.directory/1', 'Expected vox.directory/1')
+        graph = pack.setdefault('directory',dict(schema='vox.directory/1',organizations={},edges=[]))
+        for key, org in directory.get('organizations',{}).items():
+            check(key not in graph['organizations'] or org == graph['organizations'][key], 'Conflicting institution ID')
+            graph['organizations'][key]=org
+        for edge in directory.get('edges',[]):
+            if edge not in graph['edges']:
+                graph['edges'].append(edge)
     if profiles:
         check(pack, 'Install regional resources first')
         for key, person in profiles.items():
@@ -43,7 +57,7 @@ def compose(db, package):
     # Run the real validation and optimistic revision check even during preview.
     db.execute('SAVEPOINT journal')
     try:
-        if profiles:
+        if profiles or directory is not None:
             regional.install(db,pack)
         result = save_study(db,doc,new=not old)
         saved = package.get('apply') is True

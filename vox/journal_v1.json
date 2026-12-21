@@ -1,0 +1,275 @@
+[
+  {
+    "type": "dispatch",
+    "size": 2,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "feature",
+    "importance": "lead",
+    "title": "Opening dispatch",
+    "section": "The lead"
+  },
+  {
+    "type": "geo",
+    "size": 1,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "4",
+    "importance": "supporting",
+    "title": "Geography",
+    "section": "The lead"
+  },
+  {
+    "type": "markets",
+    "size": 1,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "4",
+    "importance": "supporting",
+    "title": "Exchange rates",
+    "section": "The lead",
+    "world": "choose"
+  },
+  {
+    "type": "brief",
+    "pinned": false,
+    "size": 2,
+    "footprint": "feature",
+    "density": "normal",
+    "importance": "primary",
+    "title": "Briefing",
+    "section": "The lead"
+  },
+  {
+    "type": "network",
+    "size": 1,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "feature",
+    "importance": "supporting",
+    "title": "People to follow",
+    "section": "The lead"
+  },
+  {
+    "type": "correspondents",
+    "size": 2,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "feature",
+    "importance": "primary",
+    "title": "In their words",
+    "section": "On the ground"
+  },
+  {
+    "type": "economy",
+    "size": 1,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "16",
+    "importance": "supporting",
+    "title": "Economic context",
+    "section": "On the ground",
+    "world": "choose"
+  },
+  {
+    "type": "inquiry",
+    "size": 2,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "feature",
+    "importance": "primary",
+    "title": "Investigation",
+    "section": "On the ground"
+  },
+  {
+    "type": "geo",
+    "size": 1,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "4",
+    "importance": "supporting",
+    "title": "Local detail",
+    "section": "On the ground"
+  },
+  {
+    "type": "network",
+    "size": 1,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "feature",
+    "importance": "supporting",
+    "title": "Contributors",
+    "section": "On the ground"
+  },
+  {
+    "type": "heatmap",
+    "size": 3,
+    "pinned": false,
+    "footprint": "16",
+    "density": "normal",
+    "importance": "primary",
+    "title": "Positions by group",
+    "section": "Competing positions"
+  },
+  {
+    "type": "debate",
+    "size": 2,
+    "pinned": false,
+    "footprint": "16",
+    "density": "normal",
+    "importance": "primary",
+    "title": "The case for",
+    "section": "Competing positions"
+  },
+  {
+    "type": "debate",
+    "size": 1,
+    "pinned": false,
+    "footprint": "16",
+    "density": "normal",
+    "importance": "supporting",
+    "title": "The objections",
+    "section": "Competing positions"
+  },
+  {
+    "type": "timeline",
+    "size": 2,
+    "pinned": false,
+    "footprint": "4",
+    "density": "normal",
+    "importance": "primary",
+    "title": "Position history",
+    "section": "Competing positions"
+  },
+  {
+    "type": "network",
+    "size": 1,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "feature",
+    "importance": "supporting",
+    "title": "Participants",
+    "section": "Competing positions"
+  },
+  {
+    "type": "cohorts",
+    "size": 3,
+    "axis": "category",
+    "pinned": false,
+    "footprint": "4",
+    "density": "normal",
+    "importance": "primary",
+    "title": "Cohorts",
+    "section": "Competing positions"
+  },
+  {
+    "type": "arguments",
+    "size": 2,
+    "pinned": false,
+    "footprint": "16",
+    "density": "normal",
+    "importance": "primary",
+    "title": "Argument map",
+    "section": "Evidence and tests"
+  },
+  {
+    "type": "coverage",
+    "size": 1,
+    "pinned": false,
+    "footprint": "16",
+    "density": "normal",
+    "importance": "supporting",
+    "title": "Evidence coverage",
+    "section": "Evidence and tests"
+  },
+  {
+    "type": "tests",
+    "size": 2,
+    "pinned": false,
+    "footprint": "16",
+    "density": "normal",
+    "importance": "primary",
+    "title": "Tests",
+    "section": "Evidence and tests"
+  },
+  {
+    "type": "balance",
+    "size": 1,
+    "pinned": false,
+    "footprint": "4",
+    "density": "normal",
+    "importance": "supporting",
+    "title": "Balance",
+    "section": "Evidence and tests"
+  },
+  {
+    "type": "notes",
+    "size": 2,
+    "pinned": false,
+    "footprint": "feature",
+    "density": "normal",
+    "importance": "primary",
+    "title": "Research notebook",
+    "section": "Evidence and tests"
+  },
+  {
+    "type": "questions",
+    "size": 1,
+    "pinned": false,
+    "footprint": "4",
+    "density": "normal",
+    "importance": "supporting",
+    "title": "Open questions",
+    "section": "Evidence and tests"
+  },
+  {
+    "type": "journal",
+    "size": 2,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "feature",
+    "importance": "primary",
+    "title": "Across languages",
+    "section": "Across languages"
+  },
+  {
+    "type": "vocabulary",
+    "size": 1,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "4",
+    "importance": "supporting",
+    "title": "Cultural Lexicon",
+    "section": "Across languages"
+  },
+  {
+    "type": "pulse",
+    "size": 1,
+    "pinned": false,
+    "footprint": "4",
+    "density": "normal",
+    "importance": "supporting",
+    "title": "Public Pulse",
+    "section": "Across languages"
+  },
+  {
+    "type": "chronicle",
+    "size": 2,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "4",
+    "importance": "primary",
+    "title": "Chronology",
+    "section": "Source notes"
+  },
+  {
+    "type": "register",
+    "size": 1,
+    "density": "normal",
+    "pinned": false,
+    "footprint": "4",
+    "importance": "supporting",
+    "title": "Source register",
+    "section": "Source notes"
+  }
+]

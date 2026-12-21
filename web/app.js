@@ -78,7 +78,8 @@ function nav(){
  side.innerHTML=`<div class="brand"><img src="/mark.svg" alt="">Vox ${tool('menu','close','Close sidebar','','mobile')}</div>
  <div class="navgroup">${[['news','feed','Newsroom'],['observatory','chart','Observatory'],['pulse','globe','Public Pulse'],['posts','feed','Listening Posts'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
  <div class="section">Studies ${tool('newstudy','plus','New Study')}</div>
- <nav>${[...ws.studies].sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)).map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${s.favorite?"★ ":""}${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
+ <nav>${ws.studies.filter(s=>!s.vault).sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)).map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${s.favorite?"★ ":""}${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
+ ${ws.studies.some(s=>s.vault&&!s.layoutOnly)?btn('vault','Vault · '+ws.studies.filter(s=>s.vault&&!s.layoutOnly).length,'','muted'):''}
  ${btn('newstudy',icon('plus')+'New Study','','muted')}
  <div class="bottom"><div class="navgroup">${btn('data',icon('db')+'Workspace data')}${btn('theme',icon(ws.theme==='dark'?'sun':'moon')+(ws.theme==='dark'?'Light theme':'Dark theme'))}</div>
  <div class="status"><i></i> Local workspace</div></div>`
@@ -438,6 +439,7 @@ let interaction=0
 dialog.addEventListener('cancel',()=>{interaction++})
 async function evidence(id){
  const ticket=++interaction
+ await region.load()
  const [r,related,research]=await Promise.all([api('statement?id='+encodeURIComponent(id)),api('related?id='+encodeURIComponent(id)),api('research-links?statement='+encodeURIComponent(id))])
  if(ticket!==interaction)return
  current=r
@@ -447,7 +449,7 @@ async function evidence(id){
  const old=r.history.filter(o=>!r.observations.some(x=>x.id===o.id))
  modal('Evidence',`<small>${e(r.kind)} · ${r.minor?'Overlooked · ':''}${date(r.published)} ${pin(r)}</small>
  <h2 class="serif">${e(r.headline)}</h2><p>${e(r.explanation)}</p>
- <div class="row">${who(r)} ${link(r.url)}</div>
+ <div class="row">${who(r)} ${link(r.url)}</div>${region.contributors(r)}
  ${r.uncertain?`<p class="notice">Unverified speaker or automated attribution. ${btn('confirm','Confirm speaker',r.id,'textlink')}</p>`:''}
  <blockquote lang="${e(r.language)}"><small>${e(r.title)} · Passage ${r.seq} ${a.start_ms==null?'':time(a.start_ms)+' – '+time(a.end_ms)}</small>${e(before)}<mark>${e(r.quote)}</mark>${e(after)}</blockquote>
  <div class="row wrap">${btn('o-start','Ask a question',id,'outline')}${btn('o-attach','Add to question',id,'outline')}${btn('o-forecast','Track prediction',id,'outline')}${research.map(q=>btn('o-open',e(q.title),q.id,'textlink')).join('')}</div>
@@ -569,6 +571,7 @@ async function action(a,v,b){
  switch(a){
  case 'close':dialog.close();break
  case 'menu':side.classList.toggle('visible');break
+ case 'vault':return modal('Vault','<p>Open any saved Study. To return it to navigation, clear Keep in Vault in Study settings.</p>'+ws.studies.filter(s=>s.vault&&!s.layoutOnly).map(s=>'<p>'+btn('study',e(s.name),s.id,'outline')+'</p>').join(''))
  case 'study':study=ws.studies.find(x=>x.id===v);localStorage.study=v;await go('board');break
  case 'view':if(v==='posts')return pulse.posts();await go(v);break
  case 'clear':await go(view);break
@@ -595,8 +598,8 @@ async function action(a,v,b){
  case 'newstudy':case 'editor':{
   const s=a==='newstudy'?{}:study
   modal(s.id?'Study settings':'New Study',form(s.id?'editor':'newstudy',field('Name','name',s.name,'text','required maxlength="90"')+ta('Description','description',s.description,2)+field('Topics, comma separated','tags',s.tags?.join(', '))+
-   (s.id?'':select('Start from a template or saved arrangement','template',[...Object.keys(ws.templates),...ws.studies.map(x=>[x.id,'Layout · '+x.name])],'','Classic'))+
-   select('Typography','typeface',['standard','literary','large'],s.typeface,null)+check('High contrast','contrast',s.contrast),s.id?'Save Study':'Create Study'));break
+   (s.id?'':select('Start from a template or saved arrangement','template',[...Object.keys(ws.templates),...ws.studies.filter(x=>x.layoutOnly&&!Object.hasOwn(ws.templates,x.name)).map(x=>[x.id,x.name]),...ws.studies.filter(x=>!x.layoutOnly).map(x=>[x.id,'Layout · '+x.name])],'','Classic'))+
+   select('Typography','typeface',['standard','literary','large'],s.typeface,null)+check('High contrast','contrast',s.contrast)+(s.id?check('Keep in Vault','vault',s.vault):''),s.id?'Save Study':'Create Study'));break
  }
  case 'filters':modal('Filter this view',form('filters',fields(filters)+field('Search words','q',filters.q),'Apply filters'),'wide');break
  case 'history':{
@@ -694,7 +697,7 @@ async function submit(f,submitter){
   return go(view,Object.fromEntries(Object.entries(data).filter(([,v])=>v)))
  }
  if(name==='newstudy'||name==='editor'){
-  const doc={...data,contrast:!!data.contrast,tags:data.tags.split(',').map(t=>t.trim()).filter(Boolean)}
+  const doc={...data,vault:!!data.vault,contrast:!!data.contrast,tags:data.tags.split(',').map(t=>t.trim()).filter(Boolean)}
   if(name==='editor')return save({...study,...doc})
   const next=await api('study',{...doc,widgets:[{type:'sources',size:2},{type:'details'},{type:'insights'},{type:'heatmap',size:2},{type:'notes'},{type:'timeline',size:2}]})
   view='board';filters={};localStorage.study=next.id;dialog.close();return reload(next.id)

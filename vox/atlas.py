@@ -1,5 +1,7 @@
 """Declarative layouts. Geography and language annotations belong to the revision."""
 import copy
+import json
+from pathlib import Path
 from . import regional
 import re
 from .store import check, studies
@@ -16,7 +18,8 @@ def templates():
     voices = ("voices","Who Said What",3)
     overview = ("geo","Geographic overview",2)
     return {
-        **regional.layouts(),
+        "Regional Intelligence Journal v1":json.loads(Path(__file__).with_name("journal_v1.json").read_bytes()),
+          **regional.layouts(),
         "Country":board(voices,overview,("notes","National institutions and commentary",1),
                         ("tags","Economic and political themes",1),("insights","Latest developments",2),("notes","Regional and local voices",1),
                         ("glossary","Cultural Lexicon",1),("debate","Competing explanations",1),("questions","Open research questions",3)),

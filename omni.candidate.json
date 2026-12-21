@@ -3,10 +3,10 @@
   "project": "vox",
   "id": "vox",
   "title": "Vox",
-  "edition": "VOX-011",
-  "summary": "Read regional intelligence journals with paired evidence, contributor profiles and focused position comparisons.",
+  "edition": "VOX-013",
+  "summary": "Follow people, institutions and their publications across regional journals, with a recoverable Study Vault.",
   "author": "Codex (GPT-6)",
-  "created": "2026-12-20",
+  "created": "2026-12-21",
   "report": "REPORT.md",
   "runtime": {
     "tool": "python",
