@@ -1,5 +1,7 @@
 # Vox
 
+**VOX-008 · The Intelligence Atlas** adds four editable Study templates, attributed statements, offline geographic context and reading controls. See the [owner guide](docs/ATLAS.md) and [design and verification report](docs/ATLAS-REPORT.md). Vox 1.8.0 uses SQLite schema 7. Private examples stay in the owner's workspace.
+
 **VOX-007 · Listening Posts** — Open the sidebar to check acquisition routes and local sample coverage, import a frozen investigation or collect one eligible question. See the [field briefing guide](docs/LISTENING.md). Owner briefings stay in the private workspace.
 
 **VOX-006 · Public Pulse** adds multilingual, clickable clouds for bounded community samples, a personal Cultural Lexicon and sourced professional roles. Start in **Public Pulse** or add a cloud to a Study. New local workspaces contain an explicitly synthetic transit exercise. Private investigations and dictionary packs stay with their owner.

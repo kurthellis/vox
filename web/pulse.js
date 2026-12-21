@@ -1,3 +1,4 @@
+import {display as atlasLabel} from './atlas.js'
 // Public Pulse · language in frozen, attributed samples
 export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,field,check,select,ta,e,icon,link,empty,dialog,state,btnEvidence}){
  let index,focus={},current,selected,page,observer
@@ -73,7 +74,7 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
    ${s.requests?'<p>Acquisition details are in the measurement export.</p>':''}
    <small>Snapshot · ${e(s.digest)}</small></details>`
  }
- function display(t,a){return a.display==='english'&&t.english?t.english:t.label}
+ function display(t,a){return atlasLabel(t.label,t,a.display)}
  function art(r,a){
   const ratio=Math.max(...r.terms.map(t=>Math.abs(t.weight)),.00001)
   const html=r.terms.map((t,i)=>{
@@ -99,7 +100,7 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
    <div class="pp-row pp-foot"><span>${r.terms.length} of ${compact(r.total)} · Select any term for its evidence.</span>${a.display==='english'?'<span>Approximate labels · '+r.terms.filter(t=>!t.english).length+' in original script only</span>':''}</div>`
  }
  function toggles(a){
-  return row(chip('label','Original','original',a.display!=='english'),chip('label','English','english',a.display==='english'),'<span class="spacer"></span>',chip('layout','Cloud','cloud',a.layout!=='table'),chip('layout','Table','table',a.layout==='table'))
+  return row(chip('label','Original','original',a.display==='original'),chip('label','Reading','reading',a.display==='reading'),chip('label','Romaji','romaji',a.display==='romaji'),chip('label','Combined','combined',a.display==='combined'),chip('label','English','english',a.display==='english'),'<span class="spacer"></span>',chip('layout','Cloud','cloud',a.layout!=='table'),chip('layout','Table','table',a.layout==='table'))
  }
  async function view(filters){
   const idx=await loadIndex()
@@ -155,7 +156,7 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
     ${d.senses.map(g=>'<div>'+e(g)+'</div>').join('')}${d.notice?'<details><summary>License notice</summary><pre>'+e(d.notice)+'</pre></details>':''}</div>`:'<p>No matching licensed entry in the local index.</p>'
   modal(x.concept?'Evidence for a theme':'Cultural Lexicon',`<div class="pp pp-lex">
     <small>${e(title(s))} · ${e(names[x.lang]||x.lang)} · ${e(x.unit)}</small>
-    <h1 dir="auto">${e(x.surface)}</h1>
+    <h1 dir="auto">${e(atlasLabel(x.surface,d,settings.display))}</h1><small>${e(x.surface)} · ${e(d.reading||d.candidates||'No reading candidate')} · candidate only ${e(d.method)}</small>
     ${d.english?'<p>'+e(d.english)+' · '+e(d.labelBasis)+'</p>':''}
     ${d.audio?row(outline('hear','▶ Onsei · synthetic English',x.term)):''}
     <p>${x.selected} selected ${e(x.selected===1?s.unit.replace(/s$/,''):s.unit)} · ${x.concept?'Model anchors':x.occurrences+(x.occurrences===1?' occurrence':' occurrences')}${x.count>x.selected?' · '+(x.count-x.selected)+' reference hits':''}</p>
@@ -301,7 +302,7 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
    case 'p-book':{
     await loadIndex()
     return modal('Cultural Lexicon',outline('lex-export','Export for Gengo')+(index.saved.map(x=>`<article class="pp-pass">
-     ${btn('p-reopen',e(x.label),x.id,'textlink')} · ${e(x.reading)} · ${e(x.item_type)} · ${e(x.language)}
+     ${btn('p-reopen',e(atlasLabel(x.label,x,(state().view==='pulse'?focus.display:state().study?.mode)||'combined')),x.id,'textlink')} · ${e(x.item_type)} · ${e(x.language)}
      <p>${e(x.context_note)}</p>${citation(x.origin.url,title(get(x.corpus)))}</article>`).join('')||empty('Choose a term and save an example to begin.')))
    }
    case 'p-reopen':{
@@ -365,5 +366,5 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
    }
   }
  }
- return {view,act,submit,paint,hydrate,widget,posts:async()=>{await loadIndex();registry()}}
+ return {book:async()=>{await loadIndex();return act('p-book','',document.body)},view,act,submit,paint,hydrate,widget,posts:async()=>{await loadIndex();registry()}}
 }

@@ -1,3 +1,4 @@
+import {atlas,instruments as atlasTypes} from './atlas.js'
 import {publicPulse} from './pulse.js'
 import {observatory} from './observatory.js'
 import {newsroom} from './newsroom.js'
@@ -43,7 +44,7 @@ const queryString=obj=>new URLSearchParams(Object.entries(obj).filter(([,v])=>v!
 const link=(url,title='Original source')=>url?`<a href="${e(url)}" target="_blank" rel="noreferrer">${e(title)} ${icon('link',14)}</a>`:''
 const empty=msg=>`<div class="empty">${e(msg)}</div>`
 const text=(str)=>e(str).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')
-const headings={...instruments,pulse:['globe','Living word cloud'],sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
+const headings={...atlasTypes,...instruments,pulse:['globe','Living word cloud'],sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
 const shortIssue={tpp:'Pacific trade pact',industry:'Domestic investment',separation:'US–China decoupling',controls:'Targeted restrictions',navy:'Naval priority',order:'2023 AI order',testing:'Pre-release testing',rules:'Safety reporting','ai-use':'Federal AI adoption',tight:'Longer restraint',target:'2% target',wait:'Wait for data',rates:'Rate increase',care:'Public care funding'}
 let ws,study,results,items=[],filters={},view='news',timer,request=0,spot={},messageTimer,activeTab='board',draft,drag,selectedObs,editId
 const side=$('aside')
@@ -75,7 +76,7 @@ function nav(){
  side.innerHTML=`<div class="brand"><img src="/mark.svg" alt="">Vox ${tool('menu','close','Close sidebar','','mobile')}</div>
  <div class="navgroup">${[['news','feed','Newsroom'],['observatory','chart','Observatory'],['pulse','globe','Public Pulse'],['posts','feed','Listening Posts'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
  <div class="section">Studies ${tool('newstudy','plus','New Study')}</div>
- <nav>${ws.studies.map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
+ <nav>${[...ws.studies].sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)).map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${s.favorite?"★ ":""}${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
  ${btn('newstudy',icon('plus')+'New Study','','muted')}
  <div class="bottom"><div class="navgroup">${btn('data',icon('db')+'Workspace data')}${btn('theme',icon(ws.theme==='dark'?'sun':'moon')+(ws.theme==='dark'?'Light theme':'Dark theme'))}</div>
  <div class="status"><i></i> Local workspace</div></div>`
@@ -195,7 +196,8 @@ function feedList(){
 }
 function widgetBody(w,rows){
  const t=w.type
- if(t==='pulse')return pulse.widget(w)
+ if(atlasTypes[t])return deskAtlas.body(w,rows)
+ if(t==='pulse')return w.pulse?.case?pulse.widget(w):btn('a-cloud','Choose a Public Pulse sample',w.id,'outline')
  if(instruments[t])return maps.widget(w,rows)
  if(t==='sources')return showDeck(w,rows)
  if(t==='news')return feedList()
@@ -218,7 +220,7 @@ function widgetBody(w,rows){
   const chosen=group([sorted[0],sorted.at(-1)])
   return (w.issue?`<small>${e(issue(w.issue)?.proposition)}</small>`:'')+list(chosen,true)
  }
- if(t==='notes'||t==='questions')return `<div class="notes">${t==='questions'?(w.body||'').split('\n').filter(Boolean).map(s=>`<p>${text(s)}</p>`).join(''):text(w.body||'')}</div>${btn('editwidget',icon('edit',15)+'Edit '+(t==='notes'?'notes':'questions'),w.id,'textlink')}`
+ if(t==='notes'||t==='questions')return `<div class="notes">${t==='questions'?(w.body||'').split('\n').filter(Boolean).map(s=>`<p>${text(s)}</p>`).join(''):text(w.body||'')}</div>${/^https?:\/\//i.test(w.url||'')?link(w.url,'Reference'):''}${btn('editwidget',icon('edit',15)+'Edit '+(t==='notes'?'notes':'questions'),w.id,'textlink')}`
  if(t==='tags'){
   const counts={}
   for(const r of rows)for(const tid of r.tags)counts[tid]=(counts[tid]||0)+1
@@ -232,14 +234,19 @@ function widgetBody(w,rows){
  return rows.slice(0,9).map(r=>btn('evidence',`<q>${e(r.excerpt)}</q><small>${e(profileName(r))} · ${e(r.title)}</small>`,r.id,'passage')).join('')||empty('No passages here yet.')
 }
 function widget(w){
- let [symbol,title]=headings[w.type],feature=w.type==='sources'
+ let [symbol,title]=headings[w.type],feature=w.type==='sources'&&!w.collapsed
  let rows=filterRows(w)
- return `<section class="widget w${w.size||1} ${w.type} ${feature&&rows.length?'feature':''}" data-widget="${e(w.id)}">
+ const color=/^#[a-f0-9]{6}$/i.test(w.color)?w.color:''
+ const dark=color&&[1,3,5].reduce((sum,i,j)=>{
+   const v=parseInt(color.slice(i,i+2),16)/255
+   return sum+[.2126,.7152,.0722][j]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+ },0)<.179
+ return `<section ${color?'style="--paper:'+color+';background:var(--paper)"':''} class="widget ${color?(dark?'tint night':'tint day'):''} ${e(w.density||'')} w${w.size||1} ${w.type} ${feature&&rows.length?'feature':''}" data-widget="${e(w.id)}">
  <div class="widgettitle" draggable="true">
  ${feature&&rows.length?'':`<h3>${icon(symbol)}${e(w.title||title)}${w.pinned?icon('pin',14):''}</h3>`}
  <div class="spacer"></div>${['heatmap','cohorts'].includes(w.type)?btn('axis',e(w.axis||(w.type==='heatmap'?'speaker':'category'))+' ⌄',w.id,'axis'):''}
- <span class="handle">${icon('grip',16)}</span>${tool('editwidget','more','Edit '+(w.title||title),w.id)}</div>
- <div class="widgetbody">${widgetBody(w,rows)}</div></section>`
+ ${btn('fold',w.collapsed?'＋':'−',w.id,'tool',w.collapsed?'Expand':'Collapse')}<span class="handle">${icon('grip',16)}</span>${tool('editwidget','more','Edit '+(w.title||title),w.id)}</div>
+ ${w.collapsed?'':'<div class="widgetbody">'+widgetBody(w,rows)+'</div>'}</section>`
 }
 function sourceCard(s){
  const isNew=Date.now()-Date.parse(s.ingested)<86400000
@@ -302,7 +309,7 @@ async function render(){
  const tabs=[['board','Study'],['maps','Maps'],['sources','Sources',sources().length],['positions','Positions',counts.n],['notes','Notes']]
  const editing=['board','notes'].includes(view)
  const filterCount=Object.values(filters).filter(Boolean).length
- const content=view==='maps'?maps.view(doc,items,result,filters):editing?`${view==='board'?news.activity(study)+maps.strip():''}<div class="grid">${study.widgets.filter(w=>view!=='notes'||['questions','notes'].includes(w.type)).sort((a,b)=>(b.pinned||0)-(a.pinned||0)).map(widget).join('')||empty('Add a widget to start this Study.')}</div>`:
+ const content=view==='maps'?maps.view(doc,items,result,filters):editing?`${view==='board'?deskAtlas.ribbon()+news.activity(study)+maps.strip():''}<div class="grid ${e(study.typeface||"")} ${study.contrast?"bold-ink":""}">${study.widgets.filter(w=>view!=='notes'||['questions','notes'].includes(w.type)).sort((a,b)=>(b.pinned||0)-(a.pinned||0)).map(widget).join('')||empty('Add a widget to start this Study.')}</div>`:
  view==='positions'?`<div class="panel"><div class="row wrap"><h3>Public positions in this corpus</h3><div class="spacer"></div>${btn('issues','Issue registry','','outline')}${btn('export',icon('download')+'Export','','outline')}</div>
  <p>Each observation belongs to one statement. Scores follow the issue’s rubric. Cells with multiple positions retain each point. Select a cell to see the passages.</p>${matrix(items)}<h3>Position timeline</h3>${timeline(items)}<h3>Source categories</h3>${matrix(items,'category')}<h3>Documented organizations</h3>${matrix(items,'organization')}<p>Based on the selected corpus. Organizations require explicit source context. This collection emphasizes US public institutions and does not measure public opinion.</p></div>`:view==='vocabulary'?explorer():library()
  area.innerHTML=`<div class="heading"><div><h1>${e(title)}${global?'':tool('editor','more','Study settings')}</h1><p>${e(desc)}</p></div>
@@ -398,7 +405,10 @@ function editor(w){
  const notes=['notes','questions'].includes(w.type)
  modal('Edit '+headings[w.type][1],form('widget',
  field('Widget title','title',w.title||headings[w.type][1])+
- (notes?ta('One paragraph per line · **bold** or *italic*','body',w.body,7):fields(w,true))+
+ select('Display','density',['normal','compact','expanded'],w.density,null)+
+ field('Background','color',w.color||'#e1f1ed','color')+check('Use custom background','tint',!!w.color)+
+ (w.type==='image'?select('Credited image','image',Object.entries(ws.media).filter(([,m])=>m.retrieved).map(([id,m])=>[id,m.credit]),w.image,'Choose image')+field('Caption','caption',w.caption):
+ ['geo','divider','glossary'].includes(w.type)?'':notes?ta('One paragraph per line · **bold** or *italic*','body',w.body,7)+field('Reference URL','url',w.url,'url'):fields(w,true))+
  `<div class="columns">${select('Width','size',[[1,'One column'],[2,'Two columns'],[3,'Full width']],w.size||1,null)}
  ${select('Position','index',study.widgets.map((a,i)=>[i,(i+1)+' · '+(a.title||headings[a.type][1])]),study.widgets.indexOf(w),null)}</div>
  ${check('Pin at the top','pinned',w.pinned)}`,'Save widget')+btn('remove','Remove widget',w.id,'danger'))
@@ -457,12 +467,20 @@ const maps=mapping({activity:()=>interaction,state:()=>({ws,study,view,results,f
  openStudy:async (id,data)=>{study=ws.studies.find(x=>x.id===id);localStorage.study=id;await go('maps',data)},
  refreshMap:async (id,whole)=>{dialog.close();view='maps';filters=whole?{whole:'1'}:{};localStorage.study=id;await reload(id)}
 })
-const pulse=publicPulse({api,go,reload,notify,queryString,modal,btn,form,field,check,select,ta,e,icon,link,empty,dialog,btnEvidence:evidence,state:()=>({ws,study,filters})})
+const deskAtlas=atlas({api,e,btn,field,select,form,modal,link,face,time,date,state:()=>({study,items,ws}),save})
+const pulse=publicPulse({api,go,reload,notify,queryString,modal,btn,form,field,check,select,ta,e,icon,link,empty,dialog,btnEvidence:evidence,state:()=>({ws,study,filters,view})})
 const news=newsroom({state:()=>({ws,study,filters}),api,btn,tool,icon,e,link,date,form,field,select,ta,check,modal,notify,empty,queryString,go,reload,activity:()=>interaction})
 const scope=observatory({api,btn,icon,e,link,date,form,field,select,ta,check,modal,notify,empty,queryString,go})
 async function action(a,v,b){
  if(a.startsWith('o-'))return scope.act(a,v,b)
  if(!['close','menu'].includes(a)&&!(a==='view'&&v==='observatory'))await libraryReady()
+ if(a==='a-cloud'){
+   const idx=await api('pulse')
+   return modal('Choose sample',form('a-cloud',field('','widget',v,'hidden')+select('Public Pulse','case',idx.cases.map(c=>[c.id,c.title]),'',null)))
+ }
+ if(a.startsWith('a-'))return deskAtlas.act(a,v,b)
+ if(a==='fold')return save({...study,widgets:study.widgets.map(w=>w.id===v?{...w,collapsed:!w.collapsed}:w)})
+ if(a==='p-book'&&view!=='pulse')return pulse.book()
  if(a.startsWith('p-'))return pulse.act(a,v,b)
  if(a.startsWith('n-'))return news.act(a,v)
  if(a.startsWith('m-'))return maps.act(a,v)
@@ -495,7 +513,9 @@ async function action(a,v,b){
  }
  case 'newstudy':case 'editor':{
   const s=a==='newstudy'?{}:study
-  modal(s.id?'Study settings':'New Study',form(s.id?'editor':'newstudy',field('Name','name',s.name,'text','required maxlength="90"')+ta('Description','description',s.description,2)+field('Topics, comma separated','tags',s.tags?.join(', ')),s.id?'Save Study':'Create Study'));break
+  modal(s.id?'Study settings':'New Study',form(s.id?'editor':'newstudy',field('Name','name',s.name,'text','required maxlength="90"')+ta('Description','description',s.description,2)+field('Topics, comma separated','tags',s.tags?.join(', '))+
+   (s.id?'':select('Start from a template or saved arrangement','template',[...Object.keys(ws.templates),...ws.studies.map(x=>[x.id,'Layout · '+x.name])],'','Classic'))+
+   select('Typography','typeface',['standard','literary','large'],s.typeface,null)+check('High contrast','contrast',s.contrast),s.id?'Save Study':'Create Study'));break
  }
  case 'filters':modal('Filter this view',form('filters',fields(filters)+field('Search words','q',filters.q),'Apply filters'),'wide');break
  case 'history':{
@@ -579,6 +599,8 @@ async function action(a,v,b){
 
 async function submit(f,submitter){
  const data=Object.fromEntries(new FormData(f)),name=f.getAttribute('data-name')
+ if(name==='a-cloud')return save({...study,widgets:study.widgets.map(w=>w.id===data.widget?{...w,pulse:{case:data.case}}:w)})
+ if(name==='a-entry')return deskAtlas.submit(data)
  if(name.startsWith('p-'))return pulse.submit(name,data,f)
  if(name.startsWith('o-'))return scope.submit(name,data,f)
  if(name.startsWith('n-'))return news.submit(name,data,f,submitter)
@@ -589,7 +611,7 @@ async function submit(f,submitter){
   return go(view,Object.fromEntries(Object.entries(data).filter(([,v])=>v)))
  }
  if(name==='newstudy'||name==='editor'){
-  const doc={...data,tags:data.tags.split(',').map(t=>t.trim()).filter(Boolean)}
+  const doc={...data,contrast:!!data.contrast,tags:data.tags.split(',').map(t=>t.trim()).filter(Boolean)}
   if(name==='editor')return save({...study,...doc})
   const next=await api('study',{...doc,widgets:[{type:'sources',size:2},{type:'details'},{type:'insights'},{type:'heatmap',size:2},{type:'notes'},{type:'timeline',size:2}]})
   view='board';filters={};localStorage.study=next.id;dialog.close();return reload(next.id)
@@ -598,9 +620,9 @@ async function submit(f,submitter){
   const widgets=structuredClone(study.widgets),index=widgets.findIndex(w=>w.id===editId)
   if(name==='axis')widgets[index].axis=data.axis
   else{
-   const {index:to,size,pinned,...rest}=data
+   const {index:to,size,pinned,tint,color,...rest}=data
    const [w]=widgets.splice(index,1)
-   widgets.splice(+to,0,{...w,...rest,size:+size,pinned:!!pinned})
+   widgets.splice(+to,0,{...w,...rest,color:tint?color:"",size:+size,pinned:!!pinned})
   }
   return save({...study,widgets})
  }
@@ -627,7 +649,7 @@ function invalidate(){
  $('form button.primary',dialog).textContent='Preview import'
 }
 document.addEventListener('click',ev=>{
- const b=ev.target.closest('button[data-act]')
+ const b=ev.target.closest('button[data-act],g[data-act="a-point"]')
  if(!b)return
  interaction++
  clearTimeout(timer)
@@ -663,6 +685,7 @@ document.addEventListener('change',async ev=>{
  invalidate()
 })
 document.addEventListener('keydown',ev=>{
+ if(ev.target.matches('g[data-act="a-point"]')&&['Enter',' '].includes(ev.key)){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&!dialog.open){ev.preventDefault();$('.search input').focus()}
  if(ev.key==='Escape')side.classList.remove('visible')
 })

@@ -148,9 +148,13 @@ def ingest(db,data):
     return dict(id=key,duplicate=False,pieces=spec["count"],spans=total,parse_and_store_ms=round(1000*(time.perf_counter()-started),2))
 
 
-def catalog(db):
+def catalog(db, enrich=False):
     cases=[json.loads(r[0]) for r in db.execute("SELECT spec FROM pulse_case ORDER BY rowid")]
     saved=[json.loads(r[0]) for r in db.execute("SELECT item FROM pulse_save ORDER BY rowid DESC")]
+    from .scripts import suggest
+    for item in (saved if enrich else []):
+        hint=suggest(db,item["language"],item["label"])
+        item.update(english=hint["english"],romaji=hint["romaji"],candidates=hint["candidates"])
     people=rows(db,"""SELECT s.id,s.name,count(r.id) AS n FROM speaker s LEFT JOIN pulse_role r ON s.id=r.speaker
                        GROUP BY s.id ORDER BY name""")
     coverage=rows(db,"""SELECT json_extract(meta,'$.source') AS source,corpus,count(*) AS n,
@@ -228,7 +232,7 @@ def evaluate(db,args):
 
 
 def dictionaries(db):
-    return {(l,t):{"english":e} for l,t,e in db.execute("SELECT lang,term,json_extract(entry,'$.english') FROM pulse_gloss WHERE lang!='en'")}
+    return {(l,t):{"english":e,"reading":r} for l,t,e,r in db.execute("SELECT lang,term,json_extract(entry,'$.english'),json_extract(entry,'$.reading') FROM pulse_gloss WHERE lang!='en'")}
 
 
 def cloud(db,args):
@@ -265,7 +269,7 @@ def cloud(db,args):
             change=pct-y/m if m else None
             value={"frequency":amount,"distinct":z,"momentum":change*100 if m else None}[mode]
             terms.append(dict(id=lexical.ident(lang,term,unit),unit=unit,lang=lang,label=surface,
-                              english=labels.get("english") or (surface if lang=="en" else None),
+                              reading=labels.get("reading"),english=labels.get("english") or (surface if lang=="en" else None),
                               weight=value,df=x,base=y,count=amount,baseCount=b["frequency"][key],
                               rate=pct,change=change,z=z,delta=delta,se=se,threads=len(a["threads"][key]),
                               attention=a["attention"][key] if spec["top"] else None))
@@ -274,6 +278,11 @@ def cloud(db,args):
     if match:
         terms=[t for t in terms if match in lexical.normal(t["label"]+" "+(t["english"] or ""))]
     take=min(max(int(args.get("take",60)),1),1000)
+    from .scripts import suggest
+    for t in terms[:take]:
+        if t.get("lang") not in (None,"en"):
+            hint=suggest(db,t["lang"],t["label"])
+            t.update(romaji=hint["romaji"],candidates=hint["candidates"])
     return dict(case=spec["id"],engine=spec["engine"],mode=mode,sample=info,comparison=other,total=len(terms),
                 terms=terms[:take],digest=spec["digest"],selection=args,
                 selected=[d["id"] for d in left] if args.get("manifest") else None,
@@ -325,6 +334,9 @@ def lookup(db,args):
     check(concord,"Term outside this sample")
     concord.sort(key=lambda r:(r["id"]!=args.get("anchor"),r["side"]!="selected","translation" not in r["meta"]["readings"],r["published"],r["id"]))
     entry=json.loads(one(db,"SELECT entry FROM pulse_gloss WHERE lang=? AND term=?",lang,term) or "{}")
+    from .scripts import suggest
+    hint=suggest(db,lang,surface)
+    entry.update(candidates=hint["candidates"],romaji=hint["romaji"],method=hint["method"])
     if entry.get("resource","").startswith("Princeton"):
         notice=one(db,"SELECT entry FROM pulse_gloss WHERE lang='notice' AND term='wordnet'")
         entry["notice"]=json.loads(notice or "{}").get("text")
@@ -421,7 +433,7 @@ def role(db,args):
 
 def read(db,name,args):
     if name=="pulse":
-        return catalog(db)
+        return catalog(db, enrich=True)
     if name=="pulse-cloud":
         return cloud(db,args)
     if name=="pulse-term":

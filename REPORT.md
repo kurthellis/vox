@@ -1,4 +1,6 @@
-# Vox · VOX-006 Public Pulse
+# Vox · VOX-008 The Intelligence Atlas
+
+**VOX-008 · The Intelligence Atlas** adds four editable Study templates, attributed statements, offline geographic context and reading controls. See the [owner guide](docs/ATLAS.md) and [design and verification report](docs/ATLAS-REPORT.md). Vox 1.8.0 uses SQLite schema 7. Private examples stay in the owner's workspace.
 
 ## VOX-007 · Listening Posts · 20 December 2026
 

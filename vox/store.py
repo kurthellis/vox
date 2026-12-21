@@ -105,7 +105,7 @@ def initialize(home=HOME, seed=True, target=VERSION):
 
 WIDGETS = ["sources", "insights", "details", "debate", "heatmap", "tags", "timeline", "evidence",
            "notes", "questions", "news", "cohorts", "pairs", "arguments", "tests", "balance", "coverage",
-           "connections", "claims", "shifts", "discoveries", "pulse"]
+           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary"]
 
 
 def save_study(db, obj, new=False):
@@ -114,6 +114,8 @@ def save_study(db, obj, new=False):
     rev = uid("rev")
     check(isinstance(obj.get("name"), str) and 0 < len(obj["name"].strip()) <= 90, "Name your Study (1–90 letters)")
     check(isinstance(obj.get("widgets"), list) and len(obj["widgets"]) <= 60, "Use up to 60 widgets")
+    from .atlas import validate
+    validate(obj)
     seen = set()
     for w in obj["widgets"]:
         check(isinstance(w, dict) and w.get("type") in WIDGETS, "Unrecognized widget")

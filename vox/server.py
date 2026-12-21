@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute("BEGIN")
                     result = service.read(db,name,args,home)
             return self.send(result)
-        files = {"/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
+        files = {"/atlas.js":"web/atlas.js","/atlas.css":"web/atlas.css","/land.js":"web/land.js","/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
                  "/pulse.js":"web/pulse.js", "/pulse.css":"web/pulse.css",
                  "/observatory.js":"web/observatory.js", "/observatory.css":"web/observatory.css",

@@ -6,6 +6,11 @@ from .query import analyze, inspect, query, sources
 
 
 def read(db, name, args, home):
+    if name=="atlas-reading":
+        from .scripts import suggest, translation_route
+        lang=args["lang"]
+        return dict(**suggest(db,lang,args["text"]),route=translation_route(
+            lang,args.get("difficult")=="1",args.get("consequential")=="1"))
     if name == "toolbot":
         return {"read":{**newsroom.READS,**observatory.READS,**pulse.READS},"write":{**newsroom.WRITES,**observatory.WRITES,**pulse.WRITES},
                 "pulse":"docs/PULSE.md",
@@ -28,7 +33,7 @@ def read(db, name, args, home):
             front.append(dict(total=page["total"],items=chosen))
         return dict(desk=desk,front=front,partial=True,theme=one(db,"SELECT value FROM settings WHERE key='theme'") or "light",
                     tags=rows(db,"SELECT id,label FROM tag"),mapping=mapping.catalog(db),
-                    studies=[dict(id=x["id"],name=x["name"],widgets=[]) for x in studies(db)])
+                    studies=[dict(id=x["id"],name=x["name"],favorite=x.get("favorite",False),widgets=[]) for x in studies(db)])
     if name in newsroom.READS:
         return newsroom.read(db,name,args)
     if name == "workspace":
@@ -36,7 +41,8 @@ def read(db, name, args, home):
         for item in issues:
             for k in ["rubric", "aliases"]:
                 item[k] = json.loads(item[k])
-        return dict(schema=VERSION, mapping=mapping.catalog(db), studies=studies(db), widgets=WIDGETS, sources=sources(db),
+        from .atlas import templates
+        return dict(templates=templates(),schema=VERSION, mapping=mapping.catalog(db), studies=studies(db), widgets=WIDGETS, sources=sources(db),
                     kinds=intake.KINDS, statuses=intake.STATUSES, issues=issues, tags=catalog.vocabulary(db),
                     pending=rows(db, "SELECT * FROM candidate"), media=media.inventory(home),
                     theme=one(db, "SELECT value FROM settings WHERE key='theme'") or "light",
@@ -111,6 +117,9 @@ def write(db, name, data, home):
     if name == "dimension":
         return mapping.define(db,data)
     if name == "study":
+        if not data.get("id") and data.get("template"):
+            from .atlas import compose
+            data=compose(db,data)
         if not data.get("id"):
             check(isinstance(data.get("description", ""), str), "Provide a description")
             return save_study(db, data, new=True)
