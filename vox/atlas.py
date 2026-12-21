@@ -41,7 +41,7 @@ def compose(db, data):
     widgets = []
     for w in src["widgets"]:
         widgets.append({k:copy.deepcopy(v) for k,v in w.items() if k in
-                        ("type","title","size","density","color","pinned","collapsed","country","axis","metric","interval","grouping")})
+                        ("type","title","size","density","color","pinned","collapsed","section","footprint","importance","country","axis","metric","interval","grouping")})
     return {**data,"widgets":widgets}
 
 

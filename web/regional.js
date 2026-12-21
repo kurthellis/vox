@@ -1,7 +1,7 @@
 
 import {economy} from './industry.js'
 export const kinds={
- industry:['chart','Country economy'],
+ brief:['feed','Selected reports'],industry:['chart','Country economy'],
  dispatch:['feed','Lead dispatch'],journal:['book','Language journal'],network:['people','Contributors'],
  register:['globe','Evidence distribution'],markets:['chart','Exchange rates'],economy:['chart','Regional comparisons'],
  vocabulary:['book','Cultural Lexicon · expressions'],chronicle:['time','Evidence timeline'],
@@ -82,7 +82,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
  }
  function byline(r){
   const p=profile(r)
-  return `<div class="rd-by">${image(p?.image,'rd-avatar')||face({...r,name:r.by})}<div>${button('person',p?.name||r.by,r.id)}<small>${e(r.role||p?.role||r.category)} ${e(r.organization)}</small></div></div>`
+  return `<div class="rd-by">${image(p?.image,'rd-avatar')||face({...r,name:r.by})}<div>${button('person',p?.name||r.by,r.id)}<small>${e(r.role||p?.atQuote||r.category)} ${e(r.organization)}</small>${p?.role?`<small>Profile · ${e(p.role)}</small>`:''}</div></div>`
  }
  function trail(r){
   return `<div class="rd-trail">${href(r.url,r.outlet||r.title)} · ${date(r.published)} · ${btn('evidence','Passage '+e(r.seq),r.id,'textlink')}<br>${e(unique([lang[r.language]||r.language,r.subject,r.locality,r.scale,r.topic]).join(' · '))}</div>`
@@ -102,7 +102,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   const lead=kind==='dispatch',voice=kind==='correspondents'
   return `<article class="rd-item" style="--accent:${r.accent}">
    ${lead?image(r.photo||study().cover,'rd-cover'):voice?'':image(r.photo,'rd-thumb')}
-   <div class="rd-content">${voice?byline(r):''}
+   <div class="rd-content">${voice?byline(r):lead?`<p class="ed-label">${e(r.outlet||r.by)} · ${date(r.published)} · Archive</p>`:''}
    ${btn('evidence',e(r.headline),r.id,'rd-head')}
    ${reading(r)}${trail(r)}${study().widgets.some(w=>w.type==='industry'&&pack.countries?.[w.country]?.refs.includes(r.source))?button('jump','Compare companies and investment →'):''}${lead?button('place','Explore the evidence →',r.source):''}</div></article>`
  }
@@ -117,7 +117,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   const p=profile(r)||{},history=entries(state().items).filter(x=>idOf(r)===idOf(x)).sort((a,b)=>String(a.published).localeCompare(String(b.published)))
   modal(p.name||r.by,`<div class="rd-panel">${image(p.image,'rd-thumb')}<h3>${e(p.native)}</h3>
    <p>${e(p.role||[r.role,r.organization].filter(Boolean).join(' · ')||'No verified professional affiliation.')}</p>
-   <p>${e(p.bio)}</p><p>${e(p.tie)}</p>${(p.links||[]).map(([t,u])=>href(u,t)).join(' · ')}
+   <p>${e(p.bio)}</p><p>${e(p.tie)}</p><p>${e(p.lens)}</p><small>${e(p.checked)}</small> ${(p.links||[]).map(([t,u])=>href(u,t)).join(' · ')}
    ${r.speaker?btn('person','Full contributor record',r.speaker,'outline'):''}
    <h3>On the record · ${history.length}</h3><small>Ordered by publication. A change in wording alone does not demonstrate a change of position.</small>
    ${history.map(x=>`<section>${reading(x)}${trail(x)}</section>`).join('')}</div>`,'wide')
@@ -143,54 +143,86 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
     return `<div style="--accent:${color(k,'subject')}"><span>${e(k)}</span><svg viewBox="0 0 90 24" aria-label="History">${dots}</svg><i style="width:${Math.abs(n||0)*100/max}%"></i><b>${numeric(n)}</b></div>`
    }).join('')}</div><small>${e(s.label)} · ${year} · magnitude bars, signed values. Dots show each country’s own range from ${s.years[0]} to ${s.years.at(-1)}. — missing.<br>${href(s.url,'World Bank WDI')} · retrieved ${e(s.at)} · historical snapshot</small></div>`
  }
- function market(w){
+ function market(w,expanded=false){
   const rates=pack.fx
   if(!rates)return '<p>No exchange observations.</p>'
   const i=+(w.interval||1),base=rates[0],prev=rates[i]
-  return `<div class="rd-money"><div class="rd-controls"><b>Units per US dollar</b>${intervals.map(([k,t])=>button('interval',t,k,+k===i?'rd-on':'rd-link')).join('')}</div>
-   <div class="rd-rates">${Object.entries(base.values).map(([k,n])=>{
+  return `<div class="rd-money"><div class="rd-controls"><b>Units per US dollar</b>${expanded?e(intervals[i-1][1]):intervals.map(([k,t])=>button('interval',t,k,+k===i?'rd-on':'rd-link')).join('')}</div>
+   <div class="rd-rates">${Object.entries(base.values).filter(([code])=>!w.currencies?.length||w.currencies.includes(code)).map(([k,n])=>{
     const v=prev.values[k],change=n&&v?100*(n/v-1):null
     return `<div><small>USD / ${e(k)}</small><strong>${numeric(n)}</strong><span>${change===null?'Unavailable':(change>0?'+':'')+change.toFixed(2)+'%'}</span></div>`
    }).join('')}</div>
    <small>${href(base.url,base.day)} vs ${href(prev.url,prev.day)} · Frankfurter daily snapshot · retrieved ${e(base.at)} / ${e(prev.at)} · historical, no live feed</small>
+   ${w.currencies?.length?button('fx','All currencies',w.id):''}
    <details><summary>Indices, yields and trading partners</summary>${(pack.context||[]).map(x=>`<p>${href(x.url,x.label)} · ${e(x.text)} · retrieved ${e(x.at)}</p>`).join('')}</details></div>`
  }
- function body(w,rows){
+ function body(w,rows,seen){
   const t=w.type
   if(t==='industry'||t==='economy'||t==='markets')return '<div class="rd-lazy" aria-label="Loading local observations"></div>'
-  const list=entries(rows),first=[...group(list,x=>x.source).values()].map(rs=>rs[0])
-  if(t==='inquiry')return `<div class="rd-essay">${(w.body||'').split('\n').map(x=>'<p>'+e(x)+'</p>').join('')}${(w.refs||[]).map(id=>button('place',source(id)?.title||'Supporting source',id)).join(' · ')}</div>`
+  const all=entries(rows)
+  let list=w.picks?.length?w.picks.map(id=>all.find(r=>r.id===id)).filter(Boolean):all
+  if(w.section&&seen&&['brief','dispatch','journal','correspondents'].includes(t)){
+   const people=new Set()
+   const accepted=[]
+   for(const r of list){
+    if(t==='correspondents'&&(!r.speaker||people.has(idOf(r))))continue
+    const keys=['statement:'+r.id,'passage:'+r.source+':'+r.passage+':'+r.excerpt]
+    if(r.story)keys.push('story:'+r.story+':'+(r.speaker||r.source)+':'+r.excerpt)
+    if(keys.some(k=>seen.has(k)))continue
+    keys.forEach(k=>seen.add(k))
+    seen.add('source:'+r.source)
+    people.add(idOf(r))
+    accepted.push(r)
+    if(accepted.length>=({dispatch:1,journal:6,brief:5,correspondents:3})[t])break
+   }
+   list=accepted
+  }
+  const first=w.section?list:[...group(list,x=>x.source).values()].map(rs=>rs[0])
+  const notes=(w.updates||[]).map(x=>`<div class="ed-note"><small>${e(x.date)} · ${href(x.url,x.title)}</small><p>${e(x.body)}</p></div>`).join('')
+  const label=w.freshness?`<div class="ed-label">${e(w.freshness)}</div>`:''
+  if(t==='brief'&&!list.length&&!notes)return 'No selected reports in this view.'
+  if(t==='brief')return label+list.slice(0,5).map(r=>`<article class="ed-news">${image(profile(r)?.image,'rd-avatar')}<small>${date(r.published)} · ${e(r.by)}</small>
+    ${btn('evidence',e(r.headline),r.id,'rd-head')}
+    <p>${e(r.english||r.explanation||r.excerpt)}</p>
+    ${r.speaker?button('person',r.organization||profile(r)?.role||'Contributor profile',r.id):href(r.url,r.outlet||'Source')}</article>`).join('')+notes
+  if(t==='network'&&w.roster?.length)return w.roster.map(id=>{
+    const p=pack.people?.[id],r=all.find(x=>idOf(x)===id)
+    if(!p&&!r)return ''
+    return `<section class="rd-bio">${r?byline(r):image(p.image,'rd-avatar')+button('background',p.name,id)+'<small>'+e(p.role)+'</small>'}
+     <p>${e(p?.lens||p?.tie||r?.topic)}</p></section>`
+  }).join('')
+  if(t==='inquiry')return `<div class="rd-essay">${(w.body||'').split('\n').map(x=>'<p>'+e(x)+'</p>').join('')}${(w.refs||[]).map(id=>button('place',w.section?record(id).outlet||source(id)?.author||'Supporting source':source(id)?.title||'Supporting source',id)).join(' · ')}</div>`
   if(!first.length)return 'Link a source with passages or widen the filters.'
-  if(t==='dispatch')return article(first[0],t)
+  if(t==='dispatch')return article(first[0],t)+notes
   if(t==='correspondents'){
    const voices=[...group(list.filter(r=>r.speaker),idOf).values()].map(xs=>xs[0])
-   return '<div class="rd-voices">'+voices.slice(0,3).map(x=>article(x,t)).join('')+'</div>'+button('all','All attributed statements · '+list.filter(x=>x.speaker).length,w.id)
+   return '<div class="rd-voices">'+voices.slice(0,3).map(x=>article(x,t)).join('')+'</div>'+button('all','All attributed statements · '+all.filter(x=>x.speaker).length,w.id)
   }
-  if(t==='journal')return first.slice(0,6).map(x=>article(x)).join('')+button('all','Read all · '+list.length,w.id)
+  if(t==='journal')return label+first.slice(0,6).map(x=>article(x)).join('')+button('all','Read all · '+all.length,w.id)
   if(t==='network'){
    const people=[...group(list.filter(x=>x.speaker),idOf).values()]
    return Object.entries(pack.people||{}).filter(([id,p])=>p.background&&study().background?.includes(id)).map(([id,p])=>'<section class="rd-bio">'+image(p.image,'rd-avatar')+button('background',p.name,id)+'<small>'+e(p.role)+'</small></section>').join('')+people.map(xs=>'<section class="rd-bio">'+byline(xs[0])+'<p>'+e(profile(xs[0])?.tie||xs[0].topic||'')+'</p></section>').join('')
   }
   if(t==='vocabulary'){
-   const words=list.filter(x=>x.term)
+   const words=list.filter(x=>x.term).slice(0,w.section?4:Infinity)
    const counts=group(words,r=>r.term)
    return '<div class="rd-cloud">'+[...counts].map(([k,[r]])=>{
     const count=list.filter(x=>x.excerpt?.includes(k)).length
     return btn('rd-term',`<span style="font-size:${Math.min(30,16+count*3)}px">${e(study().mode==='english'?r.literal:k)}</span><sup>${count}</sup>`,r.id,'rd-link')
    }).join(' ')+'</div><small>Curated expressions · matching excerpts</small>'+words.map(x=>`<div class="rd-def">${button('term',x.term,x.id)} · ${e(x.literal)}<small>${e(x.context)}</small></div>`).join('')+btn('p-book','Saved Cultural Lexicon','','outline')
   }
-  if(t==='chronicle')return first.sort((a,b)=>String(b.published).localeCompare(String(a.published))).map(r=>`<div class="rd-event" style="--accent:${r.accent}"><small>${date(r.published)} · ${e(r.topic||r.category)}</small>${button('place',r.headline,r.source)}</div>`).join('')
+  if(t==='chronicle')return first.sort((a,b)=>String(b.published).localeCompare(String(a.published))).map(r=>`<div class="rd-event" style="--accent:${r.accent}"><small>${date(r.published)} · ${e(r.topic||r.category)}</small>${button('place',w.section?r.outlet||r.by:r.headline,r.source)}</div>`).join('')
   const axis=w.grouping||dim()
   return select('Group sources','rd-axis',[...Object.entries(axes),['topic','Topic']],axis,null)+
    [...group(first,r=>r[axis])].sort((a,b)=>b[1].length-a[1].length).map(([k,rs])=>`<details class="rd-group" style="--accent:${color(k,axis)}"><summary>${e(k)} · ${rs.length}</summary>${rs.map(r=>button('place',r.headline,r.source)).join('')}</details>`).join('')+
    `<small>${first.length} sources with visible passages. ${e(study().sampling||'Purposeful selection. No population inference.')}</small>`
  }
- function mount(area){
+ function mount(area,atlas){
   observer?.disconnect()
   observer=new IntersectionObserver(changes=>{
    for(const {target,isIntersecting} of changes)if(isIntersecting){
     const w=study().widgets.find(x=>x.id===target.closest('.widget').dataset.widget)
-    if(w)target.innerHTML=w.type==='industry'?render(w):w.type==='markets'?market(w):metrics(w)
+    if(w)target.innerHTML=w.type==='geo'?atlas.body(w,[]):w.type==='industry'?render(w):w.type==='markets'?market(w):metrics(w)
     observer.unobserve(target)
    }
   },{rootMargin:'300px'})
@@ -253,6 +285,10 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   const items=state().items
   const entry=()=>entries(items.filter(x=>x.id===v))[0]
   switch(a){
+   case 'rd-fx':{
+    const w=study().widgets.find(x=>x.id===v)
+    return modal('Exchange rates',market({...w,currencies:[]},true),'wide')
+   }
    case 'rd-map':{
     const map=document.querySelector('.grid .geo')
     map?.scrollIntoView({block:'center'})
@@ -278,7 +314,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
    case 'rd-person':return person(entry())
    case 'rd-background':{
     const p=pack.people[v]
-    return modal(p.name,image(p.image,'rd-thumb')+'<h3>'+e(p.native)+'</h3><p>'+e(p.bio)+'</p><p>'+e(p.tie)+'</p>'+p.links.map(([t,u])=>href(u,t)).join(' · '))
+    return modal(p.name,image(p.image,'rd-thumb')+'<h3>'+e(p.native)+'</h3><p>'+e(p.bio)+'</p><p>'+e(p.tie)+'</p><small>'+e(p.checked)+'</small> '+p.links.map(([t,u])=>href(u,t)).join(' · '))
    }
    case 'rd-term':return term(entry())
    case 'rd-photo':{

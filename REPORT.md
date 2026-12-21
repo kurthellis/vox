@@ -1,4 +1,12 @@
-# Vox · VOX-010 Country economy and floating definitions
+# Vox · VOX-011 Intelligence Journal
+
+Vox 1.11.0 · based on a8be78a9fe053a6995d2cf3423966741a1d1e825. [Reading and agent guide](docs/JOURNAL.md) · [preview package](sample/journal.json).
+
+One continuous page groups reporting and companion instruments by editorial section. Stable passage selections limit narrative repetition while analytical instruments keep their evidence. ToolBot can preview and apply a layout with revision checks. Prior revisions remain in Study history. Personal research, profiles, images, timings and screenshots remain local.
+
+52 tests passed. Desktop and narrow Chrome checks covered the three regional Studies, matrix filtering and reset, compact expansion, map branches, credits and contributor profiles. Single-run timings for opening and profiles increased despite the shorter flagship page. The tests used local Windows resources and no paid API calls or monitoring.
+
+## VOX-010 Country economy and floating definitions
 
 Vox 1.10.0 · SQLite schema unchanged · based on 06e0907bc11ccd9e467ce0b5bf7147e983262411. [Owner guide and data contract](docs/COUNTRY.md).
 

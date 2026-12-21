@@ -1,5 +1,7 @@
 # Extract a source for Vox
 
+For an intentional Study layout, use [journal-compose](JOURNAL.md) after source review and import.
+
 Use [Public Pulse tools](PULSE-TOOLS.md) for authorized community snapshots, sampling, cached translations, clouds, personal vocabulary and professional role claims. [Review source permissions](SOURCES-PULSE.md) before collecting material. Preserve language, attribution and offsets. Promote a sample as one reported observation and keep community authors separate from professional identities. The shared Toolbot operations work offline.
 
 For queued material, use [the local Newsroom operations](NEWSROOM.md) to inspect the record, acquire a permitted package and review candidate connections. Keep the original URL, supply source rights and specify the inspection level. The queue uses the same vox/1 contract and defers Study placement to review.

@@ -71,11 +71,11 @@ export function atlas({region,api,e,btn,field,select,form,modal,link,face,time,d
     <div class="row wrap">${children.map(v=>nav(read(v)+' ›',[...prefix,v].join('>'))).join('')}</div>
     ${region.active()?region.overlay(rows):''}
     ${rows.map(p=>`<p data-point="${points.indexOf(p)}"><b>${points.includes(p)?points.indexOf(p)+1+' · ':''}${e(read(path(p).at(-1),p.statement))}</b> · ${e(p.field+' / '+p.level+' / '+p.status)}<br>${e(p.note)}
-    ${p.statement?button('evidence','Passage',p.statement):p.source?button('source',state().ws.sources.find(s=>s.id===p.source)?.title||'Source',p.source):''}</p>`).join('')||'Use + Place to locate evidence.'}
+    ${p.statement?button('evidence','Passage',p.statement):p.source?button('source',region.active()?'Inspect source':state().ws.sources.find(s=>s.id===p.source)?.title||'Source',p.source):''}</p>`).join('')||'Use + Place to locate evidence.'}
     <small>Discussion scope does not establish residence.</small></div>`
  }
  function body(w,rows){
-   if(w.type==='geo')return map()
+   if(w.type==='geo')return map(w.localRoot||'')
    if(w.type==='divider')return '<hr>'
    if(w.type==='image'){
      const m=state().ws.media[w.image]

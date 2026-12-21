@@ -7,7 +7,7 @@ from pathlib import Path
 from .store import check, one, dump
 
 WIDGETS = {
-    'industry':'Country economy', 'dispatch':'Lead dispatch', 'journal':'Language journal', 'network':'Contributors',
+    'brief':'Selected reports', 'industry':'Country economy', 'dispatch':'Lead dispatch', 'journal':'Language journal', 'network':'Contributors',
     'register':'Evidence distribution', 'markets':'Exchange rates', 'economy':'Regional comparisons',
     'vocabulary':'Cultural Lexicon · expressions', 'chronicle':'Evidence timeline',
     'inquiry':'Investigation', 'correspondents':'Who Said What'
@@ -25,6 +25,12 @@ def layouts():
     front=[('dispatch',2),('geo',1),('correspondents',3)]
     region=[('geo',2),('dispatch',1),('correspondents',3)]
     return {
+        'Intelligence journal':[
+            dict(w,section=section,footprint=unit) for section,unit,w in zip(
+                ['Opening']*5+['In the field']*2+['Positions']*2,
+                ['feature','4','feature','4','feature','feature','16','16','16'],
+                make(('dispatch',2),('geo',1),('correspondents',2),('markets',1),('brief',2),
+                     ('journal',2),('vocabulary',1),('heatmap',3),('timeline',3)))],
         'Regional desk':make(*region,('markets',3),('journal',2),('register',1),('economy',2),('network',1),
                              ('inquiry',2),('chronicle',1),('vocabulary',3)),
         'Country economy':make(*front,('industry',3),('markets',3),('economy',2),('journal',1)),
@@ -45,6 +51,16 @@ def validate(doc):
     for key in ('orderSources','background'):
         check(isinstance(doc.get(key,[]),list) and all(isinstance(x,str) for x in doc.get(key,[])),'Invalid desk list')
     for w in doc.get('widgets',[]):
+        check(isinstance(w,dict),'Invalid widget')
+        for key in ('section','importance','freshness','subject','localRoot'):
+            check(isinstance(w.get(key,''),str) and len(w.get(key,''))<=240,'Invalid editorial metadata')
+        check(w.get('footprint','') in ('','1','4','16','feature'),'Invalid footprint')
+        for key in ('picks','related','roster','currencies'):
+            check(isinstance(w.get(key,[]),list) and len(w.get(key,[]))<=100 and
+                  all(isinstance(x,str) for x in w.get(key,[])),'Invalid editorial selection')
+        check(isinstance(w.get('updates',[]),list) and all(isinstance(x,dict) and
+              all(isinstance(x.get(k),str) for k in ('date','title','body','url')) and
+              x['url'].startswith('https://') for x in w.get('updates',[])),'Invalid editorial update')
         if isinstance(w,dict) and w.get('type')=='industry':
             check(isinstance(w.get('country',''),str) and len(w.get('country',''))<=12,'Invalid country')
         if isinstance(w,dict) and w.get('type')=='markets':

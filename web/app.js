@@ -124,7 +124,7 @@ const tagLabel=id=>tag(id)?.label||id
 const chips=r=>r.tags.map(t=>btn('tag',e(tagLabel(t)),t,'chip')).join('')
 const pin=r=>tool('pin','pin',ws.pins.includes(r.id)?'Unpin statement':'Pin statement',r.id,ws.pins.includes(r.id)?'selected':'')
 function tile(r,compact=false){
- return `<article class="entry"><div class="row">${who(r)}<small>${date(r.published)}</small><div class="spacer"></div>${pin(r)}</div>
+ return `<article class="entry"><div class="row">${who(r)}<small>${e([r.role,r.organization].filter(Boolean).join(" · "))} · ${date(r.published)}</small><div class="spacer"></div>${pin(r)}</div>
  ${btn('evidence',e(r.headline),r.id,'headline')}
  ${r.explanation?`<p>${e(r.explanation)}</p>`:''}
  ${compact?'':`<div class="row wrap">${chips(r)}${r.observations.map(badge).join('')}</div>`}</article>`
@@ -142,9 +142,16 @@ function filterRows(w){
  &&(!obs||r.observations.some(matches)))
  return obs?scoped.map(r=>({...r,observations:r.observations.filter(matches)})):scoped
 }
-function showDeck(w,rows) {
+function showDeck(w,rows,seen) {
  const choices=group(rows.map(r=>r.source)).map(id=>rows.find(r=>r.source===id&&!r.minor)||rows.find(r=>r.source===id))
- const idx=((spot[w.id]||0)%choices.length+choices.length)%choices.length,r=choices[idx]
+ const first=seen?choices.findIndex(r=>!seen.has('source:'+r.source)&&!seen.has('statement:'+r.id)):0
+ if(first<0&&spot[w.id]==null)return empty('This selection already appears in the journal.')
+ const idx=((spot[w.id]??first)%choices.length+choices.length)%choices.length,r=choices[idx]
+ if(r&&seen){
+  seen.add('statement:'+r.id)
+  seen.add('source:'+r.source)
+  spot[w.id]=idx
+ }
  if(!r)return empty("No matching passages. Add a source to this Study.")
  const image=r.visual&&ws.media[r.visual]?.retrieved?r.visual:null
  return `${image?`<img class="cover ${e(image)}" src="/media/${e(image)}" alt="">`:''}<div class="shade"></div>
@@ -178,13 +185,39 @@ function matrix(rows,axis='speaker',selected=null){
   const title=label+' · '+found.length+' observation(s)'
   return `<td>${drill((many?'var.':score==null?e(values[0].slice(0,4)):((score>0?'+':'')+score))+(found.length>1?' ×'+found.length:'')+(found.some(p=>p.o.review==='candidate')?' *':''),group(found.map(p=>p.r)), 'cell '+(many?'mixed':score==null?'other':'c'+(score+2)),title,found.map(p=>p.o.id))}</td>`
  }
- return `<div class="scroll"><table class="matrix"><thead><tr><th>${e(axis)}</th>${issues.map(x=>{let [id,v]=x.split('|'),q=issue(id,v);return `<th>${btn('rubric',e(shortIssue[id]||q.proposition)+(v>1?' v'+v:''),x,'',q.proposition)}</th>`}).join('')}</tr></thead>
+ return `<div class="mx"><div class="mx-tools">
+ <label>Topic<select data-mx="issue"><option value="">All topics</option>${issues.map((x,i)=>`<option value="${i+1}">${e(issue(...x.split('|')).proposition)}</option>`).join('')}</select></label>
+ <label>Contributor or group<input type="search" data-mx="who" placeholder="Filter rows"></label>
+ <label><input type="checkbox" data-mx="focus"> Evidence only</label>
+ <button type="button" data-mx="reset">Full matrix</button></div>
+ <small aria-live="polite" class="mx-count"></small><div class="scroll"><table class="matrix"><thead><tr><th>${e(axis)}</th>${issues.map(x=>{let [id,v]=x.split('|'),q=issue(id,v);return `<th>${btn('rubric',e(shortIssue[id]||(q.proposition.length>35?q.proposition.slice(0,32)+'…':q.proposition))+(v>1?' v'+v:''),x,'',q.proposition)}</th>`}).join('')}</tr></thead>
  <tbody>${axes.map(k=>{const r=rows.find(a=>a[axis]===k);return `<tr><th>${axis==='speaker'?who(r):e(abbreviate(r))}</th>${issues.map(x=>cell(k,x)).join('')}</tr>`}).join('')}</tbody></table></div>
  <div class="legend"><span class="sw c0"></span> Oppose <span class="sw c2"></span> Neutral <span class="sw c4"></span> Support <span>— No evidence</span> ${points.some(p=>p.o.review==='candidate')?'* Candidate':''}</div>
- <small>${points.filter(p=>p.r[axis]).length} of ${amount(points.length,"observation")} · ${amount(group(points.map(p=>p.r.speaker)).length,"speaker")} · ${amount(group(points.map(p=>p.r.source)).length,"source")} · ${amount(group(points.map(p=>p.r.published?.slice(0,10))).length,"publication date")}</small>`
+ <small>${points.filter(p=>p.r[axis]).length} of ${amount(points.length,"observation")} · ${amount(group(points.map(p=>p.r.speaker)).length,"speaker")} · ${amount(group(points.map(p=>p.r.source)).length,"source")} · ${amount(group(points.map(p=>p.r.published?.slice(0,10))).length,"publication date")}</small></div>`
 }
 
 
+function focusMatrix(ev){
+ const mode=ev.target.dataset.mx
+ if(!mode||((ev.type==='click')!==(mode==='reset')))return
+ const root=ev.target.closest('.mx')
+ if(!root)return
+ const topic=root.querySelector('select'),query=root.querySelector('[type=search]'),focus=root.querySelector('[type=checkbox]')
+ if(mode==='reset'){topic.value=query.value='';focus.checked=false}
+ const table=root.querySelector('table'),rows=[...table.tBodies[0].rows]
+ const col=Number(topic.value)
+ for(const tr of rows)tr.hidden=!tr.cells[0].textContent.toLowerCase().includes(query.value.toLowerCase())||
+   (focus.checked&&col>0&&!!tr.cells[col].querySelector('.blank'))
+ const visible=rows.filter(r=>!r.hidden)
+ for(let i=1;i<table.rows[0].cells.length;i++){
+  const hide=col?i!==col:focus.checked&&!visible.some(r=>!r.cells[i].querySelector('.blank'))
+  for(const tr of table.rows)tr.cells[i].hidden=hide
+ }
+ root.querySelector('.mx-count').textContent=visible.length+' of '+rows.length+' rows · — no recorded evidence'
+ root.querySelector('.scroll').scrollTo(0,0)
+}
+document.addEventListener('input',focusMatrix)
+document.addEventListener('click',focusMatrix)
 const currentRows=(rows,id)=>rows.filter(r=>r.observations.some(o=>o.id===id))
 function timeline(rows){
  const points=rows.flatMap(r=>r.observations.map(o=>({r,o}))).sort((a,b)=>(a.r.published||'9999').localeCompare(b.r.published||'9999'))
@@ -196,13 +229,14 @@ function feedList(){
  ${ws.headlines.filter(a=>a.feed===f.id).map(a=>`<p>${link(a.url,a.title)} ${tool('clip','plus','Save link',ws.headlines.indexOf(a))}<small>${date(a.published)}</small></p>`).join('')}`).join('')+
  (!feeds.length?'<p>Connect a permitted RSS or Atom feed. Headlines update only when you refresh.</p>':'')+btn('feed',icon('plus')+'Add feed','','outline')
 }
-function widgetBody(w,rows){
+function widgetBody(w,rows,seen){
  const t=w.type
- if(regionalTypes[t])return region.body(w,rows)
+ if(regionalTypes[t])return region.body(w,rows,seen)
+ if(t==='geo'&&w.localRoot)return '<div class="rd-lazy" aria-label="Loading local map"></div>'
  if(atlasTypes[t])return deskAtlas.body(w,rows)
  if(t==='pulse')return w.pulse?.case?pulse.widget(w):btn('a-cloud','Choose a Public Pulse sample',w.id,'outline')
  if(instruments[t])return maps.widget(w,rows)
- if(t==='sources')return showDeck(w,rows)
+ if(t==='sources')return showDeck(w,rows,seen)
  if(t==='news')return feedList()
  if(t==='heatmap'||t==='cohorts')return matrix(rows,w.axis||(t==='cohorts'?'category':'speaker'),w.issue)
  if(t==='timeline')return timeline(rows)
@@ -236,7 +270,40 @@ function widgetBody(w,rows){
  }
  return rows.slice(0,9).map(r=>btn('evidence',`<q>${e(r.excerpt)}</q><small>${e(profileName(r))} · ${e(r.title)}</small>`,r.id,'passage')).join('')||empty('No passages here yet.')
 }
-function widget(w){
+// Editors choose the sequence. The renderer only pairs adjacent, explicitly related blocks.
+function compose(widgets){
+ const ordered=widgets.filter(w=>view!=='notes'||['questions','notes'].includes(w.type))
+  .sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))
+ if(view!=='board'||!ordered.some(w=>w.section))return ordered.map(w=>widget(w)).join('')
+ const bands=[],seen=new Set()
+ for(const w of ordered){
+  const title=w.section||''
+  let band=bands.at(-1)
+  if(!band||band.title!==title||!!w.pinned!==band.pin){
+   band={title,pin:!!w.pinned,rows:[]}
+   bands.push(band)
+  }
+  band.rows.push(w)
+ }
+ return bands.map(({title,rows},i)=>{
+  let html='',main='',rail=''
+  const flush=()=>{
+   if(main||rail)html+=main&&rail?`<div class="ed-pair"><div class="ed-main">${main}</div><div class="ed-rail">${rail}</div></div>`:
+    `<div class="ed-solo ${main?'':'ed-short'}">${main||rail}</div>`
+   main=rail=''
+  }
+  for(const w of rows){
+   const card=widget(w,seen)
+   if(w.size===3){flush();html+=card}
+   else if(w.size===1)rail+=card
+   else main+=card
+  }
+  flush()
+  return `<div class="ed-band">${title?`<h2><span>${String(i+1).padStart(2,'0')}</span>${e(title)}</h2>`:''}${html}</div>`
+ }).join('')
+}
+function widget(w,seen){
+
  let [symbol,title]=headings[w.type],feature=w.type==='sources'&&!w.collapsed
  let rows=filterRows(w)
  const color=/^#[a-f0-9]{6}$/i.test(w.color)?w.color:''
@@ -244,12 +311,12 @@ function widget(w){
    const v=parseInt(color.slice(i,i+2),16)/255
    return sum+[.2126,.7152,.0722][j]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
  },0)<.179
- return `<section ${color?'style="--paper:'+color+';background:var(--paper)"':''} class="widget ${color?(dark?'tint night':'tint day'):''} ${e(w.density||'')} w${w.size||1} ${w.type} ${feature&&rows.length?'feature':''}" data-widget="${e(w.id)}">
+ return `<section ${color?'style="--paper:'+color+';background:var(--paper)"':''} class="widget ${color?(dark?'tint night':'tint day'):''} ${e(w.density||'')} w${w.size||1} ${w.type} ${feature&&rows.length?'feature':''}" data-widget="${e(w.id)}" data-unit="${e(w.footprint||'')}">
  <div class="widgettitle" draggable="true">
  ${feature&&rows.length?'':`<h3>${icon(symbol)}${e(w.title||title)}${w.pinned?icon('pin',14):''}</h3>`}
  <div class="spacer"></div>${['heatmap','cohorts'].includes(w.type)?btn('axis',e(w.axis||(w.type==='heatmap'?'speaker':'category'))+' ⌄',w.id,'axis'):''}
- ${btn('fold',w.collapsed?'＋':'−',w.id,'tool',w.collapsed?'Expand':'Collapse')}<span class="handle">${icon('grip',16)}</span>${tool('editwidget','more','Edit '+(w.title||title),w.id)}</div>
- ${w.collapsed?'':'<div class="widgetbody">'+widgetBody(w,rows)+'</div>'}</section>`
+ ${w.section&&!w.collapsed&&['1','4','16'].includes(w.footprint)?btn('unpack','↗',w.id,'tool','Expand in place'):''}${btn('fold',w.collapsed?'＋':'−',w.id,'tool',w.collapsed?'Expand':'Collapse')}<span class="handle">${icon('grip',16)}</span>${tool('editwidget','more','Edit '+(w.title||title),w.id)}</div>
+ ${w.collapsed?'':'<div class="widgetbody">'+widgetBody(w,rows,seen)+'</div>'}</section>`
 }
 function sourceCard(s){
  const isNew=Date.now()-Date.parse(s.ingested)<86400000
@@ -312,7 +379,7 @@ async function render(){
  const tabs=[['board','Study'],['maps','Maps'],['sources','Sources',sources().length],['positions','Positions',counts.n],['notes','Notes']]
  const editing=['board','notes'].includes(view)
  const filterCount=Object.values(filters).filter(Boolean).length
- const content=view==='maps'?maps.view(doc,items,result,filters):editing?`${view==='board'?deskAtlas.ribbon()+region.ribbon()+(region.active()?'':news.activity(study)+maps.strip()):''}<div class="grid ${e(study.typeface||"")} ${study.contrast?"bold-ink":""}">${study.widgets.filter(w=>view!=='notes'||['questions','notes'].includes(w.type)).sort((a,b)=>(b.pinned||0)-(a.pinned||0)).map(widget).join('')||empty('Add a widget to start this Study.')}</div>`:
+ const content=view==='maps'?maps.view(doc,items,result,filters):editing?`${view==='board'?deskAtlas.ribbon()+region.ribbon()+(region.active()?'':news.activity(study)+maps.strip()):''}<div class="grid ${e(study.typeface||"")} ${study.contrast?"bold-ink":""}">${compose(study.widgets)||empty('Add a widget to start this Study.')}</div>`:
  view==='positions'?`<div class="panel"><div class="row wrap"><h3>Public positions in this corpus</h3><div class="spacer"></div>${btn('issues','Issue registry','','outline')}${btn('export',icon('download')+'Export','','outline')}</div>
  <p>Each observation belongs to one statement. Scores follow the issue’s rubric. Cells with multiple positions retain each point. Select a cell to see the passages.</p>${matrix(items)}<h3>Position timeline</h3>${timeline(items)}<h3>Source categories</h3>${matrix(items,'category')}<h3>Documented organizations</h3>${matrix(items,'organization')}<p>Based on the selected corpus. Organizations require explicit source context. This collection emphasizes US public institutions and does not measure public opinion.</p></div>`:view==='vocabulary'?explorer():library()
  area.innerHTML=`<div class="heading"><div><h1>${e(title)}${global?'':tool('editor','more','Study settings')}</h1><p>${e(desc)}</p></div>
@@ -320,7 +387,7 @@ async function render(){
  ${global&&view==='vocabulary'?'':`<div class="tabs">${global?'<b>'+e(filters.q?'Search results':filters.tag?tagLabel(filters.tag):'All sources')+'</b>':tabs.map(([id,label,n])=>btn('view',label+(n!==undefined?' <span>'+n+'</span>':''),id,id===view?'active':'')).join('')}<div class="spacer"></div>
  ${filterCount?btn('clear','Clear '+filterCount,'','textlink'):''}${tool('filters','sliders','Filters','','filter '+(filterCount?'selected':''))}${btn('filters','Filters','','labelBtn')}</div>`}
  ${results.partial?`<p class="notice">Showing ${items.length} of ${result.total} statements. Charts describe this page. ${btn('morepage','Next page')} ${btn('clear','Reset filters')}</p>`:''}${content}`
- if(view==='board'){pulse.hydrate(area);region.mount(area)}
+ if(view==='board'){pulse.hydrate(area);region.mount(area,deskAtlas)}
 }
 
 
@@ -408,6 +475,8 @@ function editor(w){
  const notes=['notes','questions'].includes(w.type)
  modal('Edit '+headings[w.type][1],form('widget',
  field('Widget title','title',w.title||headings[w.type][1])+region.editor(w)+
+ field('Editorial section','section',w.section||'')+
+ select('Footprint','footprint',[['1','Scalar'],['4','Brief'],['16','Panel'],['feature','Feature']],w.footprint,'Default')+
  select('Display','density',['normal','compact','expanded'],w.density,null)+
  field('Background','color',w.color||'#e1f1ed','color')+check('Use custom background','tint',!!w.color)+
  (w.type==='image'?select('Credited image','image',Object.entries(ws.media).filter(([,m])=>m.retrieved).map(([id,m])=>[id,m.credit]),w.image,'Choose image')+field('Caption','caption',w.caption):
@@ -484,6 +553,13 @@ async function action(a,v,b){
    return modal('Choose sample',form('a-cloud',field('','widget',v,'hidden')+select('Public Pulse','case',idx.cases.map(c=>[c.id,c.title]),'',null)))
  }
  if(a.startsWith('a-'))return deskAtlas.act(a,v,b)
+ if(a==='unpack'){
+  const open=b.closest('.widget').toggleAttribute('data-open')
+  b.textContent=open?'↙':'↗'
+  b.title=open?'Restore footprint':'Expand in place'
+  b.setAttribute('aria-label',b.title)
+  return
+ }
  if(a==='fold')return save({...study,widgets:study.widgets.map(w=>w.id===v?{...w,collapsed:!w.collapsed}:w)})
  if(a==='p-book'&&view!=='pulse')return pulse.book()
  if(a.startsWith('p-'))return pulse.act(a,v,b)
@@ -701,19 +777,19 @@ area.addEventListener('dragstart',ev=>{
  if(drag)ev.dataTransfer.setData('text/plain',drag)
 })
 area.addEventListener('dragover',ev=>{
- const target=ev.target.closest('section')
+ const target=ev.target.closest('.widget')
  if(!drag||!target)return
  ev.preventDefault();$('.over')?.classList.remove('over');target.classList.add('over')
 })
 area.addEventListener('dragend',()=>{drag=null;$('.over')?.classList.remove('over')})
 area.addEventListener('drop',ev=>{
  ev.preventDefault()
- const dest=ev.target.closest('section')?.dataset.widget
+ const dest=ev.target.closest('.widget')?.dataset.widget
  if(!drag||!dest||dest===drag)return
  const widgets=structuredClone(study.widgets)
  const i=widgets.findIndex(w=>w.id===dest)
  const [w]=widgets.splice(widgets.findIndex(w=>w.id===drag),1)
- w.pinned=study.widgets[i].pinned;widgets.splice(i,0,w)
+ w.section=study.widgets[i].section||'';w.pinned=study.widgets[i].pinned;widgets.splice(i,0,w)
  save({...study,widgets}).catch(x=>notify(x.message,true))
 })
 openDesk().catch(err=>{area.textContent='Unable to open workspace. '+err.message})

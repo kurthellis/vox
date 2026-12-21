@@ -1,0 +1,75 @@
+{
+  "schema": "vox.journal/1",
+  "apply": false,
+  "study": {
+    "name": "Trade and industry · editorial example",
+    "description": "Who captures the value of an order?",
+    "widgets": [
+      {
+        "id": "opening",
+        "type": "dispatch",
+        "title": "At the factory gate",
+        "size": 2,
+        "section": "The order",
+        "importance": "lead",
+        "subject": "Procurement",
+        "footprint": "feature",
+        "freshness": "Archive",
+        "related": [
+          "locator"
+        ]
+      },
+      {
+        "id": "locator",
+        "type": "geo",
+        "title": "Where the evidence comes from",
+        "size": 1,
+        "section": "The order",
+        "footprint": "4",
+        "related": [
+          "opening"
+        ]
+      },
+      {
+        "type": "brief",
+        "size": 2,
+        "section": "The order",
+        "title": "Selected reports",
+        "freshness": "Check publication dates",
+        "picks": []
+      },
+      {
+        "type": "markets",
+        "size": 1,
+        "footprint": "4",
+        "section": "The order",
+        "currencies": [
+          "THB",
+          "CNY",
+          "VND",
+          "SGD"
+        ]
+      },
+      {
+        "type": "correspondents",
+        "size": 2,
+        "section": "Whose account?",
+        "title": "On the record"
+      },
+      {
+        "type": "economy",
+        "size": 1,
+        "section": "Whose account?",
+        "metric": "NV.IND.MANF.ZS",
+        "year": "2024"
+      },
+      {
+        "type": "heatmap",
+        "size": 3,
+        "section": "Whose account?",
+        "title": "Compare documented positions",
+        "footprint": "16"
+      }
+    ]
+  }
+}
