@@ -8,12 +8,12 @@ export function display(original,r={},mode='combined'){
    combined:[...new Set([original,reading,r.romaji,r.english].filter(Boolean))].join(' · ')})[mode]||original
 }
 const levels=['International','Region','National','Administrative','Metropolitan','Municipal','Locality']
-const fields=['Publication','Event','Subject','Community']
+const fields=['Publication','Event','Subject','Community','Contributor','Industrial centre','Port','Corridor','Infrastructure']
 const status=['Reported','Confirmed','Approximate','Unknown']
 const path=p=>p.path.split('>').map(x=>x.trim()).filter(Boolean)
 const host=url=>{try{return new URL(url).hostname.replace(/^www\./,'')}catch{return 'Publication unknown'}}
 const safe=url=>/^https?:\/\//i.test(url||'')
-export function atlas({api,e,btn,field,select,form,modal,link,face,time,date,state,save}){
+export function atlas({region,api,e,btn,field,select,form,modal,link,face,time,date,state,save}){
  const current=()=>state().study
  const pages=new Map()
  const mode=()=>current().mode||'combined'
@@ -27,7 +27,7 @@ export function atlas({api,e,btn,field,select,form,modal,link,face,time,date,sta
    const s=current()
    return '<div class="atlas-bar">'+button('a-pin',s.favorite?'★ Unpin':'☆ Pin Study')+
     button('a-place','+ Place')+button('a-read','+ Reading')+button('a-records','Annotations')+
-    '<span class="spacer"></span>'+modes.map(m=>btn('a-mode',m,m,m===mode()?'lit':'')).join('')+'</div>'
+    '<span class="spacer"></span>'+modes.map(m=>btn('a-mode',m==='romaji'?'Latin script':m,m,m===mode()?'lit':'')).join('')+'</div>'
  }
  function voice(r){
    const s=current(), original=r.excerpt||r.headline
@@ -49,7 +49,7 @@ export function atlas({api,e,btn,field,select,form,modal,link,face,time,date,sta
     ${r.portrait&&state().ws.media[r.portrait]?.retrieved?button('credit','Portrait credit',r.portrait):''}</footer></article>`
  }
  function map(root='',layer=''){
-   const all=current().places||[],prefix=root?root.split('>'):[]
+   const all=region.places(current().places||[]),prefix=root?root.split('>'):[]
    const rows=all.filter(p=>(!layer||p.field===layer)&&prefix.every((v,i)=>path(p)[i]===v))
    const children=[...new Set(rows.map(p=>path(p)[prefix.length]).filter(Boolean))]
    const coverage=new Set(rows.map(p=>p.source).filter(Boolean)).size
@@ -61,13 +61,14 @@ export function atlas({api,e,btn,field,select,form,modal,link,face,time,date,sta
    const box=points.length?[x-width/2,y-width/4,width,width/2]:[-190,-95,380,190]
    const nav=(label,p)=>button('a-zoom',label,p)
    return `<div class="atlas-map" data-layer="${e(layer)}" data-root="${e(root)}">
-    <div class="row wrap atlas-layers">${['',...fields].map(f=>btn('a-layer',f||'All places',f,f===layer?'lit':'')).join('')}</div>
+    <div class="row wrap atlas-layers">${['',...fields.filter(f=>!region.active()||all.some(p=>p.field===f))].map(f=>btn('a-layer',f||'All places',f,f===layer?'lit':'')).join('')}</div>
     <small>${coverage} linked sources in view · ${rows.length} location records</small>
     <div class="row wrap">${nav('World','')} ${prefix.map((v,i)=>' / '+nav(v,prefix.slice(0,i+1).join('>'))).join('')}</div>
-    <svg role="group" aria-label="Place index, numbered in the list below" viewBox="${box.join(' ')}"><path fill="#9cc9bb" d="${land}"/>
-    ${points.map((p,i)=>`<g data-act="a-point" data-val="${i}" role="button" tabindex="0" aria-label="${e(p.path)}" transform="translate(${xs[i]} ${ys[i]}) scale(${width/44})"><circle r=".92" fill="${p.field==='Event'?'#983c18':'#153d60'}" stroke="white" stroke-width=".1"/><text text-anchor="middle" y=".32" font-size="1" fill="white">${i+1}</text></g>`).join('')}</svg>
-    <small>Natural Earth · 1:110m · orientation only. Rust marks events. Numbers index records, including shared points.</small>
+    <svg role="group" aria-label="Place index, numbered in the list below" viewBox="${box.join(' ')}"><path fill="#9cc9bb" d="${land}"/>${region.routes(points,width)}
+    ${region.active()?region.pins(points,width):points.map((p,i)=>`<g data-act="a-point" data-source="${e(p.source)}" data-val="${i}" role="button" tabindex="0" aria-label="${e(p.path)}" transform="translate(${xs[i]} ${ys[i]}) scale(${width/44})"><circle r=".92" fill="${region.marker(p)}" stroke="white" stroke-width=".1"/><text text-anchor="middle" y=".32" font-size="1" fill="white">${i+1}</text></g>`).join('')}</svg>
+    <small>Natural Earth · 1:110m · orientation only. ${region.active()?'Select a point for evidence. + counts nearby records.':'Rust marks events.'} Numbers index records, including shared points.</small>
     <div class="row wrap">${children.map(v=>nav(read(v)+' ›',[...prefix,v].join('>'))).join('')}</div>
+    ${region.active()?region.overlay(rows):''}
     ${rows.map(p=>`<p data-point="${points.indexOf(p)}"><b>${points.includes(p)?points.indexOf(p)+1+' · ':''}${e(read(path(p).at(-1),p.statement))}</b> · ${e(p.field+' / '+p.level+' / '+p.status)}<br>${e(p.note)}
     ${p.statement?button('evidence','Passage',p.statement):p.source?button('source',state().ws.sources.find(s=>s.id===p.source)?.title||'Source',p.source):''}</p>`).join('')||'Use + Place to locate evidence.'}
     <small>Discussion scope does not establish residence.</small></div>`
@@ -101,7 +102,7 @@ export function atlas({api,e,btn,field,select,form,modal,link,face,time,date,sta
     select('Passage','statement',items.map(x=>[x.id,x.headline]),r.statement,'Study-wide')+
     (key==='places'?select('Source','source',ws.sources.filter(s=>s.studies?.split(',').includes(study.id)).map(s=>[s.id,s.title]),r.source,'Study-wide')+
      input('Path · region > country > locality','path',true)+pick('Relationship','field',fields)+pick('Scale','level',levels)+pick('Location','status',status)+input('Latitude','lat')+input('Longitude','lon'):
-     input('Original text or name · blank uses selected excerpt','original')+input('Language tag · e.g. ja, zh, yue','lang',true)+'<label class="checkbox"><input type="checkbox" name="difficult" '+(r.difficult?'checked':'')+'>Difficult passage</label><label class="checkbox"><input type="checkbox" name="consequential" '+(r.consequential?'checked':'')+'>Consequential ambiguity</label>'+button('a-suggest','Look up offline')+'<p role="status"></p>'+input('Reading in context','reading')+input('Possible dictionary readings','candidates')+input('Romaji','romaji')+input('English','english')+pick('English wording','wording',['Translation','Paraphrase','Interpretation'])+input('Method or resource','method',true)+input('Uncertainty','certainty'))+
+     input('Original text or name · blank uses selected excerpt','original')+input('Language tag · e.g. ja, zh, yue','lang',true)+'<label class="checkbox"><input type="checkbox" name="difficult" '+(r.difficult?'checked':'')+'>Difficult passage</label><label class="checkbox"><input type="checkbox" name="consequential" '+(r.consequential?'checked':'')+'>Consequential ambiguity</label>'+button('a-suggest','Look up offline')+'<p role="status"></p>'+input('Reading in context','reading')+input('Possible dictionary readings','candidates')+input('Latin transcription','romaji')+input('English','english')+pick('English wording','wording',['Translation','Paraphrase','Interpretation'])+input('Method or resource','method',true)+input('Uncertainty','certainty'))+
     input('Context and citation','note'),'Save annotation'))
  }
  async function act(a,v,b){
@@ -114,6 +115,7 @@ export function atlas({api,e,btn,field,select,form,modal,link,face,time,date,sta
      return
    }
    if(a==='a-point'){
+     if(region.active()&&b.dataset.source)return region.place(b.dataset.source)
      const node=b.closest('.atlas-map').querySelector('p[data-point="'+Number(v)+'"]')
      node.scrollIntoView({block:'nearest'})
      node.animate([{background:'#dba83080'},{background:'transparent'}],1800)

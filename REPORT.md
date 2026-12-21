@@ -1,4 +1,16 @@
-# Vox · VOX-008 The Intelligence Atlas
+# Vox · VOX-009 Regional Intelligence Desk
+
+Vox 1.9.0 · SQLite schema 7 · 20 December 2026 Eastern. [Owner guide and design decisions](docs/REGIONAL.md). Built from 8de6656f7ba5770694321e7f4ec4960fc9c8a2ee. For the exact public revision run git log -1 --format="%H" --grep="VOX-009: Regional Intelligence Desk". The installation receipt is local.
+
+Five desk templates add source-linked comparisons, photographic dispatches, geographic drill-down, professional context, language notes, expression saves and annual and daily snapshot controls. All instance data remain local. The three populated investigations, third-party imagery, dictionary resources, screenshots, measurements and audit tables are excluded from Git. No automated acquisition, paid translation or continuous monitoring runs.
+
+On Windows with Python 3.12, 48 unit tests passed. Browser checks on separate copies used Chrome at 1440 and 390 CSS pixels, including saved selections, keyboard map selection, profiles, term saving, the linked bilingual Pulse case and dark theme. A test initially scrolled an element that had been replaced after saving. The rerun waited for rendering and selected the new node. The original three-run measurements are retained separately. Browser times include automation, layout and host contention. No human timing or independent bilingual panel is claimed.
+
+Economic data are historical snapshots. The [World Bank indicators](https://data.worldbank.org/indicator/NV.IND.MANF.ZS) and [Frankfurter reference data](https://frankfurter.dev/) supply measures absent from the installed warehouse. Timing, units, source pages and gaps are disclosed with each delivery. Personal evidence is separate from application publication.
+
+OpenAI Codex (GPT-6), single agent. Local workstation compute included Python, DuckDB, Pillow and headless Chrome. No rented jobs, paid APIs or model benchmarks. Unknown telemetry is recorded as null in the local receipt.
+
+## VOX-008 The Intelligence Atlas
 
 **VOX-008 · The Intelligence Atlas** adds four editable Study templates, attributed statements, offline geographic context and reading controls. See the [owner guide](docs/ATLAS.md) and [design and verification report](docs/ATLAS-REPORT.md). Vox 1.8.0 uses SQLite schema 7. Private examples stay in the owner's workspace.
 

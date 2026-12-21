@@ -1,0 +1,58 @@
+.rd-ribbon,.rd-controls,.rd-by{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rd-ribbon{margin:-4px 0 17px;font-size:12px;gap:7px 14px}
+.rd-ribbon span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-right:5px}
+.rd-link,.rd-head,.rd-on,.rd-word{font:inherit;color:var(--ink);text-align:left;white-space:normal;padding:0;height:auto;max-width:100%;overflow-wrap:anywhere}
+.rd-link:hover,.rd-head:hover{text-decoration:underline;text-underline-offset:3px}
+.rd-ribbon>button,.rd-content>.rd-link,.widgetbody>.rd-link{color:var(--blue);font-weight:600}
+.rd-ribbon>button:nth-last-child(2){margin-left:auto}.rd-pop{font-size:12px;margin:9px 0}.rd-pop summary{cursor:pointer;font-weight:600}.dispatch.w1 .rd-head{font-size:23px}
+.rd-photo{display:block;position:relative;overflow:hidden;padding:0;border-radius:6px;background:var(--wash);width:100%;height:auto}
+.rd-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.rd-cover{height:clamp(155px,15vw,245px);margin-bottom:12px}
+.rd-photo span{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#071927dd);color:white;font-size:11px;text-align:left;padding:28px 12px 9px}
+.rd-thumb{width:112px;height:84px;float:right;margin:3px 0 12px 14px}
+.rd-avatar{width:46px;height:46px;border-radius:50%;flex-shrink:0}
+.rd-avatar img{object-position:center 22%}
+.rd-thumb span,.rd-avatar span{display:none}
+.rd-by{flex-wrap:nowrap;gap:9px;font-size:15px;font-weight:650;margin:0 0 12px}
+.rd-by .face{width:38px;height:38px;flex:none}
+.rd-by small,.rd-bio small,.rd-def small,.rd-event small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.rd-voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+.rd-item{border-top:3px solid var(--accent);padding:14px 0;overflow-wrap:anywhere;display:flow-root}
+.dispatch .rd-item{padding:0;border:0}
+.dispatch .rd-content{border-left:4px solid var(--accent);padding-left:15px}
+.rd-head{font:600 19px/1.25 Georgia,serif;letter-spacing:-.25px;display:block}
+.dispatch .rd-head{font-size:clamp(22px,2vw,31px)}
+.rd-script{font:500 20px/1.55 "Leelawadee UI","Myanmar Text",system-ui;margin:9px 0 3px;color:var(--ink)}
+.rd-sound{font:italic 13px/1.5 Georgia,serif;color:var(--muted)}
+.rd-copy p,.rd-bio p{font-size:14px;line-height:1.55;margin:6px 0}
+.rd-copy small,.rd-trail,.rd-chart small,.rd-money small{font-size:12px;line-height:1.55;color:var(--muted)}
+.rd-trail{margin:9px 0 5px}
+.rd-word,.rd-on{border-radius:5px;background:var(--bluebg);color:var(--blue);padding:4px 8px;font-size:13px;margin:3px}
+.rd-panel section,.rd-def,.rd-bio,.rd-group{border-bottom:1px solid var(--line);padding:12px 0}
+.rd-group,.rd-event{border-left:3px solid var(--accent);padding-left:11px;margin-bottom:9px}
+.rd-group summary{cursor:pointer;font-weight:600}
+.rd-group button{display:block;margin-top:8px}
+.rd-essay p{font:17px/1.6 Georgia,serif;margin:0 0 12px}
+.rd-essay p:first-child{font-size:22px}
+.rd-lazy{min-height:170px}
+.rd-money .rd-controls{font-size:13px}
+.rd-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));margin:8px 0;gap:8px}
+.rd-rates div{border-top:2px solid var(--line);padding-top:8px;font-variant-numeric:tabular-nums}
+.rd-rates strong{display:block;font-size:18px;letter-spacing:-.5px}
+.rd-rates span{font-size:12px}
+.rd-chart label{display:inline-block;max-width:100%;margin-right:7px}
+.rd-bars>div{display:grid;grid-template-columns:minmax(68px,1fr) 16% 30% minmax(68px,1fr);align-items:center;font-size:13px;gap:5px;padding:4px 0}
+.rd-bars b{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rd-bars i{height:9px;background:var(--accent)}
+.rd-bars svg{fill:var(--accent);width:100%}
+.rd-cloud button{margin:4px 7px}
+.rd-cloud sup{font-size:11px;color:var(--muted)}
+.grid:has(.dispatch) .geo{align-self:stretch}
+.grid:has(.dispatch) .geo .widgetbody{max-height:500px}.grid:has(.dispatch) .geo.w2 .widgetbody{max-height:655px}
+.grid:has(.dispatch) .atlas-map svg{background:#dcecf2}
+.grid:has(.dispatch) .atlas-map p{font-size:13px;margin:6px 0}
+.grid:has(.dispatch) .atlas-map g:focus circle{stroke:black}
+.grid .widget.compact .widgetbody{max-height:190px}
+.grid .widget.geo.expanded .widgetbody{max-height:none}
+.rd-panel{overflow-wrap:anywhere}
+@media(max-width:650px){.rd-ribbon{gap:5px 10px}.rd-thumb{width:80px;height:65px}.rd-voices{gap:3px}.rd-script{font-size:18px}.rd-rates{grid-template-columns:repeat(2,1fr)}}

@@ -6,6 +6,11 @@ from .query import analyze, inspect, query, sources
 
 
 def read(db, name, args, home):
+    if name=="regional-saved":
+        return [json.loads(r[0]) for r in db.execute("SELECT value FROM settings WHERE key GLOB 'expression:*' ORDER BY rowid DESC")]
+    if name=="regional":
+        from .regional import read as desk_data
+        return desk_data(db)
     if name=="atlas-reading":
         from .scripts import suggest, translation_route
         lang=args["lang"]
@@ -104,6 +109,13 @@ def write(db, name, data, home):
             result["dispatch"] = newsroom.imported(db,result)
         return result
     check(isinstance(data, dict), "Expected an object")
+    if name=="regional-save":
+        from .regional import read as desk_data
+        record=one(db,"SELECT p.source FROM statement t JOIN passage p ON p.id=t.passage WHERE t.id=?",data["id"])
+        item=desk_data(db).get("records",{}).get(record,{}).get("passages",{}).get(data["id"],{})
+        check(item.get("term"),"Missing regional expression")
+        db.execute("INSERT OR IGNORE INTO settings VALUES(?,?)",("expression:"+data["id"],dump(dict(item,id=data["id"]))))
+        return dict(saved=True)
     if name in pulse.WRITES:
         return pulse.write(db,name,data)
     if name in observatory.WRITES:

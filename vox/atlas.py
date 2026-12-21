@@ -1,10 +1,11 @@
 """Declarative layouts. Geography and language annotations belong to the revision."""
 import copy
+from . import regional
 import re
 from .store import check, studies
 
 LEVELS = ("International","Region","National","Administrative","Metropolitan","Municipal","Locality")
-FIELDS = ("Publication","Event","Subject","Community")
+FIELDS = ("Publication","Event","Subject","Community")+regional.FIELDS
 CERTAINTY = ("Reported","Confirmed","Approximate","Unknown")
 
 
@@ -15,8 +16,9 @@ def templates():
     voices = ("voices","Who Said What",3)
     overview = ("geo","Geographic overview",2)
     return {
-        "Country":board(voices,("insights","Latest developments",2),("notes","National institutions and commentary",1),
-                        ("tags","Economic and political themes",1),overview,("notes","Regional and local voices",1),
+        **regional.layouts(),
+        "Country":board(voices,overview,("notes","National institutions and commentary",1),
+                        ("tags","Economic and political themes",1),("insights","Latest developments",2),("notes","Regional and local voices",1),
                         ("glossary","Cultural Lexicon",1),("debate","Competing explanations",1),("questions","Open research questions",3)),
         "Regional":board(overview,("notes","Country comparisons",1),("notes","Local versus national concerns",1),
                          ("voices","Cross-border developments",2),("cohorts","Regional source coverage",2),
@@ -39,11 +41,12 @@ def compose(db, data):
     widgets = []
     for w in src["widgets"]:
         widgets.append({k:copy.deepcopy(v) for k,v in w.items() if k in
-                        ("type","title","size","density","color","pinned","collapsed","axis")})
+                        ("type","title","size","density","color","pinned","collapsed","axis","metric","interval","grouping")})
     return {**data,"widgets":widgets}
 
 
 def validate(doc):
+    regional.validate(doc)
     for key in ("places","readings"):
         entries = doc.get(key,[])
         check(isinstance(entries,list) and len(entries)<=1000 and

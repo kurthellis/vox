@@ -105,7 +105,7 @@ def initialize(home=HOME, seed=True, target=VERSION):
 
 WIDGETS = ["sources", "insights", "details", "debate", "heatmap", "tags", "timeline", "evidence",
            "notes", "questions", "news", "cohorts", "pairs", "arguments", "tests", "balance", "coverage",
-           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary"]
+           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary", "dispatch", "journal", "network", "register", "markets", "economy", "vocabulary", "chronicle", "inquiry", "correspondents"]
 
 
 def save_study(db, obj, new=False):

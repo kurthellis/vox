@@ -5,6 +5,7 @@ import json
 import sqlite3
 import traceback
 import webbrowser
+import re
 
 from . import __version__, service
 from .media import CREDITS
@@ -71,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute("BEGIN")
                     result = service.read(db,name,args,home)
             return self.send(result)
-        files = {"/atlas.js":"web/atlas.js","/atlas.css":"web/atlas.css","/land.js":"web/land.js","/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
+        files = {"/regional.js":"web/regional.js","/regional.css":"web/regional.css","/atlas.js":"web/atlas.js","/atlas.css":"web/atlas.css","/land.js":"web/land.js","/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
                  "/pulse.js":"web/pulse.js", "/pulse.css":"web/pulse.css",
                  "/observatory.js":"web/observatory.js", "/observatory.css":"web/observatory.css",
@@ -80,6 +81,8 @@ class Handler(BaseHTTPRequestHandler):
                  "/protocol":"docs/AGENTS.md"}
         if path in files:
             target = ROOT/files[path]
+        elif re.fullmatch(r"/regional/[a-f0-9]{64}",path):
+            target=home/"media"/"regional"/(path[10:]+".jpg")
         elif path.startswith("/media/") and path[7:] in CREDITS:
             target = home/"media"/(path[7:]+".jpg")
         else:

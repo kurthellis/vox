@@ -100,7 +100,7 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
    <div class="pp-row pp-foot"><span>${r.terms.length} of ${compact(r.total)} · Select any term for its evidence.</span>${a.display==='english'?'<span>Approximate labels · '+r.terms.filter(t=>!t.english).length+' in original script only</span>':''}</div>`
  }
  function toggles(a){
-  return row(chip('label','Original','original',a.display==='original'),chip('label','Reading','reading',a.display==='reading'),chip('label','Romaji','romaji',a.display==='romaji'),chip('label','Combined','combined',a.display==='combined'),chip('label','English','english',a.display==='english'),'<span class="spacer"></span>',chip('layout','Cloud','cloud',a.layout!=='table'),chip('layout','Table','table',a.layout==='table'))
+  return row(chip('label','Original','original',a.display==='original'),chip('label','Reading','reading',a.display==='reading'),chip('label','Latin script','romaji',a.display==='romaji'),chip('label','Combined','combined',a.display==='combined'),chip('label','English','english',a.display==='english'),'<span class="spacer"></span>',chip('layout','Cloud','cloud',a.layout!=='table'),chip('layout','Table','table',a.layout==='table'))
  }
  async function view(filters){
   const idx=await loadIndex()
@@ -301,7 +301,10 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
    case 'p-lex-export':return download(await ask('export',{kind:'lexicon'}),'vox-gengo')
    case 'p-book':{
     await loadIndex()
-    return modal('Cultural Lexicon',outline('lex-export','Export for Gengo')+(index.saved.map(x=>`<article class="pp-pass">
+    const terms=await api('regional-saved')
+    const shelf=terms.map(r=>`<article class="pp-pass"><b>${e(r.term)}</b> · ${e(r.termReading)} · ${e(r.literal)}
+      <p>${e(r.components)}</p><p>${e(r.context)}</p>${btn('evidence','Original passage',r.id,'textlink')}</article>`).join('')
+    return modal('Cultural Lexicon',shelf+outline('lex-export','Export Pulse entries for Gengo')+(index.saved.map(x=>`<article class="pp-pass">
      ${btn('p-reopen',e(atlasLabel(x.label,x,(state().view==='pulse'?focus.display:state().study?.mode)||'combined')),x.id,'textlink')} · ${e(x.item_type)} · ${e(x.language)}
      <p>${e(x.context_note)}</p>${citation(x.origin.url,title(get(x.corpus)))}</article>`).join('')||empty('Choose a term and save an example to begin.')))
    }

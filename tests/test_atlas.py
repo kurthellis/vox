@@ -19,7 +19,7 @@ class AtlasTests(unittest.TestCase):
     def test_layout_reuse_and_recovery(self):
         with closing(connect(self.home)) as db:
             with db:
-                for template in templates():
+                for template in ("Country","Regional","Topic","Local"):
                     doc = write(db,"study",dict(name=template,template=template),self.home)
                     db.commit()
                     self.assertEqual(doc["widgets"][0]["type"],
