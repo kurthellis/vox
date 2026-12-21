@@ -7,7 +7,7 @@ from pathlib import Path
 from .store import check, one, dump
 
 WIDGETS = {
-    'dispatch':'Lead dispatch', 'journal':'Language journal', 'network':'Contributors',
+    'industry':'Country economy', 'dispatch':'Lead dispatch', 'journal':'Language journal', 'network':'Contributors',
     'register':'Evidence distribution', 'markets':'Exchange rates', 'economy':'Regional comparisons',
     'vocabulary':'Cultural Lexicon · expressions', 'chronicle':'Evidence timeline',
     'inquiry':'Investigation', 'correspondents':'Who Said What'
@@ -27,6 +27,7 @@ def layouts():
     return {
         'Regional desk':make(*region,('markets',3),('journal',2),('register',1),('economy',2),('network',1),
                              ('inquiry',2),('chronicle',1),('vocabulary',3)),
+        'Country economy':make(*front,('industry',3),('markets',3),('economy',2),('journal',1)),
         'Country desk':make(*front,('journal',2),('vocabulary',1),('inquiry',2),('network',1),
                             ('markets',3),('economy',2),('register',1),('chronicle',3)),
         'Province or metro':make(*region,('register',1),('inquiry',2),('chronicle',1),('journal',2)),
@@ -44,6 +45,8 @@ def validate(doc):
     for key in ('orderSources','background'):
         check(isinstance(doc.get(key,[]),list) and all(isinstance(x,str) for x in doc.get(key,[])),'Invalid desk list')
     for w in doc.get('widgets',[]):
+        if isinstance(w,dict) and w.get('type')=='industry':
+            check(isinstance(w.get('country',''),str) and len(w.get('country',''))<=12,'Invalid country')
         if isinstance(w,dict) and w.get('type')=='markets':
             check(str(w.get('interval','1')) in ('1','2','3'),'Invalid comparison interval')
     colors=doc.get('palette',{})

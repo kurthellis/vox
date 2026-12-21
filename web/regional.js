@@ -1,5 +1,7 @@
 
+import {economy} from './industry.js'
 export const kinds={
+ industry:['chart','Country economy'],
  dispatch:['feed','Lead dispatch'],journal:['book','Language journal'],network:['people','Contributors'],
  register:['globe','Evidence distribution'],markets:['chart','Exchange rates'],economy:['chart','Regional comparisons'],
  vocabulary:['book','Cultural Lexicon · expressions'],chronicle:['time','Evidence timeline'],
@@ -17,6 +19,9 @@ const group=(xs,key)=>xs.reduce((m,x)=>{const k=key(x)||'Unspecified';if(!m.has(
 const intervals=[['1','Day'],['2','Month'],['3','Year']]
 
 export function regional({state,api,btn,link,e,field,form,modal,select,save,face,date}){
+ const root=document.documentElement
+ root.dataset.spacing=localStorage.getItem('vox-spacing')||'comfortable'
+ const render=(w,tab)=>economy(pack,w,{e,href,source,button,numeric,hasMap:study().widgets.some(x=>x.type==='geo'&&!x.collapsed)},tab)
  let pack={},loaded,observer
  const study=()=>state().study
  const active=()=>study().widgets.some(w=>kinds[w.type])
@@ -57,7 +62,8 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
  function ribbon(){
   if(!active())return ''
   const values=unique(state().items.map(r=>meta(r)[dim()]))
-  return `<div class="rd-ribbon">${button('palette',axes[dim()]+' ▾')}${values.map(v=>`<span style="--accent:${color(v)}">${button('facet',v,v)}</span>`).join('')}${button('assign','Source context')}${button('palette','Edit colors')}</div>`
+  return `<div class="rd-ribbon"><label>Lookup <select name="word-delay">${[[0,'Instant'],[350,'350 ms'],[750,'750 ms'],[-1,'Click only']].map(([n,t])=>`<option value="${n}" ${Number(localStorage.getItem('vox-delay')??350)===n?'selected':''}>${t}</option>`).join('')}</select></label><label>Spacing <select name="rd-spacing">${['compact','comfortable','spacious'].map(x=>`<option ${root.dataset.spacing===x?'selected':''}>${x}</option>`).join('')}</select></label>
+   ${study().widgets.some(w=>w.type==='industry')?button('jump','Country economy ↓'):''}${button('palette',axes[dim()]+' ▾')}${values.map(v=>`<span style="--accent:${color(v)}">${button('facet',v,v)}</span>`).join('')}${button('assign','Source context')}${button('palette','Edit colors')}</div>`
  }
  function entries(rows){
   const preferred=study().orderSources||[]
@@ -86,7 +92,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   const trans=r.english||r.explanation
   const original=m!=='english'||!trans
   const pronunciation=m==='romaji'?r.romaji||r.reading||r.termReading:r.reading||r.romaji||r.termReading
-  return `<div class="rd-copy">${original?`<div class="rd-script" dir="auto" lang="${e(r.language)}">${e(o)}</div>`:''}
+  return `<div class="rd-copy">${original?`<div class="rd-script" data-statement="${e(r.id)}" data-term="${e(r.term)}" data-reading="${e(r.termReading)}" data-meaning="${e(r.literal)}" data-context="${e(r.context)}" dir="auto" lang="${e(r.language)}">${e(o)}</div>`:''}
    ${pronunciation&&['combined','reading','romaji'].includes(m)?`<div class="rd-sound">${e(pronunciation)} · ${e(r.methodLabel||(r.termReading?'key phrase · provisional':'candidate'))}</div>`:''}
    ${trans&&['english','combined'].includes(m)?`<p>${e(trans)}</p>`:''}
    <small>${original?e(r.basis||'Stored excerpt')+(trans&&['english','combined'].includes(m)?' · ':''):''}${trans&&['english','combined'].includes(m)?e(r.wording||'Editorial summary'):''}</small>
@@ -98,7 +104,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
    ${lead?image(r.photo||study().cover,'rd-cover'):voice?'':image(r.photo,'rd-thumb')}
    <div class="rd-content">${voice?byline(r):''}
    ${btn('evidence',e(r.headline),r.id,'rd-head')}
-   ${reading(r)}${trail(r)}${lead?button('place','Explore the evidence →',r.source):''}</div></article>`
+   ${reading(r)}${trail(r)}${study().widgets.some(w=>w.type==='industry'&&pack.countries?.[w.country]?.refs.includes(r.source))?button('jump','Compare companies and investment →'):''}${lead?button('place','Explore the evidence →',r.source):''}</div></article>`
  }
  function place(id){
   if(id.includes(','))return modal('Nearby evidence','<div class="rd-panel">'+id.split(',').map(k=>'<p>'+button('place',source(k)?.title||'Source',k)+'</p>').join('')+'</div>')
@@ -151,7 +157,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
  }
  function body(w,rows){
   const t=w.type
-  if(t==='economy'||t==='markets')return '<div class="rd-lazy" aria-label="Loading local observations"></div>'
+  if(t==='industry'||t==='economy'||t==='markets')return '<div class="rd-lazy" aria-label="Loading local observations"></div>'
   const list=entries(rows),first=[...group(list,x=>x.source).values()].map(rs=>rs[0])
   if(t==='inquiry')return `<div class="rd-essay">${(w.body||'').split('\n').map(x=>'<p>'+e(x)+'</p>').join('')}${(w.refs||[]).map(id=>button('place',source(id)?.title||'Supporting source',id)).join(' · ')}</div>`
   if(!first.length)return 'Link a source with passages or widen the filters.'
@@ -184,23 +190,37 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   observer=new IntersectionObserver(changes=>{
    for(const {target,isIntersecting} of changes)if(isIntersecting){
     const w=study().widgets.find(x=>x.id===target.closest('.widget').dataset.widget)
-    if(w)target.innerHTML=w.type==='markets'?market(w):metrics(w)
+    if(w)target.innerHTML=w.type==='industry'?render(w):w.type==='markets'?market(w):metrics(w)
     observer.unobserve(target)
    }
   },{rootMargin:'300px'})
   area.querySelectorAll('.rd-lazy').forEach(x=>observer.observe(x))
  }
  function editor(w){
+  if(w.type==='industry')return select('Country snapshot','country',Object.entries(pack.countries||{}).map(([id,x])=>[id,x.country]),w.country,'Choose country')
   if(w.type==='inquiry')return '<label>Analysis<textarea name="body" rows="6">'+e(w.body)+'</textarea></label>'
   if(w.type==='markets')return select('Comparison','interval',intervals,w.interval||1,null)
   if(w.type==='economy')return select('Indicator','metric',(pack.series||[]).map(x=>[x.code,x.label]),w.metric,null)+select('Year','year',pack.series?.[0]?.years||[],w.year||'2024',null)
   return ''
  }
- function update(id,key,value){
-  const s=study()
-  return save({...s,widgets:s.widgets.map(w=>w.id===id?{...w,[key]:value}:w)})
+ async function update(id,key,value){
+  const s=study(),doc={...s,widgets:s.widgets.map(w=>w.id===id?{...w,[key]:value}:w)}
+  if(key==='grouping')return save(doc)
+  const node=[...document.querySelectorAll('.grid .widget')].find(n=>n.dataset.widget===id)
+  const next=await api('study',doc)
+  // The library and passage selection are unchanged by a scalar control.
+  const entry=state().ws.studies.find(x=>x.id===s.id)
+  if(entry?.revision===s.revision)Object.assign(entry,next)
+  if(study()!==s)return
+  Object.assign(s,next)
+  const w=next.widgets.find(x=>x.id===id)
+  if(node?.isConnected)node.querySelector('.rd-lazy').innerHTML=w.type==='markets'?market(w):metrics(w)
  }
  document.addEventListener('change',ev=>{
+  if(ev.target.name==='rd-spacing'){
+   root.dataset.spacing=ev.target.value
+   localStorage.setItem('vox-spacing',ev.target.value)
+  }
   const field={'rd-metric':'metric','rd-year':'year','rd-axis':'grouping'}[ev.target.name]
   if(field&&ev.target.closest('.widget'))update(ev.target.closest('.widget').dataset.widget,field,ev.target.value).catch(err=>modal('Unable to save',e(err.message)))
  })
@@ -233,6 +253,24 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   const items=state().items
   const entry=()=>entries(items.filter(x=>x.id===v))[0]
   switch(a){
+   case 'rd-map':{
+    const map=document.querySelector('.grid .geo')
+    map?.scrollIntoView({block:'center'})
+    map?.querySelector('[data-act="a-layer"][data-val="Industrial centre"]')?.click()
+    return
+   }
+   case 'rd-jump':{
+    document.querySelector('dialog')?.close()
+    const target=document.querySelector('.grid .industry')
+    target?.scrollIntoView({block:'start'})
+    return
+   }
+   case 'rd-sector':{
+    const node=b.closest('.widget'),w=study().widgets.find(x=>x.id===node.dataset.widget)
+    node.querySelector('.rd-lazy').innerHTML=render(w,v)
+    node.querySelector('.rd-on')?.focus({preventScroll:true})
+    return
+   }
    case 'rd-interval':return update(b.closest('.widget').dataset.widget,'interval',v)
    case 'rd-palette':return palette()
    case 'rd-assign':return assign(v)

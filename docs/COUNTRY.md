@@ -1,0 +1,23 @@
+# Country economy and reading controls
+
+Choose a regional Study and set Spacing to compact, comfortable or spacious. Spacing and lookup delay persist in this browser origin. Widget size, density, position, tint and saved revisions still belong to the Study.
+
+Choose **Country economy ↓** to reach the country widget. Select a comparison to change the view locally. Open a company for the reporting date, group, project status and evidence. Follow the evidence links for the original passages and the existing evidence and argument tools. Map coverage follows the linked research. A reference to a city does not locate a facility precisely. Filtered-out source passages can still be opened through the library.
+
+To reuse the layout, choose **New Study → Country economy**. Edit its Country economy widget and select the country snapshot. Add places, linked material and speakers separately. New countries need data. The application never substitutes the owner's first country for an unconfigured widget.
+
+## Reading
+
+Hover over original text in the regional journal, Atlas voices, Pulse excerpts or highlighted evidence. Tap or click to pin. Tab into a reading, press Enter, then use left or right to move between words. Tab from a pinned reading into the bubble. Escape dismisses it. Select a short expression within one text node and click at the selection to inspect it. Click Save beside the desired candidate, then open Cultural Lexicon. Full definition opens the passage analysis when available. Existing Pulse tools remain available.
+
+The browser segments a small text window using Intl.Segmenter. A loopback POST sends up to 128 Unicode characters to a read-only indexed lookup. It does not call a translation service. The server checks overlapping substrings up to 12 characters around a hit for selected scripts and keeps the segmented word. A segment is a candidate boundary. A gloss is a possible sense. A passage interpretation applies to its specific context. Unmarked text may rely on script detection, which cannot disambiguate Han-only Japanese, Mandarin and Cantonese. Confirm language and tone with the source.
+
+The [Gengo network](https://github.com/kurthellis/gengo/blob/9eff8c97f749a85fbc050c2ca6c77482b4a8c6b6/docs/GENGO-003.md) distinguishes a surface occurrence from its concept, dictionary ID, component and possible reading. Vox uses half-open code-point offsets within the submitted window. A future adapter could accept a language, document revision, window origin and text, and return anchored candidates with typed relationships and pack-specific entry IDs. Current Japanese lookups use installed Vox resources. They do not query a live Gengo library or assert an inflected lemma. Standalone saves use language and exact surface as their key. Passage saves retain their own statement link.
+
+## Offline data contract
+
+A curator can extend the existing vox.regional/1 settings object with a countries dictionary keyed by a short country code. Stage a complete pack with vox.regional.install in one database transaction, retaining every existing key. Each country contains country, currency, at (UTC compilation), gaps, refs (existing source IDs), sources (source key to name, URL and edition triples), cards and companies. Each card specifies section, title, unit, source key, period, note and rows of label and numeric value pairs. Use consistent units within each panel. Merchandise trade cards in History use exports FOB and imports CIF as their first two rows. Production index uses its first row for each period. Employment and Capacity utilization use the first row for scalars. Company fields are name, parent, origin, sector, place, date, status, note and url. Share the existing fx and series snapshots by currency and country name. Omit unavailable series and explain omissions in gaps.
+
+Econoland's Market Overview and Global Macro separate observation dates, currencies and transformations. The US Economy pairs output with labour indicators. Columbus Real Estate connects geographic comparisons to underlying records. Vox uses comparable-period bars, levels and explicit differences. This is a dated offline extract. Econoland's governed as-of queries and revision operators remain in Econoland. For transfer, preserve source, release, units, report period, availability basis and payload digest. A retrieval upper bound does not identify a first publication. Avoid mixing flows, approvals and facility values. No polling or automatic warehouse writes occur.
+
+Back up the workspace and its separate media folder together. History restores an earlier layout. A database restore also affects research saved since the backup.

@@ -99,6 +99,10 @@ def write(db, name, data, home):
         if one(db,"SELECT 1 FROM outlet WHERE id=?",data["id"]):
             return newsroom.refresh(db,data["id"])
         return feeds.refresh(db, data["id"])
+    if name == "word-lookup":
+        from .words import lookup
+        check(isinstance(data,dict), "Expected an object")
+        return lookup(db,data)
     db.execute("BEGIN IMMEDIATE")
     if name in ["preview", "import"]:
         result = intake.ingest(db, data)
@@ -109,6 +113,9 @@ def write(db, name, data, home):
             result["dispatch"] = newsroom.imported(db,result)
         return result
     check(isinstance(data, dict), "Expected an object")
+    if name == "word-save":
+        from .words import save
+        return save(db,data)
     if name=="regional-save":
         from .regional import read as desk_data
         record=one(db,"SELECT p.source FROM statement t JOIN passage p ON p.id=t.passage WHERE t.id=?",data["id"])

@@ -1,4 +1,12 @@
-# Vox · VOX-009 Regional Intelligence Desk
+# Vox · VOX-010 Country economy and floating definitions
+
+Vox 1.10.0 · SQLite schema unchanged · based on 06e0907bc11ccd9e467ce0b5bf7147e983262411. [Owner guide and data contract](docs/COUNTRY.md).
+
+The country widget reads dated offline observations and links to existing evidence. The browser keeps five recent map branches per mounted map and 128 lookup results per page. Annual and exchange controls save a Study revision and repaint the affected chart. Dictionary matches use the existing indexed gloss table. The owner installation contains the selected country data, research, licensed readings, benchmarks, screenshots and handoff. They are excluded from source control.
+
+51 unit tests passed on Windows. The local Chrome checks used an isolated copy of the owner workspace, with 1500 and 390 pixel views. Map scripting improved on repeated branches. Wall time varied widely and includes automation and frame scheduling. Cold opening was slightly slower in the final run. No monitoring, paid inference or external application edits.
+
+## VOX-009 Regional Intelligence Desk
 
 Vox 1.9.0 · SQLite schema 7 · 20 December 2026 Eastern. [Owner guide and design decisions](docs/REGIONAL.md). Built from 8de6656f7ba5770694321e7f4ec4960fc9c8a2ee. For the exact public revision run git log -1 --format="%H" --grep="VOX-009: Regional Intelligence Desk". The installation receipt is local.
 

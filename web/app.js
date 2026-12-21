@@ -1,3 +1,4 @@
+import {definitions} from './words.js'
 import {regional,kinds as regionalTypes} from './regional.js'
 import {atlas,instruments as atlasTypes} from './atlas.js'
 import {publicPulse} from './pulse.js'
@@ -381,7 +382,7 @@ async function evidence(id){
  <h2 class="serif">${e(r.headline)}</h2><p>${e(r.explanation)}</p>
  <div class="row">${who(r)} ${link(r.url)}</div>
  ${r.uncertain?`<p class="notice">Unverified speaker or automated attribution. ${btn('confirm','Confirm speaker',r.id,'textlink')}</p>`:''}
- <blockquote><small>${e(r.title)} · Passage ${r.seq} ${a.start_ms==null?'':time(a.start_ms)+' – '+time(a.end_ms)}</small>${e(before)}<mark>${e(r.quote)}</mark>${e(after)}</blockquote>
+ <blockquote lang="${e(r.language)}"><small>${e(r.title)} · Passage ${r.seq} ${a.start_ms==null?'':time(a.start_ms)+' – '+time(a.end_ms)}</small>${e(before)}<mark>${e(r.quote)}</mark>${e(after)}</blockquote>
  <div class="row wrap">${btn('o-start','Ask a question',id,'outline')}${btn('o-attach','Add to question',id,'outline')}${btn('o-forecast','Track prediction',id,'outline')}${research.map(q=>btn('o-open',e(q.title),q.id,'textlink')).join('')}</div>
  <small>${e(r.meta.origin)} · ${e(r.meta.availability)} · ${e(r.caveat||'Attributed statement. Verification is separate.')}</small>
  <div class="row wrap">${chips(r)}</div>
@@ -410,7 +411,7 @@ function editor(w){
  select('Display','density',['normal','compact','expanded'],w.density,null)+
  field('Background','color',w.color||'#e1f1ed','color')+check('Use custom background','tint',!!w.color)+
  (w.type==='image'?select('Credited image','image',Object.entries(ws.media).filter(([,m])=>m.retrieved).map(([id,m])=>[id,m.credit]),w.image,'Choose image')+field('Caption','caption',w.caption):
- ['geo','divider','glossary'].includes(w.type)?'':notes?ta('One paragraph per line · **bold** or *italic*','body',w.body,7)+field('Reference URL','url',w.url,'url'):fields(w,true))+
+ ['geo','divider','glossary','industry'].includes(w.type)?'':notes?ta('One paragraph per line · **bold** or *italic*','body',w.body,7)+field('Reference URL','url',w.url,'url'):fields(w,true))+
  `<div class="columns">${select('Width','size',[[1,'One column'],[2,'Two columns'],[3,'Full width']],w.size||1,null)}
  ${select('Position','index',study.widgets.map((a,i)=>[i,(i+1)+' · '+(a.title||headings[a.type][1])]),study.widgets.indexOf(w),null)}</div>
  ${check('Pin at the top','pinned',w.pinned)}`,'Save widget')+btn('remove','Remove widget',w.id,'danger'))
@@ -716,3 +717,5 @@ area.addEventListener('drop',ev=>{
  save({...study,widgets}).catch(x=>notify(x.message,true))
 })
 openDesk().catch(err=>{area.textContent='Unable to open workspace. '+err.message})
+
+definitions({api,e,modal,btn})

@@ -303,7 +303,7 @@ export function publicPulse({api,go,reload,notify,queryString,modal,btn,form,fie
     await loadIndex()
     const terms=await api('regional-saved')
     const shelf=terms.map(r=>`<article class="pp-pass"><b>${e(r.term)}</b> · ${e(r.termReading)} · ${e(r.literal)}
-      <p>${e(r.components)}</p><p>${e(r.context)}</p>${btn('evidence','Original passage',r.id,'textlink')}</article>`).join('')
+      <p>${e(r.components)}</p><p>${e(r.context)}</p>${r.id?btn('evidence','Original passage',r.id,'textlink'):e(r.lang)}</article>`).join('')
     return modal('Cultural Lexicon',shelf+outline('lex-export','Export Pulse entries for Gengo')+(index.saved.map(x=>`<article class="pp-pass">
      ${btn('p-reopen',e(atlasLabel(x.label,x,(state().view==='pulse'?focus.display:state().study?.mode)||'combined')),x.id,'textlink')} · ${e(x.item_type)} · ${e(x.language)}
      <p>${e(x.context_note)}</p>${citation(x.origin.url,title(get(x.corpus)))}</article>`).join('')||empty('Choose a term and save an example to begin.')))

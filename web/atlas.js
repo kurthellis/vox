@@ -16,6 +16,7 @@ const safe=url=>/^https?:\/\//i.test(url||'')
 export function atlas({region,api,e,btn,field,select,form,modal,link,face,time,date,state,save}){
  const current=()=>state().study
  const pages=new Map()
+ const branches=new WeakMap()
  const mode=()=>current().mode||'combined'
  const read=(value,id='')=>{
    const r=current().readings?.find(x=>x.original===value&&x.statement===id)||
@@ -42,13 +43,13 @@ export function atlas({region,api,e,btn,field,select,form,modal,link,face,time,d
     <small>${e([r.role,r.organization].filter(Boolean).join(' · ')|| (r.speaker?(r.name===r.author?'Credited contributor · '+r.category:'Affiliation unrecorded'):'Source author · '+(r.author||'unknown')))}</small></div>
     <h4>${button('evidence',r.headline,r.id)}</h4>
     ${r.explanation?'<p class="atlas-summary"><small>Editorial interpretation · </small>'+e(r.explanation)+'</p>':''}
-    <div class="atlas-line" dir="auto">${e(shown)}</div>
+    <div class="atlas-line" lang="${e(r.language)}" dir="auto">${e(shown)}</div>
     <small>${e(label)}${a?' · '+e(a.method)+' · '+e(a.certainty||'unverified'):''}</small>
     <footer>${safe(r.url)?link(r.url,host(r.url)):e(r.title)} · ${date(r.published)} · ${button('evidence',r.start_ms!=null?time(r.start_ms):'Passage '+r.seq,r.id)}
     <div>${e(r.title)}</div>${places.map(p=>e(p.field+' · '+p.level+' · '+p.path+' ('+p.status+')')).join('<br>')}
     ${r.portrait&&state().ws.media[r.portrait]?.retrieved?button('credit','Portrait credit',r.portrait):''}</footer></article>`
  }
- function map(root='',layer=''){
+ function map(root='',layer='',reuse=false){
    const all=region.places(current().places||[]),prefix=root?root.split('>'):[]
    const rows=all.filter(p=>(!layer||p.field===layer)&&prefix.every((v,i)=>path(p)[i]===v))
    const children=[...new Set(rows.map(p=>path(p)[prefix.length]).filter(Boolean))]
@@ -64,7 +65,7 @@ export function atlas({region,api,e,btn,field,select,form,modal,link,face,time,d
     <div class="row wrap atlas-layers">${['',...fields.filter(f=>!region.active()||all.some(p=>p.field===f))].map(f=>btn('a-layer',f||'All places',f,f===layer?'lit':'')).join('')}</div>
     <small>${coverage} linked sources in view · ${rows.length} location records</small>
     <div class="row wrap">${nav('World','')} ${prefix.map((v,i)=>' / '+nav(v,prefix.slice(0,i+1).join('>'))).join('')}</div>
-    <svg role="group" aria-label="Place index, numbered in the list below" viewBox="${box.join(' ')}"><path fill="#9cc9bb" d="${land}"/>${region.routes(points,width)}
+    <svg role="group" aria-label="Place index, numbered in the list below" viewBox="${box.join(' ')}"><path fill="#9cc9bb" d="${reuse?'':land}"/>${region.routes(points,width)}
     ${region.active()?region.pins(points,width):points.map((p,i)=>`<g data-act="a-point" data-source="${e(p.source)}" data-val="${i}" role="button" tabindex="0" aria-label="${e(p.path)}" transform="translate(${xs[i]} ${ys[i]}) scale(${width/44})"><circle r=".92" fill="${region.marker(p)}" stroke="white" stroke-width=".1"/><text text-anchor="middle" y=".32" font-size="1" fill="white">${i+1}</text></g>`).join('')}</svg>
     <small>Natural Earth · 1:110m · orientation only. ${region.active()?'Select a point for evidence. + counts nearby records.':'Rust marks events.'} Numbers index records, including shared points.</small>
     <div class="row wrap">${children.map(v=>nav(read(v)+' ›',[...prefix,v].join('>'))).join('')}</div>
@@ -133,7 +134,27 @@ export function atlas({region,api,e,btn,field,select,form,modal,link,face,time,d
    if(a==='a-mode')return save({...s,mode:v})
    if(a==='a-zoom'||a==='a-layer'){
      const node=b.closest('.atlas-map')
-     node.outerHTML=a==='a-layer'?map('',v):map(v,node.dataset.layer)
+     // Keep the parsed coastline across branch and layer changes.
+     const cache=branches.get(node)||new Map()
+     const layer=a==='a-layer'?v:node.dataset.layer,root=a==='a-layer'?'':v
+     const key=JSON.stringify([root,layer])
+     if(root===node.dataset.root&&layer===node.dataset.layer)return
+     let next=cache.get(key)
+     if(!next){
+       const template=document.createElement('template')
+       template.innerHTML=map(root,layer,true)
+       next=template.content.firstElementChild
+     }
+     cache.delete(key)
+     cache.set(JSON.stringify([node.dataset.root,node.dataset.layer]),node)
+     if(cache.size>5)cache.delete(cache.keys().next().value)
+     branches.set(next,cache)
+     const old=node.querySelector('svg path'),path=next.querySelector('svg path')
+     const keyboard=b.matches(':focus-visible')
+     old.replaceWith(document.createElementNS(old.namespaceURI,'path'))
+     path.replaceWith(old)
+     node.replaceWith(next)
+     if(keyboard)next.querySelector('[data-act="a-zoom"]').focus({preventScroll:true})
      return
    }
    if(a==='a-place'||a==='a-read')return annotate(a==='a-place'?'places':'readings','')
