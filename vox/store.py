@@ -8,7 +8,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("VOX_HOME") or Path(os.getenv("LOCALAPPDATA", Path.home())) / "Vox")
-VERSION = 8
+VERSION = 9
 
 
 def now():
@@ -109,11 +109,15 @@ def initialize(home=HOME, seed=True, target=VERSION):
                     db.execute("INSERT INTO settings VALUES('kb-vocabulary','1')")
                 if not one(db, "SELECT value FROM settings WHERE key='kb-synced'"):
                     knowledge.sync(db)
+            if target >= 9:
+                # Match recorded places to the shared geographic library. Quick when nothing is new.
+                from . import geo
+                geo.link(db)
 
 
 WIDGETS = ["sources", "insights", "details", "debate", "heatmap", "tags", "timeline", "evidence",
            "notes", "questions", "news", "cohorts", "pairs", "arguments", "tests", "balance", "coverage",
-           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary", "dispatch", "journal", "network", "register", "markets", "economy", "vocabulary", "chronicle", "inquiry", "correspondents", "brief", "industry", "biography", "quant"]
+           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary", "dispatch", "journal", "network", "register", "markets", "economy", "vocabulary", "chronicle", "inquiry", "correspondents", "brief", "industry", "biography", "quant", "cartography"]
 
 
 def save_study(db, obj, new=False):
@@ -132,6 +136,9 @@ def save_study(db, obj, new=False):
         seen.add(w["id"])
         check(w.get("size", 1) in [1, 2, 3] and all(isinstance(w.get(x, ""), str)
               for x in ["title", "body", "tag", "source", "kind", "after", "before", "issue"]), "Invalid widget settings")
+        if w["type"] == "cartography" and w.get("map"):
+            from .geo import check_map
+            check_map(w["map"])
     if new:
         db.execute("INSERT INTO study VALUES(?,?)", (sid, rev))
     else:

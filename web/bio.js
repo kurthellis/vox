@@ -24,7 +24,7 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
  const pred=(c,incoming=false)=>incoming?meta.predicates[c.predicate].inverse||meta.predicates[c.predicate].label:meta.predicates[c.predicate].label
  const chip=([id,label])=>act('tag',e(label),id,'chip')
  const filterText=f=>[f.kind?{person:'People',institution:'Institutions'}[f.kind]||f.kind:'All records',f.country,f.tag&&'tag · '+f.tagLabel,
-   f.related&&(f.predicate?meta?.predicates[f.predicate].inverse||'Related':'Related')+' · '+f.relatedLabel,f.place&&'place · '+f.place.split('>').at(-1).trim(),f.q&&'“'+f.q+'”'].filter(Boolean).join(' · ')
+   f.related&&(f.predicate?meta?.predicates[f.predicate].inverse||'Related':'Related')+' · '+f.relatedLabel,f.place&&'place · '+f.place.split('>').at(-1).trim(),f.region&&'place · '+(f.regionLabel||f.region),f.area&&'drawn area',f.q&&'“'+f.q+'”'].filter(Boolean).join(' · ')
  const clean=f=>Object.fromEntries(Object.entries(f).filter(([k,v])=>v&&!k.endsWith('Label')))
  // ---------------------------------------------------------------- shared pieces
  function sources(c,d){
@@ -148,7 +148,8 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
    clearTimeout(S.timer)
    S.timer=setTimeout(()=>{S.filter={...S.filter,q:ev.target.value.trim()};S.shown=30;directory()},170)
   })
-  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&space&&!space.hidden&&!dialog.open)close()})
+  document.addEventListener('keydown',ev=>{const over=document.querySelector('#carto-space:not([hidden])')
+   if(ev.key==='Escape'&&!ev.defaultPrevented&&space&&!space.hidden&&!dialog.open&&!(over&&+over.style.zIndex>+space.style.zIndex)){ev.preventDefault();close()}})
  }
  const isOpen=()=>!!space&&!space.hidden
  function close(){
@@ -164,6 +165,7 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
   if(target?.tag){S.tag=target.tag;S.pane='tag'}
   if(target?.pane)S.pane=target.pane
   space.hidden=false;document.body.classList.add('bio-open')
+  space.style.zIndex=Math.max(30,+document.querySelector('#carto-space')?.style.zIndex||0)+1
   frame();await Promise.all([directory(),pane()])
  }
  function frame(){
@@ -180,10 +182,10 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
   if(ticket!==S.token)return
   const f=S.filter
   node.innerHTML=`<div class="bio-modes">${MODES.map(([k,l])=>act('mode',l,k,(f.kind||'')===k?'lit':'')).join('')}</div>
-   ${['country','tag','related','place'].filter(k=>f[k]).map(k=>`<div class="bio-follow">${e({country:'Country',tag:'Tag',related:'Related to',place:'Place'}[k])} · <b>${e(k==='tag'?f.tagLabel||f.tag:k==='related'?f.relatedLabel||f.related:f[k])}</b> ${act('drop','×',k,'textlink','Remove filter')}</div>`).join('')}
+   ${['country','tag','related','place','region','area'].filter(k=>f[k]).map(k=>`<div class="bio-follow">${e({country:'Country',tag:'Tag',related:'Related to',place:'Place',region:'Place',area:'Map'}[k])} · <b>${e(k==='area'?'drawn area':f[k+'Label']||f[k])}</b> ${act('drop','×',k,'textlink','Remove filter')}</div>`).join('')}
    <details class="bio-facet" ${f.country?'':'open'}><summary>Countries of public activity</summary>${r.facets.country.map(([c,n])=>act('country',e(c)+' <b>'+n+'</b>',c,'chip'+(f.country===c?' on':''))).join('')}
    ${r.facets.unplaced?`<small>${r.facets.unplaced} without a recorded country</small>`:''}</details>
-   <small class="bio-count">${r.total} record${r.total===1?'':'s'}</small>
+   <small class="bio-count">${r.total} record${r.total===1?'':'s'}${r.total?' · '+btn('c-query','Show on the map',JSON.stringify(f),'textlink'):''}${f.country?' · '+btn('c-region','Place dossier','@'+f.country,'textlink'):''}</small>
    <div class="bio-list">${r.items.map(c=>`<button type="button" data-act="b-open" data-val="${e(c.id)}" class="bio-row ${c.id===S.id&&S.pane==='dossier'?'on':''}">${portrait(c)}<div><b>${e(c.name)}</b><small>${e([c.role,c.country].filter(Boolean).join(' · '))}</small></div></button>`).join('')||empty('No matching records.')}</div>
    ${r.total>r.items.length?act('more','Show more · '+(r.total-r.items.length)+' remaining','','outline'):''}`
  }
@@ -247,7 +249,7 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
    html=block('positions')+block('politics')+block('intellectual')+`<section><h3>Recorded statements</h3><div class="bio-statements">${d.statements?'Loading passages…':'<p class="bio-note">No passages in the source library are attributed to a speaker linked to this record.</p>'}</div></section>`
   }else if(S.tab==='geography'){
    const refs=[...d.claims].flatMap(c=>c.places.map(p=>({...p,claim:c})))
-   html=`<p class="bio-note">Each place carries the kind of association the source documents. A birthplace is not a residence, and a jurisdiction is not a home.</p>${map(refs)}
+   html=`<p class="bio-note">Each place carries the kind of association the source documents. A birthplace is not a residence, and a jurisdiction is not a home.</p>${map(refs)}<div class="row wrap">${btn('c-entity','Open in Cartography ⤢',d.id+'|'+d.name,'outline')}</div>
     ${Object.entries(groupBy(refs,p=>p.role)).map(([role,list])=>`<section><h3>${e(meta.place_roles[role])}</h3>${list.map(p=>`<div class="bio-claim"><div><b>${e(p.path)}</b> <small>${e(p.level+' · '+p.status+(p.lat==null?' · no coordinates recorded':''))}</small></div>
      <div class="bio-meta"><small>${e(pred(p.claim))} ${e(p.claim.other_name||p.claim.value||p.claim.role)} · ${years(p.claim)}</small>${state().view!=='biography'?act('tomap','Show on the Study map',d.id+'|'+p.claim.id+'|'+p.claim.places.indexOf(p.claim.places.find(x=>x.path===p.path&&x.role===p.role)),'outline'):''}</div>${p.note?`<p class="bio-note">${e(p.note)}</p>`:''}${sources(p.claim,d)}</div>`).join('')}</section>`).join('')||empty('No geographic associations recorded.')}
     ${block('origins')}`
@@ -313,7 +315,7 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
   const names=state().ws.studies
   return `<small>${act('pane','← All tags','tags')}</small><h1>${e(r.tag.label)}</h1><p class="bio-summary">${e(r.tag.definition)}</p>
    <div class="row wrap">${r.children.map(t=>chip([t.id,t.label])).join('')}${r.tag.parent?act('tag','↑ Broader','' + r.tag.parent,'outline'):''}
-   ${act('usetag','List these records in the directory',r.tag.id+'|'+r.tag.label,'outline')}${r.statements?btn('tag',r.statements+' passages in the source library',r.tag.id,'outline'):''}</div>
+   ${act('usetag','List these records in the directory',r.tag.id+'|'+r.tag.label,'outline')}${btn('c-query','Show on the map',JSON.stringify({tag:r.tag.id,tagLabel:r.tag.label}),'outline')}${r.statements?btn('tag',r.statements+' passages in the source library',r.tag.id,'outline'):''}</div>
    <p class="bio-denominator"><b>${r.total}</b> record${r.total===1?'':'s'} in <b>${Object.keys(byCountry).length}</b> countr${Object.keys(byCountry).length===1?'y':'ies'}${r.studies.length?' · passages in '+r.studies.map(s=>btn('study',e(names.find(x=>x.id===s.id)?.name||s.id)+' ('+s.statements+')',s.id,'textlink')).join(' · '):''}</p>
    <div class="bio-grid">${Object.entries(byCountry).map(([country,items])=>`<section><h3>${e(country)} <small>${items.length}</small></h3>${items.map(c=>`<div class="bio-item">${row(c).replace('b-peek','b-open')}</div>`).join('')}</section>`).join('')}</div>
    ${r.claims.length?`<section><h3>Why these records carry the tag</h3>${r.claims.map(c=>`<p class="bio-use">${sure(c)} ${act('open',e(c.name),c.subject,'bio-ref')} <small>${e(c.country)}</small> · ${e(meta.predicates[c.predicate].label)} ${e(c.value||c.role)} <small>${c.evidence} source${c.evidence===1?'':'s'}</small></p>`).join('')}</section>`:''}`

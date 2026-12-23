@@ -12,7 +12,7 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 |---|---|---|---|
 | Biography | Full | biography | Biography |
 | Quant | First measures over canonical records; existing Observatory and economy widgets registered | quant, heatmap, cohorts, coverage, balance, economy, markets, industry | Observatory |
-| Cartography | Existing map adapted: typed associations, emits place selections, opens dossiers | geo | none yet |
+| Cartography | Full. One map engine for the widget, the workspace and contextual openings, over the [shared geographic library](CARTOGRAPHY.md) | cartography, geo | Cartography |
 | Newsfeed | Existing Newsroom and journal widgets registered | news, discoveries, brief, dispatch, journal | Newsroom |
 | Chronology | Existing widgets registered; dossier timeline | timeline, chronicle, shifts, claims | none yet |
 | Language and culture | Existing widgets registered | journal, vocabulary, glossary, pulse | Public Pulse |
@@ -29,8 +29,9 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 | Geographic references | `place_ref` (role, path, level, status, optional coordinates). Paths use the same `A > B > C` branches as Study maps | schema 8 |
 | Time | ISO partial dates (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`) in `started` and `ended`; the source's wording in `period` when no date can be encoded | shared |
 | Language and translation | Original wording is stored; `evidence.language` and `entity.native` record it. Readings and glosses stay in the existing Pulse and journal tables | shared |
-| Query | `vox.query/1`: q, kind, country, tag, related, predicate, place, role, study, ids, after, before, plus limit and offset | `knowledge._where` |
-| Selection | `vox.selection/1`: `{type: place | country | tag | entity, value, label, from}` | `bus` in instruments.js |
+| Canonical places | `place_link` matches a recorded path to a place identifier (`iso:ZMB`, `us:39049`, `gn:…`) with its status and method; `place_within` lists every area that contains it | schema 9 |
+| Query | `vox.query/1`: q, kind, country, tag, related, predicate, place, region, area, role, study, ids, after, before, plus limit and offset | `knowledge._where` |
+| Selection | `vox.selection/1`: `{type: place | country | region | area | tag | entity, value, label, from}` | `bus` in instruments.js |
 | Instrument configuration | Plain properties on the widget, saved in the Study revision | Study revisions |
 | Study revisions | Unchanged. Instrument widgets are ordinary widgets | schema 1 |
 
@@ -54,16 +55,7 @@ Measured figures are in the [release report](../REPORT.md).
 
 ### Cartography
 
-Today the Study map draws `study.places` rows. Biography adds typed rows to that same list and reads `place_ref` for a selection through `kb-places`. The next steps reuse the same pieces:
-
-* **Layers** are `place_ref.role` values plus the existing map fields. A layer is a filter, not a copy.
-* **Points, regions, routes** · points exist. Regions and routes need a geometry reference on `place_ref` that points to a licensed boundary file by identifier. Vox stores no boundary it was not given.
-* **Choropleth** is `kb-quant` grouped by a path level, drawn only where a boundary file exists; otherwise a ranked list with the same denominator line.
-* **Time** uses the claim's `started` and `ended`. **Hierarchy** is the path. **Legends** come from the role and status vocabularies.
-* **Tag and relationship filters** are `vox.query/1` terms. **Click-through** opens the dossier or the cited evidence. **Comparison** is two maps with different queries.
-* A map selection already filters Biography and Quant widgets in the same Study; a Newsfeed widget accepts the same selection.
-
-A place always carries the kind of association and a status. Coordinates, boundaries and group distributions are stored only when a source supplies them.
+Built in VOX-015. See [Cartography](CARTOGRAPHY.md) for the guide and the `geo.map/1` contract. Later instruments can use the same pieces: emit `region` or `area` selections, store a `geo.map/1` document to reopen a map, and read figures or boundaries through [vox/geolibrary.py](../vox/geolibrary.py) instead of keeping a copy.
 
 ### Quant
 

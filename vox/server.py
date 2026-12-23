@@ -14,6 +14,13 @@ from .store import ROOT, connect, check, dump, one
 
 
 class Handler(BaseHTTPRequestHandler):
+    def handle(self):
+        # A map cancels requests for tiles that left the view. A closed connection is not an error.
+        try:
+            super().handle()
+        except ConnectionError:
+            pass
+
     protocol_version = "HTTP/1.1"
     timeout = 12
 
@@ -40,6 +47,54 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
+    def asset(self, path):
+        """One file of the shared geographic library, with byte ranges so a map reads only the tiles it shows."""
+        from .geo import LIB
+        dataset, name = path[len("/geo/"):].split("/")
+        target = LIB.path(dataset, name)
+        if not target:
+            return self.send({"error":"This dataset is not on this computer"},code=404)
+        info = target.stat()
+        size, tag = info.st_size, f'"{info.st_mtime_ns:x}-{info.st_size:x}"'
+        if self.headers.get("If-None-Match") == tag and not self.headers.get("Range"):
+            self.send_response(304)
+            self.send_header("ETag",tag)
+            self.end_headers()
+            return
+        spec = re.fullmatch(r"bytes=(\d*)-(\d*)",self.headers.get("Range","").strip())
+        start, end = 0, size-1
+        # A range made against an older file is answered with the whole current one, as HTTP requires.
+        partial = bool(spec and (spec[1] or spec[2]) and self.headers.get("If-Range",tag) == tag)
+        if partial:
+            start, end = (int(spec[1]), min(int(spec[2] or size-1),size-1)) if spec[1] else (max(0,size-int(spec[2])),size-1)
+            if start > end or start >= size:
+                self.send_response(416)
+                self.send_header("Content-Range",f"bytes */{size}")
+                self.send_header("Content-Length","0")
+                self.end_headers()
+                return
+        self.send_response(206 if partial else 200)
+        self.send_header("Content-Type",{".geojson":"application/geo+json",".json":"application/json"}.get(target.suffix,"application/octet-stream"))
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Accept-Ranges","bytes")
+        self.send_header("ETag",tag)
+        self.send_header("Cache-Control","private, max-age=0, must-revalidate")
+        if partial:
+            self.send_header("Content-Range",f"bytes {start}-{end}/{size}")
+        self.send_header("Content-Length",str(end-start+1))
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        with open(target,"rb") as f:
+            f.seek(start)
+            left = end-start+1
+            while left:
+                block = f.read(min(left,1<<18))
+                if not block:
+                    break
+                self.wfile.write(block)
+                left -= len(block)
+
     def route(self):
         port = self.server.server_port
         host = self.headers.get("Host")
@@ -54,6 +109,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             with closing(connect(home)) as db:
                 return self.send(dict(status="ok",schema=one(db,"PRAGMA user_version")))
+        if re.fullmatch(r"/geo/[a-z0-9-]+/[A-Za-z0-9._-]+",path):
+            return self.asset(path)
         if path.startswith("/api/"):
             name = path[5:]
             with closing(connect(home)) as db, db:
@@ -72,7 +129,8 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute("BEGIN")
                     result = service.read(db,name,args,home)
             return self.send(result)
-        files = {"/bio.js":"web/bio.js","/bio.css":"web/bio.css","/instruments.js":"web/instruments.js","/words.js":"web/words.js","/industry.js":"web/industry.js","/regional.js":"web/regional.js","/regional.css":"web/regional.css","/atlas.js":"web/atlas.js","/atlas.css":"web/atlas.css","/land.js":"web/land.js","/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
+        files = {"/carto.js":"web/carto.js","/carto.css":"web/carto.css","/mapkit.js":"web/mapkit.js","/vendor/maplibre-gl.mjs":"web/vendor/maplibre-gl.mjs","/vendor/maplibre-gl-worker.mjs":"web/vendor/maplibre-gl-worker.mjs","/vendor/maplibre-gl.css":"web/vendor/maplibre-gl.css","/vendor/pmtiles.js":"web/vendor/pmtiles.js",
+                 "/bio.js":"web/bio.js","/bio.css":"web/bio.css","/instruments.js":"web/instruments.js","/words.js":"web/words.js","/industry.js":"web/industry.js","/regional.js":"web/regional.js","/regional.css":"web/regional.css","/atlas.js":"web/atlas.js","/atlas.css":"web/atlas.css","/land.js":"web/land.js","/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
                  "/pulse.js":"web/pulse.js", "/pulse.css":"web/pulse.css",
                  "/observatory.js":"web/observatory.js", "/observatory.css":"web/observatory.css",
@@ -89,10 +147,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({"error":"Not found"},code=404)
         if not target.is_file():
             return self.send({"error":"Not found"},code=404)
-        mime = {".js":"application/javascript",".css":"text/css",".md":"text/plain; charset=utf-8",
+        mime = {".js":"application/javascript",".mjs":"application/javascript",".css":"text/css",".md":"text/plain; charset=utf-8",
                 ".html":"text/html; charset=utf-8",".json":"application/json",".svg":"image/svg+xml",
                 ".jpg":"image/jpeg"}.get(target.suffix)
-        if path in files and target.suffix in (".js",".css",".svg"):
+        if path in files and target.suffix in (".js",".mjs",".css",".svg"):
             self.static_tag=f'"{target.stat().st_mtime_ns}-{target.stat().st_size}"'
             if self.headers.get("If-None-Match")==self.static_tag:
                 self.send_response(304)

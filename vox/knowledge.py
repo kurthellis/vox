@@ -645,6 +645,16 @@ def _where(db, a):
                        OR path LIKE ? OR path LIKE ?))""")
         like = lambda s: s.replace("%", "").replace("_", " ")
         args += [last, sel, like(sel) + " > %", last, "% > " + like(last), "% > " + like(last) + " > %"]
+    if a.get("region"):
+        from .geo import region_clause
+        sql, extra = region_clause(db, [x for x in str(a["region"]).split(",") if x][:12])
+        clauses.append(sql)
+        args += extra
+    if a.get("area"):
+        from .geo import area_clause
+        sql, extra = area_clause(db, a["area"])
+        clauses.append(sql)
+        args += extra
     if a.get("role") and a.get("role") in PLACE_ROLES:
         clauses.append("e.id IN (SELECT entity FROM place_ref WHERE role=?)")
         args.append(a["role"])
@@ -866,6 +876,12 @@ def quant(db, a):
             f"SELECT e.{by},count(*) FROM entity e{where} AND e.{by}<>'' GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 60", args)]
         covered = one(db, f"SELECT count(*) FROM entity e{where} AND e.{by}<>''", *args)
         unit = "records"
+    elif by == "tag" and not a.get("family"):
+        found = [dict(key=k, label=l, n=n) for k, l, n in db.execute(
+            f"""SELECT t.id,t.label,count(DISTINCT c.target) FROM classification c JOIN tag t ON t.id=c.tag
+            WHERE c.scope='entity' AND c.target IN ({scope}) GROUP BY t.id ORDER BY 3 DESC,2 LIMIT 60""", args)]
+        covered = one(db, f"SELECT count(DISTINCT target) FROM classification WHERE scope='entity' AND target IN ({scope})", *args)
+        unit = "records carrying each tag. A record can carry several"
     elif by == "tag":
         family = one(db, "SELECT tag FROM alias WHERE term=?", norm(a.get("family") or "")) or a.get("family")
         check(family and one(db, "SELECT id FROM tag WHERE id=?", family), "Choose a tag family to count")
@@ -924,7 +940,7 @@ def schema(db=None, a=None):
         predicates={k: dict(label=v[0], inverse=v[1], dimension=v[2], object=v[3]) for k, v in PREDICATES.items()},
         dimensions=DIMENSIONS, sensitive=SENSITIVE, place_roles=PLACE_ROLES, levels=LEVELS, status=STATUS,
         appraisal=APPRAISAL, evidence_kinds=EVIDENCE_KINDS,
-        filters=["q", "kind", "country", "tag", "related", "predicate", "place", "role", "study", "ids", "after", "before"])
+        filters=["q", "kind", "country", "tag", "related", "predicate", "place", "region", "area", "role", "study", "ids", "after", "before"])
 
 
 

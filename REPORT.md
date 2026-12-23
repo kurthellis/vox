@@ -1,3 +1,84 @@
+# VOX-015 · The Cartographic Observatory
+
+Vox 1.15.0 · SQLite schema 9 · 23 December 2026 Eastern · built from 95427db6f3e91661e95b6d4edc98cfe4169ae2a3 (VOX-014). [Viewing guide and contracts](docs/CARTOGRAPHY.md) · [instrument architecture](docs/INSTRUMENTS.md) · [shared geographic library](https://github.com/kurthellis/omni-compute/blob/feature/geo-library-001/docs/geo-library-001/LIBRARY.md) · [publication report](https://github.com/kurthellis/omni-compute/blob/feature/geo-library-001/docs/geo-library-001/PUBLICATION.md).
+
+## What changed
+
+Cartography is the second full research instrument. One map module serves a Study widget, a full workspace and an opening from any dossier, tag or country. A widget opens in the workspace with its layers, filters, selection and position, and the workspace can save back to it.
+
+* **Places.** 290,504 searchable countries, divisions and towns. A place dossier joins what Vox already holds: people and institutions by kind of association, figures with their years, infrastructure, and Studies.
+* **Layers.** 42 layers from the shared library, with order, opacity, legends, filters, a year control where the source has dates, and sources and limits one click away. World Bank indicators for countries, census figures for US counties and Ohio tracts.
+* **Work on the map.** Comparison of two to four places, two linked maps, distance and area, drawn areas, parcel filters with exact totals, and saved maps for any Study.
+* **One selection.** `vox.query/1` gained `region` and `area`, so Biography, Quant and Cartography filter each other.
+
+Existing data are preserved. The migration backs up the database and adds four tables. It never edits a recorded place name; the link to a canonical place is kept beside it with its method and certainty.
+
+The library is a shared Omni resource. Vox reads it from `C:\ESL\Library\Geography` and works without it.
+
+## Demonstrations
+
+**Geography of Influence · four countries.** Three maps, two Quant widgets and a directory over the VOX-014 research. Selecting a country on a map filters the others. 59 of 353 records have a recorded place; the map states the other 294 instead of guessing. 26 institution seats were added from the Research Organization Registry, each with its evidence. That package stays in the owner's workspace, like the VOX-014 research.
+
+**The Land Observatory · central Ohio.** Seven maps of public records for Franklin County: 495,379 parcels with acreage, land use, recorded sales, estimated road frontage, slope, soil, flood zones, wetlands, roads and buildings, beside 549,390 state well logs and 7,437 USGS wells. No owner name or mailing address was requested. Landowners' names inside USGS well titles were replaced with the county well number.
+
+## Verification
+
+* 69 unit tests and six browser suites passed on the release code: the new Cartography workflow and the five existing ones (Biography, browser, newsroom, observatory, pulse).
+* The Cartography suite builds an invented library and walks the owner's path: add a map to an existing Study, select a region, filter Quant, open the workspace, inspect a parcel and its sources, compare, save, restart and reopen.
+* The upgrade was rehearsed on a copy of the live data. Row counts in existing tables changed only by the additions named above, and a second run added nothing.
+* Estimated frontage was checked against the county's own wording. Of parcels of an acre or more, 62 % of those addressed as "rear" are flagged as having no road at the boundary, against 12 % of the rest.
+
+Defects found by looking at real maps, and fixed:
+
+* The tile encoder skipped the main outline of some repaired shapes. Canada, Australia and Chile showed as "no value", and Antarctica filled the southern sea. Every polygon layer was redrawn and the encoder has tests for it.
+* The first frontage rule flagged 7,500 rural parcels (50,000 acres) whose legal boundary runs along the road's centre line. The rule now counts them as fronting the road.
+* A direct link to a map lost its address before the map opened, and switching the theme left the map in the old colours.
+
+## Performance
+
+Measured on this laptop (Intel UHD 620) in headless Chrome at 1440 × 900 with the real library. Median of three runs, each in a new browser.
+
+| Measure | Result |
+|---|---|
+| Vox opening, VOX-014 · VOX-015 | 0.77 s · 0.76 s |
+| Vox server start on a new copy of the data, VOX-014 · VOX-015 (includes the one-time upgrade) | 0.4 s · 1.5 s |
+| Workspace, first opening · reopening, fully drawn | 1.5 s · 0.7 s |
+| Place search | 0.23 s |
+| Country dossier with the map moved to it | 0.9 s |
+| Indicator for all countries · tag filter | 0.23 s · 0.14 s |
+| Study with 3 maps · Study with 7 maps, first map drawn | 1.1 s · 1.2 s |
+| Panning and zooming: no layers · one · two · five layers | 60 · 54 · 50 · 48 frames a second |
+| Slowest 5 % of frames with five layers | 39 ms or more |
+| Adding a layer · hiding · showing | 0.10–0.33 s · 0.11 s · 0.27 s |
+| Requests by a hidden layer after moving the map | 0 |
+| Filter over 495,379 parcels, first · repeated | 0.06 s (0.47 s once, with a cold disk cache) · 0.03 s |
+| Parcels inside a drawn area (23,561) | 0.73 s |
+| Page script memory: before · five layers · Study | 1.9 · 15.4 · 13.9 MB, without map worker and graphics memory |
+| Server memory after the whole run | 95 MB |
+| Whole run of 25 steps | about 270 local requests, 16 MB |
+| Same steps with a catalogue ten times larger (320 entries, 1.4 MB) | within the spread above, except showing a layer (0.33 s) and memory (+2 MB) |
+
+Only maps on screen run; a Study keeps at most two live and shows a still picture for the rest. Not measured: reading the library over the internet. The browser asks for the same small byte ranges either way, so about 270 reads would cost about $0.0001 in R2 read requests. That is a projection.
+
+## Limitations
+
+* Cartography covers the research Vox holds. A blank country means no record, not no influence.
+* Parcels, sales and zoning cover one county, and zoning only the City of Columbus. Dates differ by layer.
+* Frontage, flood and wetland values are screening indicators. They do not settle access, title, wetland status, flood risk or development rights.
+* Soil water tables are survey estimates for a typical year. Many USGS levels are decades old. No surface is drawn between wells.
+* World boundaries are generalized and follow one source, geoBoundaries; disputed areas are named as such.
+* Below zoom 13 only larger parcels are drawn. Counts always include every parcel.
+* The USGS mineral database could not be downloaded and is listed as proposed.
+* Nothing has been published to R2. The library is staged on this computer for the owner's one-step publication.
+
+## Execution
+
+Claude Code with Claude Opus 5.6 (`claude-opus-5-6`), one agent, no subagents. Started 2026-12-23 03:29 UTC; the shared library in Omni was built in the same session. Token counts from the session log up to this report: 436,939 output, 1,395,845 cache writes, 52,192,728 cache reads, 460 uncached input. List-price value was not calculated.
+
+Local computer only: no cloud jobs, paid interfaces, purchases, uploads or scheduled collection. Preparing the final library files took about 3.8 hours of processing, partly in parallel on a laptop in use; wetlands (76 min), rivers and lakes (29 min) and boundaries (25 min) were the longest. Several layers were drawn twice because of the encoder defect. Headless Chrome ran for roughly 15 minutes in all; that figure is an estimate.
+
+## Previous release
+
 # VOX-014 · Anatomy of Influence
 
 Vox 1.14.0 · SQLite schema 8 · 22 December 2026 Eastern · built from 0854b2421d3ed99c703929dacd5be3064b852e40 (VOX-013). [Biography guide](docs/BIOGRAPHY.md) · [instrument architecture](docs/INSTRUMENTS.md) · [fictional package](sample/knowledge.json). For the exact public revision run git log -1 --format="%H" --grep="VOX-014: Anatomy of Influence".

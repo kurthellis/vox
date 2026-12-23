@@ -1,6 +1,6 @@
 """Application operations shared between the local server and automation."""
 import json
-from . import journal, catalog, feeds, intake, knowledge, mapping, media, newsroom, observatory, pulse
+from . import journal, catalog, feeds, geo, intake, knowledge, mapping, media, newsroom, observatory, pulse
 from .store import (attach, backup, check, dump, now, one, rows, save_study, studies, uid, VERSION, WIDGETS)
 from .query import analyze, inspect, query, sources
 
@@ -17,9 +17,11 @@ def read(db, name, args, home):
         return dict(**suggest(db,lang,args["text"]),route=translation_route(
             lang,args.get("difficult")=="1",args.get("consequential")=="1"))
     if name == "toolbot":
-        return {"read":{**newsroom.READS,**observatory.READS,**pulse.READS,**knowledge.READS},"journal":"docs/JOURNAL.md","knowledge":"docs/BIOGRAPHY.md","instruments":"docs/INSTRUMENTS.md","write":{**journal.TOOLS,**newsroom.WRITES,**observatory.WRITES,**pulse.WRITES,**knowledge.WRITES},
+        return {"read":{**newsroom.READS,**observatory.READS,**pulse.READS,**knowledge.READS,**geo.READS},"journal":"docs/JOURNAL.md","knowledge":"docs/BIOGRAPHY.md","instruments":"docs/INSTRUMENTS.md","geography":"docs/CARTOGRAPHY.md","write":{**geo.WRITES,**journal.TOOLS,**newsroom.WRITES,**observatory.WRITES,**pulse.WRITES,**knowledge.WRITES},
                 "pulse":"docs/PULSE.md",
                 "protocol":"docs/NEWSROOM.md","research":"docs/OBSERVATORY.md"}
+    if name in geo.READS:
+        return geo.read(db,name,args)
     if name in knowledge.READS:
         return knowledge.read(db,name,args)
     if name in pulse.READS:
@@ -85,8 +87,8 @@ def read(db, name, args, home):
 def write(db, name, data, home):
     if name == "toolbot":
         op,body=data["tool"],data.get("input",{})
-        check(isinstance(body,dict) and op in {**journal.TOOLS,**newsroom.READS,**newsroom.WRITES,**observatory.READS,**observatory.WRITES,**pulse.READS,**pulse.WRITES,**knowledge.READS,**knowledge.WRITES},"Unknown Vox tool")
-        return read(db,op,body,home) if op in {**newsroom.READS,**observatory.READS,**pulse.READS,**knowledge.READS} else write(db,op,body,home)
+        check(isinstance(body,dict) and op in {**journal.TOOLS,**newsroom.READS,**newsroom.WRITES,**observatory.READS,**observatory.WRITES,**pulse.READS,**pulse.WRITES,**knowledge.READS,**geo.READS,**geo.WRITES,**knowledge.WRITES},"Unknown Vox tool")
+        return read(db,op,body,home) if op in {**newsroom.READS,**observatory.READS,**pulse.READS,**knowledge.READS,**geo.READS} else write(db,op,body,home)
     if name=="pulse-collect":
         from .listen import collect
         data=collect(data)
@@ -101,6 +103,8 @@ def write(db, name, data, home):
         if one(db,"SELECT 1 FROM outlet WHERE id=?",data["id"]):
             return newsroom.refresh(db,data["id"])
         return feeds.refresh(db, data["id"])
+    if name == "geo-query":
+        return geo.query(data)
     if name == "word-lookup":
         from .words import lookup
         check(isinstance(data,dict), "Expected an object")
@@ -120,6 +124,8 @@ def write(db, name, data, home):
         if result["saved"] and (data.get("profiles") or data.get("directory")):
             knowledge.sync(db)
         return result
+    if name in geo.WRITES:
+        return geo.write(db,name,data)
     if name in knowledge.WRITES:
         return knowledge.write(db,name,data)
     if name == "word-save":

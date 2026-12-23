@@ -1,6 +1,8 @@
 # Vox
 
-**VOX-014 · Anatomy of Influence** adds Biography, the first full research instrument: one canonical record per person and institution, typed relationships with evidence and certainty, shared tags across countries, and a dossier that opens as a Study widget, a full workspace or from any name. See the [Biography guide](docs/BIOGRAPHY.md), the [instrument architecture](docs/INSTRUMENTS.md) and the [release record](REPORT.md). SQLite schema 8.
+**VOX-015 · The Cartographic Observatory** adds Cartography, the second full research instrument: search any country, province or city, open its dossier, see the people and institutions documented there, add layers of water, land, terrain and infrastructure, and save the map for any Study. It reads a geographic library that Omni shares with other applications. See the [Cartography guide](docs/CARTOGRAPHY.md) and the [release record](REPORT.md). SQLite schema 9.
+
+**VOX-014 · Anatomy of Influence** adds Biography, the first full research instrument: one canonical record per person and institution, typed relationships with evidence and certainty, shared tags across countries, and a dossier that opens as a Study widget, a full workspace or from any name. See the [Biography guide](docs/BIOGRAPHY.md), the [instrument architecture](docs/INSTRUMENTS.md) and the [release record](REPORT.md).
 
 **VOX-009 · Regional Intelligence Desk** brings multilingual reporting, economic snapshots, photography and geographic evidence into reusable Studies. See the [owner guide](docs/REGIONAL.md) and [release record](REPORT.md).
 

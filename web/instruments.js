@@ -8,22 +8,23 @@ export const instruments={
   widgets:['biography'],workspace:'biography',context:['person','institution','tag','place'],
   reads:['entity','claim','evidence','tag','place_ref','appraisal','statement'],
   queries:['kb-entities','kb-entity','kb-network','kb-tag','kb-compare','kb-places'],
-  accepts:['place','country','tag','entity'],emits:['entity','tag','place']},
+  accepts:['place','region','area','country','tag','entity'],emits:['entity','tag','place']},
  quant:{title:'Quant',icon:'chart',status:'first measures',
   summary:'Counts over the selected records with the denominator and the missing values stated.',
   widgets:['quant','heatmap','cohorts','coverage','balance','economy','markets','industry'],workspace:'observatory',context:['tag','statement'],
   reads:['entity','claim','tag','observation'],queries:['kb-quant','search','lab-run'],
-  accepts:['place','country','tag','entity'],emits:['country','tag','entity']},
- cartography:{title:'Cartography',icon:'globe',status:'map adapted',
-  summary:'Places with the kind of association they document. Selecting a branch filters linked instruments.',
-  widgets:['geo'],workspace:null,context:['place','person','institution'],
-  reads:['place_ref','study.places','regional records'],queries:['kb-places'],
-  accepts:['entity','tag'],emits:['place']},
+  accepts:['place','region','area','country','tag','entity'],emits:['country','tag','entity']},
+ cartography:{title:'Cartography',icon:'globe',status:'instrument',
+  summary:'Maps of documented associations, indicators, terrain, water, infrastructure and land, from the shared geographic library.',
+  widgets:['cartography','geo'],workspace:'cartography',context:['place','person','institution','tag'],
+  reads:['place_ref','place_link','claim','study.places','geo-catalog'],
+  queries:['geo-catalog','geo-associations','geo-links','geo-place','geo-values','geo-query','kb-quant'],
+  accepts:['region','area','entity','tag','country','place'],emits:['region','area','tag']},
  newsfeed:{title:'Newsfeed',icon:'feed',status:'newsroom adapted',
   summary:'Reporting in its original language with translation, filtered by place, source, person or tag.',
   widgets:['news','discoveries','brief','dispatch','journal'],workspace:'news',context:['person','institution','place','tag'],
   reads:['dispatch','outlet','source','statement'],queries:['desk','search'],
-  accepts:['place','country','tag','entity'],emits:['entity','place','tag']},
+  accepts:['place','region','area','country','tag','entity'],emits:['entity','place','tag']},
  chronology:{title:'Chronology',icon:'time',status:'widgets adapted',
   summary:'Dated claims, positions and publications in order, with undated records kept apart.',
   widgets:['timeline','chronicle','shifts','claims'],workspace:null,context:['person','institution','tag'],
@@ -50,7 +51,7 @@ export const bus={
  // A selection becomes extra vox.query/1 terms. Returns null when it does not apply.
  query(sel=this.current){
   if(!sel)return null
-  return ({place:{place:sel.value},country:{country:sel.value},tag:{tag:sel.value},entity:{related:sel.value}})[sel.type]||null
+  return ({place:{place:sel.value},country:{country:sel.value},tag:{tag:sel.value},entity:{related:sel.value},region:{region:sel.value},area:{area:sel.value}})[sel.type]||null
  }
 }
 
