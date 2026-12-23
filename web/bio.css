@@ -12,7 +12,7 @@ button.bio-title{font:600 16px/1.3 var(--serif);color:var(--ink);text-align:left
 .bio-w .row.wrap{gap:5px;margin:8px 0}.bio-foot{gap:8px;margin-top:11px}.bio-foot .outline,.bio-actions .outline,.bio-bar .outline{padding:5px 10px;font-size:12px;border-radius:7px}
 .bio-wait{color:var(--muted);padding:8px 0}.bio-count{display:block;color:var(--muted);margin:2px 0 6px}
 .bio-row{display:flex;gap:10px;align-items:center;padding:7px 4px;width:100%;text-align:left;border-radius:8px}.bio-row+.bio-row{border-top:1px solid var(--line)}
-.bio-row div{min-width:0;flex:1;display:flex;flex-direction:column;text-align:left}.bio-row .bio-title{text-align:left}.bio-row small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bio-row div{min-width:0;flex:1;display:flex;flex-direction:column;text-align:left}.bio-row .bio-title{text-align:left;justify-content:flex-start}.bio-row small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 button.bio-row:hover,.bio-row.on{background:var(--wash)}.bio-row.on{box-shadow:inset 3px 0 var(--blue)}
 .bio-item{padding:11px 0;border-top:1px solid var(--line)}
 .bio-expanded{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}.bio-expanded h4{margin:13px 0 3px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}

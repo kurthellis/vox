@@ -68,6 +68,7 @@ Limits of the research. It is a small selection, not a survey of any country. On
 * No coordinates were added. Places from the research appear in lists and branches, not as points.
 * Legacy directory relationships without a clear type appear as Documented association with their original wording. Library speakers matched only by name need the owner's confirmation.
 * No portraits were fetched. Existing cached portraits are reused.
+* Two researchers described some of the same facts in different words, so a few relationships appear twice (for example Hage Geingob leading the United Nations Institute for Namibia, once from Namibian and once from Zambian sources), and one city is filed under two branch spellings. They were left as separate sourced claims.
 * The directory shows at most 300 records for one tag and 200 per request elsewhere.
 * Two instruments' widgets (Biography, Count) follow the shared selection. Newsroom and Observatory widgets do not yet.
 
