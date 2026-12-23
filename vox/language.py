@@ -828,7 +828,11 @@ def import_package(db, package):
                 held = one(db, "SELECT entry FROM pulse_gloss WHERE lang=? AND term=?", lang, lexical.normal(term))
                 n = int(not held or not json.loads(held).get("english"))
                 if n:
-                    db.execute("INSERT OR REPLACE INTO pulse_gloss(lang,term,entry) VALUES(?,?,?)", (lang, lexical.normal(term), dump({**(json.loads(held) if held else {}), **entry})))
+                    old = json.loads(held) if held else {}
+                    if old.get("resource"):
+                        # The dictionary keeps the credit for its senses. Only the English line is new.
+                        entry["resource"] = old["resource"] + " · short English: " + entry["resource"]
+                    db.execute("INSERT OR REPLACE INTO pulse_gloss(lang,term,entry) VALUES(?,?,?)", (lang, lexical.normal(term), dump({**old, **entry})))
                 report["glosses added"] += n
         for case, names in (package.get("cases") or {}).items():
             if one(db, "SELECT 1 FROM pulse_case WHERE id=?", case):

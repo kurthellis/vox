@@ -70,8 +70,12 @@ class LanguageAndCulture(unittest.TestCase):
             r = language.write(self.db, "lang-import", copy.deepcopy(self.pack))
         self.assertFalse(r["saved"] or r["problems"])
         self.assertFalse(self.get("lang")["lexemes"])
+        with self.db:
+            self.db.execute("INSERT INTO pulse_gloss(lang,term,entry) VALUES('pt','aluguel',?)", (json.dumps(dict(resource="A dictionary", senses=["money for a home"])),))
         self.assertTrue(self.load()["saved"])
         again = self.load()
+        held = json.loads(self.db.execute("SELECT entry FROM pulse_gloss WHERE term='aluguel'").fetchone()[0])
+        self.assertEqual((held["english"], held["senses"], held["resource"].split(" · ")[0]), ("rent", ["money for a home"], "A dictionary"))
         self.assertEqual((again["lexemes updated"], self.db.execute("SELECT count(*) FROM lexeme").fetchone()[0]), (1, 1))
 
     def test_import_refuses_unsupported_writing(self):
