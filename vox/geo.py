@@ -224,9 +224,10 @@ def place(db, a):
         up = next((c for c in chain[1:] if LIB.profile(c["id"])), None)
         context = dict(id=up["id"], name=up["name"], kind=up["kind"], profile=LIB.profile(up["id"])) if up else None
     cities = LIB.cities_of(p) if p.get("bbox") else []
+    from .language import about
     return dict(place=p, chain=[dict(id=c["id"], name=c["name"], kind=c["kind"]) for c in chain], profile=profile, context=context, cities=cities,
                 divisions=[dict(id=c["id"], name=c["name"], kind=c["kind"]) for c in LIB.children(pid) if c["kind"] != "city"][:200],
-                points=LIB.points_of(p), knowledge=people(db, pid), studies=related(db, pid), caution=CAUTION)
+                points=LIB.points_of(p), knowledge=people(db, pid), studies=related(db, pid), language=about(db, place=pid), caution=CAUTION)
 
 
 def compare(db, a):

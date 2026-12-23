@@ -15,7 +15,7 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 | Cartography | Full. One map engine for the widget, the workspace and contextual openings, over the [shared geographic library](CARTOGRAPHY.md) | cartography, geo | Cartography |
 | Newsfeed | Existing Newsroom and journal widgets registered | news, discoveries, brief, dispatch, journal | Newsroom |
 | Chronology | Existing widgets registered; dossier timeline | timeline, chronicle, shifts, claims | none yet |
-| Language and culture | Existing widgets registered | journal, vocabulary, glossary, pulse | Public Pulse |
+| Language and culture | Full. Essays, expressions, figures and [text comparisons](LANGUAGE.md); existing word clouds and lexicon registered | language, journal, vocabulary, glossary, pulse | Language |
 | Networks | Inside Biography | network, connections, correspondents | Biography |
 
 ## Shared contracts
@@ -28,7 +28,8 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 | Typed relationships | `claim` (subject, predicate, object or value, role, started, ended, period, certainty, note) | schema 8 |
 | Geographic references | `place_ref` (role, path, level, status, optional coordinates). Paths use the same `A > B > C` branches as Study maps | schema 8 |
 | Time | ISO partial dates (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`) in `started` and `ended`; the source's wording in `period` when no date can be encoded | shared |
-| Language and translation | Original wording is stored; `evidence.language` and `entity.native` record it. Readings and glosses stay in the existing Pulse and journal tables | shared |
+| Language and translation | Original wording is stored; `evidence.language` and `entity.native` record it. Readings and glosses stay in the existing Pulse and journal tables. An explained expression is a `lexeme`, matched to the dictionary by its written form | shared, schema 10 |
+| Place of a cultural record | `culture_place` stores the place a source covers and every area containing it. It never describes a writer | schema 10 |
 | Canonical places | `place_link` matches a recorded path to a place identifier (`iso:ZMB`, `us:39049`, `gn:…`) with its status and method; `place_within` lists every area that contains it | schema 9 |
 | Query | `vox.query/1`: q, kind, country, tag, related, predicate, place, region, area, role, study, ids, after, before, plus limit and offset | `knowledge._where` |
 | Selection | `vox.selection/1`: `{type: place | country | region | area | tag | entity, value, label, from}` | `bus` in instruments.js |
@@ -65,6 +66,10 @@ Built in VOX-015. See [Cartography](CARTOGRAPHY.md) for the guide and the `geo.m
 
 The Newsroom already holds feeds, dispatches, review stages and original-language text. A reusable Newsfeed widget is a saved `vox.query/1` (place, person, institution, tag, language) over dispatches and library sources, with the canonical entity as the join for people and institutions, the existing journal readings for translation, and the shared selection for filtering. It needs no new store. Collection remains manual and per feed; continuous monitoring and paid translation require separate authorization.
 
-### Chronology, Language and Networks
+### Language and Culture
 
-Chronology merges dated claims with dated statements for a selection. Language and culture link a tag or passage to the Cultural Lexicon and the dictionary tables. Networks is the relationship view of Biography and can become its own widget using `kb-network`.
+Built in VOX-016. See [Language and Culture](LANGUAGE.md) for the guide and the `vox.culture/1` package. Later instruments can cite a figure (`lang-measure`) or open an essay, an expression or a comparison by its identifier.
+
+### Chronology and Networks
+
+Chronology merges dated claims with dated statements for a selection. Networks is the relationship view of Biography and can become its own widget using `kb-network`.

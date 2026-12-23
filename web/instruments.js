@@ -29,10 +29,12 @@ export const instruments={
   summary:'Dated claims, positions and publications in order, with undated records kept apart.',
   widgets:['timeline','chronicle','shifts','claims'],workspace:null,context:['person','institution','tag'],
   reads:['claim','observation','source'],queries:['kb-entity','search'],accepts:['entity','tag','place'],emits:['period','entity']},
- language:{title:'Language and culture',icon:'book',status:'widgets adapted',
-  summary:'Original wording, readings, glosses and the Cultural Lexicon.',
-  widgets:['journal','vocabulary','glossary','pulse'],workspace:'pulse',context:['passage','tag'],
-  reads:['statement','pulse_piece','pulse_gloss','study.readings'],queries:['pulse','word-lookup'],accepts:['tag','place'],emits:['tag']},
+ language:{title:'Language and culture',icon:'book',status:'instrument',
+  summary:'What people say about work, money and home, in their own words, set beside what is measured.',
+  widgets:['language','journal','vocabulary','glossary','pulse'],workspace:'language',context:['place','person','institution','tag','passage'],
+  reads:['lexeme','measure','essay','concept','pulse_piece','evidence','statement','study.readings'],
+  queries:['lang','lang-lexeme','lang-measure','lang-essay','lang-compare','lang-passages','lang-piece','lang-cases','pulse','word-lookup'],
+  accepts:['place','region','area','country','tag','entity'],emits:['region','tag','entity']},
  network:{title:'Networks',icon:'link',status:'inside Biography',
   summary:'Direct documented relationships, with shared-institution context labelled as indirect.',
   widgets:['network','connections','correspondents'],workspace:'biography',context:['person','institution','tag'],
@@ -68,3 +70,7 @@ export function reader(api){
  get.clear=()=>cache.clear()
  return get
 }
+
+// A small opener that another instrument shows when language research exists for its subject.
+export const openers={}
+export const opener=(info,type,value,label)=>openers.language?.(info,type,value,label)||''

@@ -1,7 +1,7 @@
 // Cartography · the Cartographic Observatory. One implementation serves the Study widget, the full
 // workspace and the contextual openings. The map itself is web/mapkit.js; people, claims and Studies come
 // from the shared knowledge queries; everything geographic comes from the shared library catalogue.
-import {bus,reader} from './instruments.js'
+import {bus,reader,opener} from './instruments.js'
 import {openMap,blank,classes,number,sphere,ROLE_COLOR} from './mapkit.js'
 export {blank}
 const LIVE=2   // Live maps kept inside a Study. Older ones become still pictures.
@@ -172,7 +172,7 @@ export function cartography({ready,state,api,btn,icon,e,link,date,modal,form,fie
   space.addEventListener('dragover',ev=>{if(S.drag&&ev.target.closest?.('[data-layer-card]'))ev.preventDefault()})
   space.addEventListener('drop',ev=>{const c=ev.target.closest?.('[data-layer-card]');if(!S.drag||!c)return;ev.preventDefault();move(S.drag,doc().layers.findIndex(x=>x.id===c.dataset.layerCard));S.drag=null})
   document.addEventListener('keydown',ev=>{
-   if(!isOpen()||ev.defaultPrevented||dialog.open||document.body.classList.contains('bio-open')&&+document.querySelector('#bio-space')?.style.zIndex>+space.style.zIndex)return
+   if(!isOpen()||ev.defaultPrevented||dialog.open||[...document.querySelectorAll('#bio-space:not([hidden]),#lang-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex))return
    if(ev.key==='Escape'){if(S.toolName){useTool(null)}else if(space.querySelector('.ct-suggest:not([hidden])'))space.querySelector('.ct-suggest').hidden=true;else close();ev.preventDefault()}
    if(ev.key==='Enter'&&S.toolName==='area'&&!ev.target.closest('input,button'))finishArea()
    if(ev.key==='Backspace'&&S.toolName&&!ev.target.closest('input')){S.maps[S.side].undo();ev.preventDefault()}
@@ -192,7 +192,7 @@ export function cartography({ready,state,api,btn,icon,e,link,date,modal,form,fie
   S.side=0;S.docs.length=target.keep?S.docs.length:1;S.toolName=null
   for(const id of [...live.keys()])await freeze(id)
   space.hidden=false;document.body.classList.add('carto-open')
-  space.style.zIndex=Math.max(30,+document.querySelector('#bio-space')?.style.zIndex||30)+1
+  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#lang-space')].map(x=>+x.style.zIndex||0))+1
   frame();left();await maps()
   if(target.entity)await frameEntity()
   if(target.region)await choose({id:target.region},{fit:true})
@@ -366,6 +366,7 @@ export function cartography({ready,state,api,btn,icon,e,link,date,modal,form,fie
      ${['wdi:SP.POP.TOTL','wdi:NY.GDP.PCAP.PP.CD','wdi:SP.DYN.LE00.IN','wdi:SP.URB.TOTL.IN.ZS','acs:B01003_001:county','acs:B19013_001:county','acs:B25077_001:county'].map(val).filter(Boolean).map(show).join('')}</dl>
      ${r.context?`<p class="ct-note">This library holds no statistics for ${e(p.name)} itself. The Figures tab shows ${e(r.context.name)}, the area around it.</p>`:''}
      <p>${people.size?`<b>${people.size}</b> record${people.size===1?'':'s'} in Vox with a documented place here`:'No record in Vox has a documented place here'}${k.country.length?` · <b>${k.country.length}</b> with this country of public activity`:''}</p>
+     ${opener(r.language,'region',p.id,p.name)}
      ${k.groups.slice(0,3).map(g=>group(g,4)).join('')}
      ${r.cities.length?`<h3>Largest populated places</h3><p>${r.cities.slice(0,8).map(c=>act('dossier',e(c.name),c.id)+` <small>${number(c.population)}</small>`).join(' · ')}</p>`:''}
      <h3>Identity</h3><p class="ct-note">${e(p.id)}${p.codes?.iso_3166_2?' · ISO 3166-2 '+e(p.codes.iso_3166_2):''}${p.codes?.geoid?' · Census GEOID '+e(p.codes.geoid):''} · boundary from ${e(p.source||'')}. Boundaries are for reference and take no position on disputed areas.</p>`,

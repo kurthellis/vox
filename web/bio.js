@@ -1,7 +1,7 @@
 // Biography · Anatomy of Influence. One implementation serves the Study widget, its in-place
 // expansion and the full workspace. All data comes from the shared knowledge queries (kb-*).
 import land from './land.js'
-import {bus,reader} from './instruments.js'
+import {bus,reader,opener} from './instruments.js'
 const DOSSIER_TABS=[['overview','Overview'],['career','Career and education'],['relations','Relationships'],['positions','Positions'],
  ['geography','Geography'],['authority','Authority'],['evidence','Evidence'],['notes','Notes']]
 const MODES=[['person','People'],['institution','Institutions'],['','Everything']]
@@ -148,7 +148,7 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
    clearTimeout(S.timer)
    S.timer=setTimeout(()=>{S.filter={...S.filter,q:ev.target.value.trim()};S.shown=30;directory()},170)
   })
-  document.addEventListener('keydown',ev=>{const over=document.querySelector('#carto-space:not([hidden])')
+  document.addEventListener('keydown',ev=>{const over=[...document.querySelectorAll('#carto-space:not([hidden]),#lang-space:not([hidden])')].sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
    if(ev.key==='Escape'&&!ev.defaultPrevented&&space&&!space.hidden&&!dialog.open&&!(over&&+over.style.zIndex>+space.style.zIndex)){ev.preventDefault();close()}})
  }
  const isOpen=()=>!!space&&!space.hidden
@@ -165,7 +165,7 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
   if(target?.tag){S.tag=target.tag;S.pane='tag'}
   if(target?.pane)S.pane=target.pane
   space.hidden=false;document.body.classList.add('bio-open')
-  space.style.zIndex=Math.max(30,+document.querySelector('#carto-space')?.style.zIndex||0)+1
+  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#carto-space,#lang-space')].map(x=>+x.style.zIndex||0))+1
   frame();await Promise.all([directory(),pane()])
  }
  function frame(){
@@ -227,6 +227,7 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
     ${d.significance?`<p class="bio-why"><small>Why this voice matters</small>${e(d.significance)}</p>`:''}
     ${d.extra.tie?`<p class="bio-note">${e(d.extra.tie)}</p>`:''}
     ${d.extra.directory_note?`<p class="bio-note"><b>Regional directory note · recorded in the context of ${e(d.extra.scope||'a regional journal')}.</b> ${e(d.extra.directory_note)} It describes the people recorded with this institution and is not an account of the institution itself.</p>`:''}
+    ${opener(d.language,'related',d.id,d.name)}
     <div class="bio-grid">${['identity','career','office','education','positions','politics','intellectual','media','recognition'].map(k=>by[k]?`<section><h3>${e(meta.dimensions[k])}</h3>${by[k].slice(0,3).map(c=>claimLine(c,d)).join('')}${by[k].length>3?act('tab',by[k].length-3+' more',({education:'career',career:'career',office:'career',positions:'positions',recognition:'authority'})[k]||'evidence'):''}</section>`:'').join('')}
     ${Object.entries(incoming).slice(0,4).map(([label,list])=>`<section><h3>${e(label)} <small>${list.length}</small></h3>${list.slice(0,4).map(c=>claimLine(c,d,true)).join('')}${list.length>4?act('tab','All relationships','relations'):''}</section>`).join('')}</div>
     <section class="bio-ids"><h3>One identity across Vox</h3>${d.keys.map(k=>k.scheme==='speaker'?`<p>${k.status==='confirmed'?'Speaker in the source library':'Possibly the same speaker · exact name match, not reviewed'} · <b>${e(k.name)}</b>

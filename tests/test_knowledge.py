@@ -29,7 +29,7 @@ class KnowledgeTests(unittest.TestCase):
         return self.send("toolbot", dict(tool="kb-import", input={**copy.deepcopy(self.sample), "apply": True}))
 
     def test_migration_keeps_earlier_work(self):
-        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], 9)
+        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], 10)
         self.assertFalse(self.db.execute("PRAGMA foreign_key_check").fetchall())
         self.assertEqual({s["id"] for s in studies(self.db)} >= {"asia", "macro", "tech"}, True)
         # Curated public speakers became canonical people. Source-local labels did not.

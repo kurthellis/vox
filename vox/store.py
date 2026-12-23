@@ -8,7 +8,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("VOX_HOME") or Path(os.getenv("LOCALAPPDATA", Path.home())) / "Vox")
-VERSION = 9
+VERSION = 10
 
 
 def now():
@@ -113,11 +113,15 @@ def initialize(home=HOME, seed=True, target=VERSION):
                 # Match recorded places to the shared geographic library. Quick when nothing is new.
                 from . import geo
                 geo.link(db)
+            if target >= 10:
+                # Follow the geographic library when its version changes. Quick when nothing is new.
+                from . import language
+                language.relink(db)
 
 
 WIDGETS = ["sources", "insights", "details", "debate", "heatmap", "tags", "timeline", "evidence",
            "notes", "questions", "news", "cohorts", "pairs", "arguments", "tests", "balance", "coverage",
-           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary", "dispatch", "journal", "network", "register", "markets", "economy", "vocabulary", "chronicle", "inquiry", "correspondents", "brief", "industry", "biography", "quant", "cartography"]
+           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary", "dispatch", "journal", "network", "register", "markets", "economy", "vocabulary", "chronicle", "inquiry", "correspondents", "brief", "industry", "biography", "quant", "cartography", "language"]
 
 
 def save_study(db, obj, new=False):
@@ -139,6 +143,9 @@ def save_study(db, obj, new=False):
         if w["type"] == "cartography" and w.get("map"):
             from .geo import check_map
             check_map(w["map"])
+        if w["type"] == "language":
+            from .language import check_widget
+            check_widget(w)
     if new:
         db.execute("INSERT INTO study VALUES(?,?)", (sid, rev))
     else:

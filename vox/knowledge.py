@@ -770,8 +770,9 @@ def dossier(db, eid):
     speakers = [k["key"] for k in keys if k["scheme"] == "speaker" and k["status"] == "confirmed"]
     statements = one(db, "SELECT count(*) FROM statement t JOIN passage p ON p.id=t.passage WHERE p.speaker IN (%s)" %
                      ",".join("?" * len(speakers)), *speakers) if speakers else 0
+    from .language import about
     return dict(
-        **e, card=_cards(db, [eid])[0], claims=claims, incoming=incoming, evidence=_evidence(db, claims + incoming),
+        **e, language=about(db, entity=eid), card=_cards(db, [eid])[0], claims=claims, incoming=incoming, evidence=_evidence(db, claims + incoming),
         keys=keys, aliases=[r[0].split(":", 1)[1] for r in db.execute("SELECT key FROM entity_key WHERE entity=? AND scheme='alias'", (eid,))],
         statements=statements,
         appraisals=rows(db, """SELECT a.*,v.url,v.title FROM appraisal a LEFT JOIN evidence v ON v.id=a.evidence
@@ -858,7 +859,8 @@ def tag_view(db, a):
     studies = rows(db, cte + """SELECT col.study id,count(DISTINCT t.id) statements FROM classification c INDEXED BY by_tag
            JOIN statement t ON c.scope='statement' AND t.id=c.target JOIN passage p ON p.id=t.passage
            JOIN collection col ON col.source=p.source WHERE c.tag IN tree GROUP BY col.study ORDER BY 2 DESC""", *args)
-    return dict(tag=info[0], children=rows(db, "SELECT id,label FROM tag WHERE parent=? AND redirect IS NULL ORDER BY label", tag),
+    from .language import about
+    return dict(tag=info[0], language=about(db, tag=tag), children=rows(db, "SELECT id,label FROM tag WHERE parent=? AND redirect IS NULL ORDER BY label", tag),
                 total=total, items=_cards(db, ids), claims=claims, studies=studies,
                 statements=one(db, cte + "SELECT count(DISTINCT target) FROM classification INDEXED BY by_tag WHERE scope='statement' AND tag IN tree", *args))
 

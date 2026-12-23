@@ -1,3 +1,70 @@
+# VOX-016 · The Cultural and Language Observatory
+
+Vox 1.16.0 · SQLite schema 10 · 23 December 2026 Eastern · built from ac76d1ded058beb4327f40c88beec44c0ff5e89f (VOX-015). [Viewing guide, methods and contracts](docs/LANGUAGE.md) · [instrument architecture](docs/INSTRUMENTS.md).
+
+## What changed
+
+Language and Culture is the third full research instrument. One module serves a Study widget with eight views, a full workspace and openings from any dossier, place, tag or original passage.
+
+* **Reading.** Essays, regional briefings and findings by a named author. Figures, expressions, people and quotations open from the text. A finding must say what speaks against it.
+* **Lexicon.** Explained expressions with reading, literal and natural translation, uncertainty, sources, counted use and related words in other languages. Pointing at such a word in any original text finds its explanation before the dictionary entry.
+* **Comparison.** Up to six samples by collection, period, order and size: shared themes, distinctive and common words, word clouds with or without English. Every word and share leads to its passages.
+* **Numbers.** Official statistics and counts from texts, in separate lists, each with definition, limits, source and table.
+* **One selection.** A country chosen on a map filters the language panels, and the reverse. Place dossiers in Cartography and person dossiers in Biography show what the instrument holds about them.
+
+Existing data are preserved. The migration backs up the database and adds eight tables. No earlier table is rewritten.
+
+## Research
+
+The research itself is private and stays in the owner's workspace: four Studies, 19 written pieces, 68 explained expressions in six languages, 32 figures (20 official, 12 counted) and 18 records of public authors and officials. It rests on twelve bounded collections of 7,042 texts, drawn once from public records in the United Kingdom, Taiwan, South Korea, Spain, Brazil and Japan. A text that matches two subjects is held in both collections, so there are 6,550 distinct texts. Nothing was collected from Reddit or behind an access control. Only short excerpts of Japanese testimony are kept, because rights in a speech may stay with the speaker. No author name of an ordinary contributor is kept.
+
+The source registry gained six entries with rights, order and known omissions.
+
+## Verification
+
+* 78 unit tests and seven browser suites passed on the release code, including nine new unit tests and the new Language workflow.
+* The Language suite walks the owner's path with invented records: a Study panel follows a country, an essay opens a figure, a quotation, its original text and its source, a comparison opens passages, an expression opens the map and returns, a person opens Biography and returns, and an essay is added to the Study and survives a reload.
+* The importer compares every quotation with the stored text. The package has none that fail.
+* The upgrade and the full installation were rehearsed three times on fresh copies of the live data.
+
+Defects found by looking at the real screens and figures, and fixed:
+
+* Counts for one finding used a denominator that included unrelated collections. It was recounted.
+* 6% to 11% of the Taiwanese texts are near-copies sent in again. They are kept and disclosed. Counting one copy of each moves no theme of a whole collection by more than 2.4 points.
+* Web addresses were counted as words. They no longer are, for new collections.
+* Opening two pages at once could refuse connections; the server accepted five waiting requests and now accepts 64.
+
+## Performance
+
+Measured on this laptop in headless Chrome at 1440 × 900 on a copy of the real library. Median of three pages unless stated.
+
+| Measure | Result |
+|---|---|
+| Vox opening, VOX-015 · VOX-016 (seven alternating runs each) | 0.81 s · 0.74 s |
+| New Studies, until the first panel is drawn | 0.55–0.96 s |
+| Workspace · one country | 0.25 s · 0.12 s |
+| Lexicon · search in it · one entry | 0.14 s · 0.30 s · 0.29 s |
+| Comparison · passages behind a theme | 0.47 s · 0.16 s |
+| A comparison never calculated before | up to 5 s, once |
+| Cartography Study with 3 maps, VOX-015 · VOX-016 (one run each) | 1.0 s · 1.2 s |
+| Server memory after the Language run | 48 MB |
+
+Single Cartography runs differed by up to a second between repeats on a laptop in use. The alternating runs show no difference beyond that noise.
+
+## Limitations
+
+* Petitions, a poll and parliamentary testimony are not populations. Shares describe the texts.
+* The Korean source is an archive holding a 5% sample for 2017 and 2018 only. The Madrid file was read from a public mirror because the city's server refuses automated requests.
+* Theme lists differ between languages, and longer texts match more themes. Vox says so beside a comparison.
+* Translations and explanations are by a language model that read the sources. No native speaker has reviewed them.
+* Coverage of China has explained expressions, a briefing and official figures, but no new text collection.
+
+## Execution
+
+Claude Code with Claude Opus 5.6 (`claude-opus-5-6`), one agent, no subagents. Local computer and public web pages only: no paid interfaces, rented computers, purchases, uploads or scheduled collection.
+
+## Previous release
+
 # VOX-015 · The Cartographic Observatory
 
 Vox 1.15.0 · SQLite schema 9 · 23 December 2026 Eastern · built from 95427db6f3e91661e95b6d4edc98cfe4169ae2a3 (VOX-014). [Viewing guide and contracts](docs/CARTOGRAPHY.md) · [instrument architecture](docs/INSTRUMENTS.md) · [shared geographic library](https://github.com/kurthellis/omni-compute/blob/feature/geo-library-001/docs/geo-library-001/LIBRARY.md) · [publication report](https://github.com/kurthellis/omni-compute/blob/feature/geo-library-001/docs/geo-library-001/PUBLICATION.md).

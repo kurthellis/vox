@@ -7,6 +7,7 @@ import {newsroom} from './newsroom.js'
 import {mapping,instruments} from './mapping.js'
 import {biography} from './bio.js'
 import {cartography} from './carto.js'
+import {language} from './lang.js'
 import {instruments as suite,instrumentOf,bus} from './instruments.js'
 const $ = (sel,root=document) => root.querySelector(sel)
 const dialog = $('dialog'), area = $('#content')
@@ -49,7 +50,7 @@ const queryString=obj=>new URLSearchParams(Object.entries(obj).filter(([,v])=>v!
 const link=(url,title='Original source')=>url?`<a href="${e(url)}" target="_blank" rel="noreferrer">${e(title)} ${icon('link',14)}</a>`:''
 const empty=msg=>`<div class="empty">${e(msg)}</div>`
 const text=(str)=>e(str).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')
-const headings={biography:['people','Biography'],cartography:['globe','Cartography'],quant:['chart','Quant · counts with denominators'],...regionalTypes,...atlasTypes,...instruments,pulse:['globe','Living word cloud'],sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
+const headings={biography:['people','Biography'],cartography:['globe','Cartography'],language:['book','Language and culture'],quant:['chart','Quant · counts with denominators'],...regionalTypes,...atlasTypes,...instruments,pulse:['globe','Living word cloud'],sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
 const shortIssue={tpp:'Pacific trade pact',industry:'Domestic investment',separation:'US–China decoupling',controls:'Targeted restrictions',navy:'Naval priority',order:'2023 AI order',testing:'Pre-release testing',rules:'Safety reporting','ai-use':'Federal AI adoption',tight:'Longer restraint',target:'2% target',wait:'Wait for data',rates:'Rate increase',care:'Public care funding'}
 let ws,study,results,items=[],filters={},view='news',timer,request=0,spot={},messageTimer,activeTab='board',draft,drag,selectedObs,editId
 const side=$('aside')
@@ -79,7 +80,7 @@ function modal(title,html,cls=''){
 }
 function nav(){
  side.innerHTML=`<div class="brand"><img src="/mark.svg" alt="">Vox ${tool('menu','close','Close sidebar','','mobile')}</div>
- <div class="navgroup">${[['news','feed','Newsroom'],['biography','people','Biography'],['cartography','globe','Cartography'],['observatory','chart','Observatory'],['pulse','globe','Public Pulse'],['posts','feed','Listening Posts'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
+ <div class="navgroup">${[['news','feed','Newsroom'],['biography','people','Biography'],['cartography','globe','Cartography'],['language','book','Language'],['observatory','chart','Observatory'],['pulse','globe','Public Pulse'],['posts','feed','Listening Posts'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
  <div class="section">Studies ${tool('newstudy','plus','New Study')}</div>
  <nav>${ws.studies.filter(s=>!s.vault).sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)).map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${s.favorite?"★ ":""}${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
  ${ws.studies.some(s=>s.vault&&!s.layoutOnly)?btn('vault','Vault · '+ws.studies.filter(s=>s.vault&&!s.layoutOnly).length,'','muted'):''}
@@ -101,6 +102,8 @@ async function openDesk(){
  if(dossier&&/^[\w:-]{1,80}$/.test(dossier)){await libraryReady();await bio.open({id:dossier})}
  const map=new URLSearchParams(location.hash.slice(1)).get('map')
  if(map!==null)await (/^map_[a-f0-9]{8,40}$/.test(map)?carto.act('c-load',map):/^[\w:-]{2,80}$/.test(map)?carto.open({region:map}):carto.open({}))
+ const said=new URLSearchParams(location.hash.slice(1)).get('lang')
+ if(said!==null){const [kind,id]=said.split(':');await lang.open(id&&['essay','lexeme','measure','case'].includes(kind)?{item:[kind,id]}:['read','lexicon','compare','numbers','texts'].includes(kind)?{tab:kind}:{})}
 }
 let pending
 async function libraryReady(){
@@ -123,7 +126,7 @@ async function reload(sid=study?.id||localStorage.study){
  nav(); await render()
 }
 async function go(next,data={}){
- dialog.close();bio.close();side.classList.remove('visible');view=next;filters=data;spot={};window.scrollTo(0,0)
+ dialog.close();bio.close();lang.close();side.classList.remove('visible');view=next;filters=data;spot={};window.scrollTo(0,0)
  nav();await render()
 }
 const face=r=>`<span class="face">${e((r.name||'?').split(/ +/).filter(x=>!x.endsWith('.')).slice(0,2).map(x=>x[0]).join(''))}${r.portrait&&ws.media[r.portrait]?.retrieved?`<img loading="lazy" src="/media/${e(r.portrait)}" alt="">`:''}</span>`
@@ -242,6 +245,7 @@ function widgetBody(w,rows,seen){
  if(t==='biography')return bio.widget(w)
  if(t==='quant')return bio.quantWidget(w)
  if(t==='cartography')return carto.widget(w)
+ if(t==='language')return lang.widget(w)
  if(regionalTypes[t])return region.body(w,rows,seen)
  if(t==='geo'&&w.localRoot)return '<div class="rd-lazy" aria-label="Loading local map"></div>'
  if(atlasTypes[t])return deskAtlas.body(w,rows)
@@ -360,7 +364,7 @@ function tagTree(q){
 async function render(){
  if(!['news','observatory'].includes(view))await libraryReady()
  const hash=view==='pulse'&&filters.case?'#pulse='+encodeURIComponent(filters.case):view==='observatory'&&filters.id?'#research='+encodeURIComponent(filters.id):''
- if(location.hash!==hash&&!/^#(bio|map)=/.test(location.hash))history.replaceState(null,'',location.pathname+hash)
+ if(location.hash!==hash&&!/^#(bio|map|lang)=/.test(location.hash))history.replaceState(null,'',location.pathname+hash)
  const seq=++request, global=isGlobal(),focus=view==='pinned'?{pinned:1}:global?{}:view==='maps'&&filters.whole?{map:maps.choose()}:{study:study.id}
  for(const b of side.querySelectorAll('[data-act=view],[data-act=study]'))b.classList.toggle('chosen',b.dataset.act==='study'?!global&&b.dataset.val===study.id:b.dataset.val===view)
  if(view==='pulse'){
@@ -398,7 +402,7 @@ async function render(){
  ${global&&view==='vocabulary'?'':`<div class="tabs">${global?'<b>'+e(filters.q?'Search results':filters.tag?tagLabel(filters.tag):'All sources')+'</b>':tabs.map(([id,label,n])=>btn('view',label+(n!==undefined?' <span>'+n+'</span>':''),id,id===view?'active':'')).join('')}<div class="spacer"></div>
  ${filterCount?btn('clear','Clear '+filterCount,'','textlink'):''}${tool('filters','sliders','Filters','','filter '+(filterCount?'selected':''))}${btn('filters','Filters','','labelBtn')}</div>`}
  ${results.partial?`<p class="notice">Showing ${items.length} of ${result.total} statements. Charts describe this page. ${btn('morepage','Next page')} ${btn('clear','Reset filters')}</p>`:''}${content}`
- if(view==='board'){pulse.hydrate(area);region.mount(area,deskAtlas);bio.hydrate(area);carto.hydrate(area)}
+ if(view==='board'){pulse.hydrate(area);region.mount(area,deskAtlas);bio.hydrate(area);carto.hydrate(area);lang.hydrate(area)}
 }
 
 
@@ -486,13 +490,13 @@ function editor(w){
  editId=w.id
  const notes=['notes','questions'].includes(w.type)
  modal('Edit '+headings[w.type][1],form('widget',
- field('Widget title','title',w.title||headings[w.type][1])+region.editor(w)+(w.type==='cartography'?carto.editor(w):bio.editor(w))+
+ field('Widget title','title',w.title||headings[w.type][1])+region.editor(w)+(w.type==='cartography'?carto.editor(w):w.type==='language'?lang.editor(w):bio.editor(w))+
  field('Editorial section','section',w.section||'')+
  select('Footprint','footprint',[['1','Scalar'],['4','Brief'],['16','Panel'],['feature','Feature']],w.footprint,'Default')+
  select('Display','density',['normal','compact','expanded'],w.density,null)+
  field('Background','color',w.color||'#e1f1ed','color')+check('Use custom background','tint',!!w.color)+
  (w.type==='image'?select('Credited image','image',Object.entries(ws.media).filter(([,m])=>m.retrieved).map(([id,m])=>[id,m.credit]),w.image,'Choose image')+field('Caption','caption',w.caption):
- ['geo','divider','glossary','industry','biography','quant','cartography'].includes(w.type)?'':notes?ta('One paragraph per line · **bold** or *italic*','body',w.body,7)+field('Reference URL','url',w.url,'url'):fields(w,true))+
+ ['geo','divider','glossary','industry','biography','quant','cartography','language'].includes(w.type)?'':notes?ta('One paragraph per line · **bold** or *italic*','body',w.body,7)+field('Reference URL','url',w.url,'url'):fields(w,true))+
  `<div class="columns">${select('Width','size',[[1,'One column'],[2,'Two columns'],[3,'Full width']],w.size||1,null)}
  ${select('Position','index',study.widgets.map((a,i)=>[i,(i+1)+' · '+(a.title||headings[a.type][1])]),study.widgets.indexOf(w),null)}</div>
  ${check('Pin at the top','pinned',w.pinned)}`,'Save widget')+btn('remove','Remove widget',w.id,'danger'))
@@ -540,7 +544,7 @@ async function submitImport(d,f){
 function showTag(id){
  const t=tag(id)
  modal(t.label,`<p>${e(t.definition)}</p><small>${e(t.kind)} · ${e(t.aliases.join(' · '))}</small>
- <div class="row wrap">${btn('tag','Search this topic',id,'primary')}${btn('b-tag','People and institutions with this tag',id,'outline')}
+ <div class="row wrap">${btn('tag','Search this topic',id,'primary')}${btn('b-tag','People and institutions with this tag',id,'outline')}${btn('l-about','Language and culture','tag|'+id+'|'+t.label,'outline')}
  ${t.parent?btn('taginfo','↑ '+e(tagLabel(t.parent)),t.parent,'outline'):''}</div>
  ${t.related.map(([rel,other])=>btn('taginfo',e(rel+' · '+tagLabel(other)),other,'chip')).join('')}
  <details><summary>Edit tag</summary>${form('tag',field('Tag ID','id',id,'text','readonly')+ta('Definition','definition',t.definition,2)+field('Additional aliases, comma separated','aliases'))}</details>
@@ -558,15 +562,18 @@ const news=newsroom({state:()=>({ws,study,filters}),api,btn,tool,icon,e,link,dat
 const bio=biography({ready:libraryReady,state:()=>({ws,study,view}),api,btn,tool,icon,e,text,link,date,modal,form,field,select,ta,check,notify,empty,queryString,save,go,list,dialog})
 const carto=cartography({ready:libraryReady,state:()=>({ws,study,view}),api,btn,icon,e,link,date,modal,form,field,select,notify,empty,queryString,save,go,dialog,bio})
 window.voxCarto=carto
+const lang=language({ready:libraryReady,state:()=>({ws,study,view,openBio:id=>bio.open({id}),openMap:id=>carto.open({region:id,doc:{assoc:{filter:{},roles:[]}}})}),api,btn,icon,e,link,date,modal,form,field,select,notify,empty,queryString,save,go,dialog})
 const scope=observatory({api,btn,icon,e,link,date,form,field,select,ta,check,modal,notify,empty,queryString,go})
 async function action(a,v,b){
  if(a.startsWith('o-'))return scope.act(a,v,b)
- if(!['close','menu'].includes(a)&&!(a==='view'&&['observatory','biography','cartography'].includes(v))&&(!a.startsWith('c-')||['c-person','c-directory','c-save','c-towidget'].includes(a))&&!['b-open','b-tag','b-tab','b-mode','b-country','b-more','b-pane','b-drop','b-close','b-compare','b-deep'].includes(a))await libraryReady()
+ if(!['close','menu'].includes(a)&&!(a==='view'&&['observatory','biography','cartography','language'].includes(v))&&(!a.startsWith('l-')||a==='l-pin')&&(!a.startsWith('c-')||['c-person','c-directory','c-save','c-towidget'].includes(a))&&!['b-open','b-tag','b-tab','b-mode','b-country','b-more','b-pane','b-drop','b-close','b-compare','b-deep'].includes(a))await libraryReady()
  if(a.startsWith('b-'))return bio.act(a,v,b)
  if(a.startsWith('c-'))return carto.act(a,v,b)
+ if(a.startsWith('l-'))return lang.act(a,v,b)
  if(a==='instrument'){
   const w=study.widgets.find(x=>x.id===v),kind=suite[instrumentOf(w.type)]
   if(kind.workspace==='cartography')return carto.act('c-open',w.type==='cartography'?w.id:'',b)
+  if(kind.workspace==='language')return w.type==='language'?lang.act('l-browse',w.id,b):lang.open({scope:{}})
   if(kind.workspace!=='biography')return go(kind.workspace)
   return w.type==='biography'&&w.subject?bio.open({id:w.subject}):bio.act('b-browse',v,b)
  }
@@ -595,8 +602,8 @@ async function action(a,v,b){
  case 'close':dialog.close();break
  case 'menu':side.classList.toggle('visible');break
  case 'vault':return modal('Vault','<p>Open any saved Study. To return it to navigation, clear Keep in Vault in Study settings.</p>'+ws.studies.filter(s=>s.vault&&!s.layoutOnly).map(s=>'<p>'+btn('study',e(s.name),s.id,'outline')+'</p>').join(''))
- case 'study':bio.close();bus.emit(null);study=ws.studies.find(x=>x.id===v);localStorage.study=v;await go('board');break
- case 'view':if(v==='posts')return pulse.posts();if(v==='biography'){side.classList.remove('visible');return bio.open({})}if(v==='cartography'){side.classList.remove('visible');return carto.open({})}bio.close();await go(v);break
+ case 'study':bio.close();carto.close();lang.close();bus.emit(null);study=ws.studies.find(x=>x.id===v);localStorage.study=v;await go('board');break
+ case 'view':if(v==='posts')return pulse.posts();if(v==='biography'){side.classList.remove('visible');return bio.open({})}if(v==='cartography'){side.classList.remove('visible');return carto.open({})}if(v==='language'){side.classList.remove('visible');return lang.open({scope:{}})}bio.close();await go(v);break
  case 'clear':await go(view);break
  case 'morepage':await go(view,{...filters,offset:(results.offset+items.length)%results.total});break
  case 'theme':await api('theme',{value:ws.theme==='dark'?'light':'dark'});await reload();carto.theme();break
@@ -635,7 +642,7 @@ async function action(a,v,b){
   if(v==='pulse')return go('pulse',{pin:true})
   const w={type:v,size:['sources','heatmap','cohorts'].includes(v)?2:1}
   if(v==='biography'||v==='quant')Object.assign(w,{linked:'yes',display:'compact'})
-  if(v==='cartography')Object.assign(w,{linked:'yes',size:2})
+  if(v==='cartography'||v==='language')Object.assign(w,{linked:'yes',size:2})
   if(view==='notes'&&!['notes','questions'].includes(v))view='board'
   await save({...study,widgets:[...study.widgets,w]});area.lastElementChild.lastElementChild?.scrollIntoView({block:'center'});break
  }
@@ -693,7 +700,7 @@ async function action(a,v,b){
   selectedObs=o
   modal('Review observation',form('correct',`<blockquote>${e(current.quote)}</blockquote><p>This preserves the previous record. Select abstain to withdraw an unsupported score.</p>${observationFields(o)}`,'Save reviewed observation'));syncRubric();break
  }
- case 'tag':bio.close();await go('library',{tag:v});break
+ case 'tag':bio.close();lang.close();await go('library',{tag:v});break
  case 'taginfo':showTag(v);break
  case 'candidates':modal('Proposed topics',ws.pending.map(c=>btn('approve',e(c.raw),c.term,'outline')).join('')||empty('No proposals awaiting review.'));break
  case 'approve':editId=v;modal('Review proposal',form('approve',field('Name','label',ws.pending.find(c=>c.term===v).raw)+ta('Definition','definition','',2)+select('Parent','parent',allTags())+select('Or map to an existing term','target',allTags(),'','Create new term'),'Approve'));break
@@ -780,7 +787,7 @@ document.addEventListener('submit',async ev=>{
 document.addEventListener('input',ev=>{
  const el=ev.target
  if(el.id==='map-search'){clearTimeout(timer);timer=setTimeout(()=>maps.search(el.value).catch(x=>notify(x.message,true)),160)}
- if(el.matches('.search input')&&!el.closest('#bio-space,#carto-space,dialog')){
+ if(el.matches('.search input')&&!el.closest('#bio-space,#carto-space,#lang-space,dialog')){
   clearTimeout(timer)
   const q=el.value
   timer=setTimeout(()=>{view='library';filters=q?{q}:{};render().catch(x=>notify(x.message,true))},180)
@@ -802,7 +809,7 @@ document.addEventListener('change',async ev=>{
 })
 document.addEventListener('keydown',ev=>{
  if(ev.target.matches('g[data-act="a-point"]')&&['Enter',' '].includes(ev.key)){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
- if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&!dialog.open){ev.preventDefault();$(carto.isOpen()?'#ct-q':'.search input').focus()}
+ if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&!dialog.open){ev.preventDefault();$(lang.isOpen()?'#lang-q':carto.isOpen()?'#ct-q':'.search input').focus()}
  if(ev.key==='Escape')side.classList.remove('visible')
 })
 area.addEventListener('dragstart',ev=>{

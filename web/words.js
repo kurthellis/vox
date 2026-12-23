@@ -1,6 +1,6 @@
 // Resolve only the neighbourhood under the pointer. No article-wide token decoration.
 export function definitions({api,e,modal,btn}){
- const selector='.rd-panel p[lang],.rd-script,.pp-copy,.atlas-line,blockquote mark,.modalbody pre,.passage q'
+ const selector='.lg-voice .lg-o,.lg-pass .lg-o,.rd-panel p[lang],.rd-script,.pp-copy,.atlas-line,blockquote mark,.modalbody pre,.passage q'
  const bubble=document.createElement('div')
  bubble.className='word-tip'
  bubble.setAttribute('role','dialog')
@@ -72,7 +72,7 @@ export function definitions({api,e,modal,btn}){
     ${x.context?'<p>'+e(x.context)+'</p>':''}
     ${x.senses?.length?'<div>'+e(x.senses.slice(0,full?12:2).join(' · '))+'</div>':''}
     <small>${e(x.statement?'Passage interpretation · provisional':[x.resource,x.license,x.basis].filter(Boolean).join(' · ')||'Segmentation only')}</small>
-    ${full?e(x.ref):`<button type="button" data-save="${i}">Save</button>`}</section>`
+    ${full?e(x.ref):`<button type="button" data-save="${i}">Save</button>${x.lexeme?btn('l-lexeme','Read the cultural explanation',x.lexeme,'rd-link'):''}`}</section>`
   bubble.innerHTML=`<div><small>${e(data.lang)} · verify reading and sense</small><button type="button" data-dismiss>Close</button></div>
     ${items.map((x,i)=>item(x,i)).join('')}
     <footer><button type="button" data-detail>Full definition</button>${btn('p-book','Cultural Lexicon','','rd-link')}</footer>`
@@ -92,7 +92,7 @@ export function definitions({api,e,modal,btn}){
    if(b.dataset.save!==undefined){
     const x=items[+b.dataset.save]
     try{
-     await (x.statement?api('regional-save',{id:x.statement}):api('word-save',{term:x.term,lang:data.lang}))
+     await (x.lexeme?api('lang-save',{id:x.lexeme}):x.statement?api('regional-save',{id:x.statement}):api('word-save',{term:x.term,lang:data.lang}))
      b.textContent='Saved'
     }catch{b.textContent='Retry'}
    }else close()

@@ -118,11 +118,18 @@ def ingest(db,data):
     spec.update(engine=lexical.ENGINE,digest=fingerprint,count=len(data["items"]),created=now())
     db.execute("INSERT INTO pulse_case VALUES(?,?,?,?)",(key,fingerprint,dump(spec),spec["created"]))
     total=0
+    attested=lexical.attest(d["body"] for d in data["items"] if d.get("lang")=="ko") if any(d.get("lang")=="ko" for d in data["items"]) else frozenset()
     for d in data["items"]:
         normalize_piece(d,spec)
+    parsed=[lexical.tokenize(d["body"],d["lang"],phrases,attested if d["lang"]=="ko" else frozenset()) for d in data["items"]]
+    if len(parsed)>=100:
+        spec["thinned"]=True
+        parsed=lexical.thin([(d["lang"],w) for d,w in zip(data["items"],parsed)])
+        db.execute("UPDATE pulse_case SET spec=? WHERE id=?",(dump(spec),key))
+    for d,words in zip(data["items"],parsed):
         m=dict(d["meta"])
+        m["words"]=lexical.length(d["body"],d["lang"],phrases)
         check(not spec["top"] or d.get("score") is not None,"Incomplete score frame")
-        words=lexical.tokenize(d["body"],d["lang"],phrases)
         total+=len(words)
         for task,value in d.get("readings",{}).items():
             r=reading.from_piece(db,d,task,value)
