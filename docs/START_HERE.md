@@ -1,6 +1,6 @@
 # Start here — Vox
 
-Vox 1.6.0 is the current local application. Open it from Omni or read the [launch instructions](../README.md). To compare community samples, start with [Public Pulse](PULSE.md). The [release report](../REPORT.md) covers verification and known limits.
+Vox 1.14.0 is the current local application. Open it from Omni or read the [launch instructions](../README.md). For people and institutions start with [Biography](BIOGRAPHY.md); [Research instruments](INSTRUMENTS.md) describes the shared contracts every instrument follows. To compare community samples, start with [Public Pulse](PULSE.md). The [release report](../REPORT.md) covers verification and known limits.
 
 ## Original project direction · 18 December 2026
 

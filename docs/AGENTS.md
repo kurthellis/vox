@@ -1,5 +1,7 @@
 # Extract a source for Vox
 
+For people, institutions, relationships and their evidence use the [`vox.knowledge/1` package](BIOGRAPHY.md) with `kb-import`.
+
 For an intentional Study layout, use [journal-compose](JOURNAL.md) after source review and import.
 
 Use [Public Pulse tools](PULSE-TOOLS.md) for authorized community snapshots, sampling, cached translations, clouds, personal vocabulary and professional role claims. [Review source permissions](SOURCES-PULSE.md) before collecting material. Preserve language, attribution and offsets. Promote a sample as one reported observation and keep community authors separate from professional identities. The shared Toolbot operations work offline.

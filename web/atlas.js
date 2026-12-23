@@ -8,7 +8,7 @@ export function display(original,r={},mode='combined'){
    combined:[...new Set([original,reading,r.romaji,r.english].filter(Boolean))].join(' · ')})[mode]||original
 }
 const levels=['International','Region','National','Administrative','Metropolitan','Municipal','Locality']
-const fields=['Publication','Event','Subject','Community','Contributor','Industrial centre','Port','Corridor','Infrastructure']
+const fields=['Publication','Event','Subject','Community','Birthplace','Residence','Jurisdiction','Contributor','Industrial centre','Port','Corridor','Infrastructure']
 const status=['Reported','Confirmed','Approximate','Unknown']
 const path=p=>p.path.split('>').map(x=>x.trim()).filter(Boolean)
 const host=url=>{try{return new URL(url).hostname.replace(/^www\./,'')}catch{return 'Publication unknown'}}
@@ -71,7 +71,7 @@ export function atlas({region,api,e,btn,field,select,form,modal,link,face,time,d
     <div class="row wrap">${children.map(v=>nav(read(v)+' ›',[...prefix,v].join('>'))).join('')}</div>
     ${region.active()?region.overlay(rows):''}
     ${rows.map(p=>`<p data-point="${points.indexOf(p)}"><b>${points.includes(p)?points.indexOf(p)+1+' · ':''}${e(read(path(p).at(-1),p.statement))}</b> · ${e(p.field+' / '+p.level+' / '+p.status)}<br>${e(p.note)}
-    ${p.statement?button('evidence','Passage',p.statement):p.source?button('source',region.active()?'Inspect source':state().ws.sources.find(s=>s.id===p.source)?.title||'Source',p.source):''}</p>`).join('')||'Use + Place to locate evidence.'}
+    ${p.entity?button('b-open','Biography dossier',p.entity):''}${p.statement?button('evidence','Passage',p.statement):p.source?button('source',region.active()?'Inspect source':state().ws.sources.find(s=>s.id===p.source)?.title||'Source',p.source):''}</p>`).join('')||'Use + Place to locate evidence.'}
     <small>Discussion scope does not establish residence.</small></div>`
  }
  function body(w,rows){

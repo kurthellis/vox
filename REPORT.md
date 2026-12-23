@@ -1,10 +1,87 @@
+# VOX-014 · Anatomy of Influence
+
+Vox 1.14.0 · SQLite schema 8 · 22 December 2026 Eastern · built from 0854b2421d3ed99c703929dacd5be3064b852e40 (VOX-013). [Biography guide](docs/BIOGRAPHY.md) · [instrument architecture](docs/INSTRUMENTS.md) · [fictional package](sample/knowledge.json). For the exact public revision run git log -1 --format="%H" --grep="VOX-014: Anatomy of Influence".
+
+## What changed
+
+Biography is the first full research instrument. One canonical record per person or institution carries typed, directed, dated claims, each with a certainty label and its evidence. The same capability appears as a compact or expanded widget in any Study, as a full workspace over the Study, and as a contextual tool from any speaker name, regional profile, directory institution, tag or map place. The workspace has a searchable directory with country, tag, relationship and place filters, a dossier in eight tabs, cross-country tag browsing, comparison of up to four records, source verification and personal notes.
+
+Authority is recorded as separate judgments in words across seven dimensions, each dated and attributed. There is no score. Religion, ethnicity, language, culture and ideological tradition can be saved only from a cited source with its wording. Shared membership of an institution is shown as indirect context, on request, and labelled as not being a relationship.
+
+A small registry declares seven instruments (Biography, Quant, Cartography, Newsfeed, Chronology, Language and culture, Networks) with the data they read, their queries and the selections they accept and emit. Biography is complete. A first Count widget reports counts with the population, the number counted and the number missing. The existing Study map now carries typed associations (birthplace, residence, jurisdiction and others), opens dossiers and emits a place selection that linked Biography and Count widgets follow. The other instruments are existing widgets registered under the shared contracts; their workspaces are described, not rebuilt.
+
+Existing data are preserved. The migration backs up the database, then creates canonical records from regional profiles, the institution directory and curated speakers without rewriting them. Regional pages, layouts, notes and earlier revisions are unchanged.
+
+## Verification
+
+Run on Windows with Python 3.12 against the working tree that became this commit.
+
+* 60 unit tests passed, including six new ones for migration, preview and repeatable import, one identity across sources, the evidence and tag rules, network, places, counts and notes, and widget configuration across revisions. Two older tests that pin the schema number were changed from 7 to 8.
+* tests/biography.cjs passed in headless Chrome. It opens an existing Study, adds and configures a Biography widget, expands it, opens the workspace, follows a relationship and a tag across two countries, inspects evidence, compares two records, saves a note, sends a birthplace to the Study map, filters linked widgets from the map, restarts the server and reopens the Study with the configuration intact. It then opens a dossier from a speaker name and checks a 390 pixel view.
+* The four existing browser suites passed unchanged (browser, newsroom, observatory, pulse).
+* The workflow test found three defects that were fixed: typing in the workspace search also started a library search; a person dialog stayed open over the workspace; a late style change shrank the clickable area of result rows.
+
+## Measurements
+
+Single workstation, one run each unless stated. Browser times include automation and layout.
+
+| Measure | Result |
+|---|---|
+| Migration of a copy of the owner library (17 MB) to schema 8, including the canonical build | 1.8 s; reopening afterwards 0.007 s |
+| Study opening, fictional seed · copy of the owner library | 1.2 s · 1.0 s |
+| Biography widget expansion in place | 0.34 s |
+| Workspace opening, seed · owner copy | 0.34 s · 0.69 s (3.7 s before the library preload was removed from this path) |
+| Dossier opening, owner copy | 0.41 s |
+| Tag across countries, seed · owner copy | 0.88 s · 0.30 s |
+| Map selection filtering two linked widgets (two clicks) | 2.0 s |
+| Reopening the Study after a server restart | 0.73 s |
+
+Synthetic benchmark, tests/knowledge_benchmark.py: 5,000 people, 400 institutions, 35,015 claims, 26 MB. Median of five, first read after a write · repeated read from the shared cache.
+
+| Query | Cold ms | Warm ms |
+|---|---|---|
+| Directory first page | 15 | 0.2 |
+| Directory by country and tag | 13 | 0.2 |
+| Text search | 7 | 0.2 |
+| Directory by place | 61 | 0.2 |
+| Record card | 0.4 | 0.4 |
+| Person dossier | 5 | 6 |
+| Most connected institution dossier | 33 | 34 |
+| Direct network · with indirect connections | 1 · 31 | 0.2 · 0.3 |
+| Tag across countries | 123 | 0.2 |
+| Tags in use | 231 | 0.2 |
+| Count by country · by institution | 9 · 210 | 0.2 · 0.2 |
+
+Building that library through the package importer took 188 s, about 5 ms a claim. The importer validates each claim individually and is not tuned for bulk loads.
+
+## Research demonstration
+
+Four packages, kept in the owner's local workspace and outside Git: China, Brazil, Zambia and Namibia. Twenty people and the institutions needed to describe them; 365 claims. Every documented, reported or disputed claim cites a page that was opened during the session, with a quotation checked by script against the fetched text (two quotations from a two-column United Nations PDF were checked by eye). Sources are mainly official and institutional pages in Chinese, Portuguese and English.
+
+Documented cross-country links include the United Nations Institute for Namibia in Lusaka, inaugurated by Kenneth Kaunda in 1976 and directed by Hage Geingob until 1989; SWAPO's years in Zambia; the Tanzania–Zambia railway agreement with China; Dilma Rousseff's presidency of the New Development Bank in Shanghai; and a recorded meeting between Wang Huning and Hakainde Hichilema in 2024. Transferable tag clusters such as Study abroad, Public universities, Appointed office and Journalists cross all four countries; Central bankers and Economists cross three. Where nothing was found, such as a Namibia link for the Chinese economists, the record says unknown.
+
+Limits of the research. It is a small selection, not a survey of any country. One Zambian parliamentary page was fetched with certificate verification disabled because the site's certificate chain is broken. Some profiles rest on pages probably supplied by the subject's office and are marked reported. Several appraisals come from undated pages and carry the date they were read. One ideological label proposed for a Chinese economist was not saved, because he is not quoted naming it; his own words are recorded as a position instead. A thinly supported religion claim was removed. The researchers had attached ideology and language tags (for example Marxism, Nationalism, Liberalism) to records where no cited source names that tradition. The application now withholds such tags unless a sourced claim of that kind carries them; 27 uses were withheld and three remain, each on a sourced claim (Zambian Humanism for Kaunda, new structural economics for Lin, Pan-Africanism for Nujoma).
+
+## Limitations
+
+* Cartography, Quant and Newsfeed are adapted and specified, not rebuilt. There are no regions, routes, choropleths or time controls yet. The Count widget covers canonical records only.
+* No coordinates were added. Places from the research appear in lists and branches, not as points.
+* Legacy directory relationships without a clear type appear as Documented association with their original wording. Library speakers matched only by name need the owner's confirmation.
+* No portraits were fetched. Existing cached portraits are reused.
+* The directory shows at most 300 records for one tag and 200 per request elsewhere.
+* Two instruments' widgets (Biography, Count) follow the shared selection. Newsroom and Observatory widgets do not yet.
+
+## Execution
+
+Claude Code with Claude Fable 5.2, one main agent and four parallel research subagents (one per country). Local workstation compute only: Python, SQLite and headless Chrome. No cloud jobs, paid APIs, paid translation, monitoring or scheduled collection. Research subagents used 835,111 tokens in total (189,258 · 194,807 · 228,496 · 222,550). Main-agent token use and all monetary cost are unknown. Wall time from session log timestamps, first message to the release commit: about 1 hour 25 minutes (started 2026-12-23T01:35Z). Measured local compute within that: headless Chrome suites about 285 s for the four existing suites and 45 to 280 s for each of roughly twelve runs of the new workflow test; the synthetic benchmark 196 s; unit suites 21 to 48 s a run. Research subagents ran 15 to 21 minutes each in parallel. Rework: the workflow test was repaired through about ten failing runs (seven test faults, three application defects); one mistaken whitespace cleanup of two new files was reverted; the tag guard was added after an audit of the imported research.
+
+## Previous release
+
 # VOX-013 · People and institutions
 
 The regional reading ribbon now opens a searchable directory. An institution connects people through dated relationships with evidence links. Publications point to the original library records. See [the curator guide](docs/VOICES.md).
 
 This release integrates Vault navigation and per-region economic selection. Regional Intelligence Journal v1 ships as a reusable layout. The public application contains no owner directory, private Study snapshot or local media. Database schema 7 is unchanged. Older regional packs work without directory data.
-
-## Previous release
 
 # Vox · VOX-011 Intelligence Journal
 

@@ -137,7 +137,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
   const d=pack.directory,org=d.organizations[id]
   const edges=d.edges.filter(x=>x.org===id)
   const works=new Set(edges.flatMap(x=>pack.people[x.person].works||[]))
-  modal(org.name,'<div class="rd-panel">'+button('directory','All people & institutions')+'<h3>'+e(org.scope)+'</h3><p>'+e(org.purpose)+' '+href(org.url,'Record')+'</p>'+
+  modal(org.name,'<div class="rd-panel">'+button('directory','All people & institutions')+' '+btn('b-open','Institution dossier ⤢','directory:'+id,'outline')+'<h3>'+e(org.scope)+'</h3><p>'+e(org.purpose)+' '+href(org.url,'Record')+'</p>'+
    edges.map(x=>'<p>'+button('background',pack.people[x.person].name,x.person)+' · '+e(x.relation)+' · '+e(x.period)+' '+href(x.url,'Source')+'</p>').join('')+
    '<h3>Related reading by or about these people</h3>'+Array.from(works,s=>'<p>'+btn('source',e(source(s)?.title||'Publication'),s,'textlink')+'</p>').join('')+'</div>','wide')
  }
@@ -349,7 +349,7 @@ export function regional({state,api,btn,link,e,field,form,modal,select,save,face
    case 'rd-institution':return institution(v)
    case 'rd-background':{
     const p=pack.people[v]
-    return modal(p.name,button('directory','All people & institutions')+'<p>'+e(p.role)+'</p>'+associations(v)+image(p.image,'rd-thumb')+'<h3>'+e(p.native)+'</h3><p>'+e(p.bio)+'</p><p>'+e(p.tie)+'</p><small>'+e(p.checked)+'</small> '+(p.links||[]).map(([t,u])=>href(u,t)).join(' · '))
+    return modal(p.name,button('directory','All people & institutions')+' '+btn('b-open','Biography dossier ⤢','regional:'+v,'outline')+'<p>'+e(p.role)+'</p>'+associations(v)+image(p.image,'rd-thumb')+'<h3>'+e(p.native)+'</h3><p>'+e(p.bio)+'</p><p>'+e(p.tie)+'</p><small>'+e(p.checked)+'</small> '+(p.links||[]).map(([t,u])=>href(u,t)).join(' · '))
    }
    case 'rd-term':return term(entry())
    case 'rd-photo':{

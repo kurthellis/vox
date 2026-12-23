@@ -8,7 +8,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("VOX_HOME") or Path(os.getenv("LOCALAPPDATA", Path.home())) / "Vox")
-VERSION = 7
+VERSION = 8
 
 
 def now():
@@ -101,11 +101,19 @@ def initialize(home=HOME, seed=True, target=VERSION):
             if target >= 5:
                 from .newsroom import bootstrap
                 bootstrap(db)
+            if target >= 8:
+                # Canonical people and institutions. Create-only, so repeating it is cheap and safe.
+                from . import knowledge
+                if not one(db, "SELECT value FROM settings WHERE key='kb-vocabulary'"):
+                    knowledge.ensure_vocabulary(db)
+                    db.execute("INSERT INTO settings VALUES('kb-vocabulary','1')")
+                if not one(db, "SELECT value FROM settings WHERE key='kb-synced'"):
+                    knowledge.sync(db)
 
 
 WIDGETS = ["sources", "insights", "details", "debate", "heatmap", "tags", "timeline", "evidence",
            "notes", "questions", "news", "cohorts", "pairs", "arguments", "tests", "balance", "coverage",
-           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary", "dispatch", "journal", "network", "register", "markets", "economy", "vocabulary", "chronicle", "inquiry", "correspondents", "brief", "industry"]
+           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary", "dispatch", "journal", "network", "register", "markets", "economy", "vocabulary", "chronicle", "inquiry", "correspondents", "brief", "industry", "biography", "quant"]
 
 
 def save_study(db, obj, new=False):

@@ -7,7 +7,7 @@ import re
 from .store import check, studies
 
 LEVELS = ("International","Region","National","Administrative","Metropolitan","Municipal","Locality")
-FIELDS = ("Publication","Event","Subject","Community")+regional.FIELDS
+FIELDS = ("Publication","Event","Subject","Community","Birthplace","Residence","Jurisdiction")+regional.FIELDS
 CERTAINTY = ("Reported","Confirmed","Approximate","Unknown")
 
 

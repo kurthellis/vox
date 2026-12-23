@@ -1,0 +1,54 @@
+{
+ "schema": "vox.knowledge/1",
+ "origin": "Fictional sample · safe for tests",
+ "apply": false,
+ "evidence": {
+  "bank-bio": {"url": "https://example.org/northland-bank/governor", "title": "Governor's biography", "publisher": "Bank of Northland (fictional)", "kind": "official biography", "language": "en", "published": "2025", "accessed": "2026-12-22"},
+  "uni-record": {"url": "https://example.org/harbour-university/alumni", "title": "Alumni register", "publisher": "Harbour University (fictional)", "kind": "institutional record", "language": "en", "accessed": "2026-12-22"},
+  "paper": {"url": "https://example.org/southland-courier/about", "title": "About the Courier", "publisher": "Southland Courier (fictional)", "kind": "own publication", "language": "en", "accessed": "2026-12-22"},
+  "report": {"url": "https://example.org/wire/2024/rate-dispute", "title": "Governor and editor dispute the rate path", "publisher": "Example Wire (fictional)", "kind": "independent reporting", "language": "en", "published": "2024-03-02", "accessed": "2026-12-22"}
+ },
+ "entities": {
+  "person.ada-example": {"kind": "person", "name": "Ada Example", "native": "", "country": "Northland", "role": "Governor · Bank of Northland",
+   "summary": "A fictional central banker used to demonstrate the Biography instrument. She studied economics at Harbour University and has led the Bank of Northland since 2021.",
+   "significance": "Her authority rests on an appointed technocratic office and postgraduate economics training.", "aliases": ["A. Example"], "tags": ["Central bankers", "Economists"]},
+  "person.bo-sample": {"kind": "person", "name": "Bo Sample", "country": "Southland", "role": "Founding editor · Southland Courier",
+   "summary": "A fictional newspaper editor. He studied at Harbour University before founding the Southland Courier.",
+   "significance": "His authority rests on owning and editing an independent newspaper.", "tags": ["Editors", "Journalists"]},
+  "person.cy-placeholder": {"kind": "person", "name": "Cy Placeholder", "country": "Northland", "role": "Lecturer · Harbour University",
+   "summary": "A fictional lecturer with one recorded appointment.", "tags": ["Academics"]},
+  "inst.bank-of-northland": {"kind": "institution", "name": "Bank of Northland", "country": "Northland", "role": "Central bank", "summary": "Fictional central bank.", "tags": ["Central banks"]},
+  "inst.harbour-university": {"kind": "institution", "name": "Harbour University", "country": "Northland", "role": "Public university", "summary": "Fictional university attended by people from two countries.", "tags": ["Universities"]},
+  "inst.southland-courier": {"kind": "institution", "name": "Southland Courier", "country": "Southland", "role": "Independent newspaper", "summary": "Fictional newspaper.", "tags": ["Newspapers"]}
+ },
+ "claims": [
+  {"subject": "person.ada-example", "predicate": "studied_at", "object": "inst.harbour-university", "role": "MA, Economics", "started": "1998", "ended": "2000", "certainty": "documented", "tags": ["Postgraduate economics training"],
+   "evidence": [{"ref": "uni-record", "quote": "Ada Example, MA Economics, 2000."}]},
+  {"subject": "person.ada-example", "predicate": "held_office_in", "object": "inst.bank-of-northland", "role": "Governor", "started": "2021", "certainty": "documented", "tags": ["Appointed office"],
+   "evidence": [{"ref": "bank-bio", "quote": "Ada Example was appointed Governor in 2021."}],
+   "places": [{"role": "jurisdiction", "path": "Fictional region > Northland", "level": "National", "status": "Confirmed"},
+              {"role": "professional", "path": "Fictional region > Northland > Port City", "level": "Municipal", "status": "Reported", "lat": 10.5, "lon": 20.25}]},
+  {"subject": "person.ada-example", "predicate": "born", "value": "Born in 1975 in Port City", "started": "1975", "certainty": "documented",
+   "evidence": [{"ref": "bank-bio", "quote": "Born in Port City in 1975."}],
+   "places": [{"role": "birthplace", "path": "Fictional region > Northland > Port City", "level": "Municipal", "status": "Confirmed", "lat": 10.5, "lon": 20.25}]},
+  {"subject": "person.ada-example", "predicate": "position", "value": "Keep interest rates high until inflation returns to target", "started": "2024", "certainty": "reported",
+   "evidence": [{"ref": "report", "quote": "The governor said rates would stay high until inflation returned to target."}]},
+  {"subject": "person.ada-example", "predicate": "authority", "value": "Appointed office and technical training, not electoral or media standing", "certainty": "interpretation",
+   "note": "Inferred from the two documented facts above: the governorship is appointed and her recorded training is in economics."},
+  {"subject": "person.ada-example", "predicate": "religion", "value": "Not established", "certainty": "unknown", "note": "The official biography says nothing. Nothing is inferred."},
+  {"subject": "person.bo-sample", "predicate": "studied_at", "object": "inst.harbour-university", "role": "BA, History", "started": "1990", "ended": "1993", "certainty": "documented", "tags": ["Study abroad"],
+   "evidence": [{"ref": "uni-record", "quote": "Bo Sample, BA History, 1993."}]},
+  {"subject": "person.bo-sample", "predicate": "founded", "object": "inst.southland-courier", "role": "Founding editor", "started": "2001", "certainty": "documented", "tags": ["Media ownership"],
+   "evidence": [{"ref": "paper", "quote": "Founded in 2001 by Bo Sample."}]},
+  {"subject": "person.bo-sample", "predicate": "owned", "object": "inst.southland-courier", "role": "Majority owner", "started": "2001", "certainty": "reported",
+   "evidence": [{"ref": "report", "quote": "Sample, the paper's majority owner."}]},
+  {"subject": "person.bo-sample", "predicate": "criticized", "object": "person.ada-example", "value": "Called the rate path a mistake for exporters", "started": "2024-03", "certainty": "reported",
+   "evidence": [{"ref": "report", "quote": "The editor called the rate path a mistake for exporters."}]},
+  {"subject": "person.cy-placeholder", "predicate": "taught_at", "object": "inst.harbour-university", "role": "Lecturer", "period": "Listed in the 2025 staff register, start date not given", "certainty": "documented",
+   "evidence": [{"ref": "uni-record", "quote": "Cy Placeholder, Lecturer."}]}
+ ],
+ "appraisals": [
+  {"entity": "person.ada-example", "dimension": "expertise", "domain": "Monetary policy", "judgment": "Described as a specialist in inflation targeting.", "assessor": "Example Wire (fictional)", "dated": "2024-03-02", "basis": "A news profile, not a peer assessment.", "evidence": "report"},
+  {"entity": "person.ada-example", "dimension": "reliability", "domain": "2024 inflation forecast", "judgment": "The forecast published in March 2024 was later missed.", "assessor": "Example Wire (fictional)", "dated": "2024-12-01", "basis": "Comparison of one forecast with one outcome.", "evidence": "report"}
+ ]
+}

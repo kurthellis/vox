@@ -1,5 +1,7 @@
 # Vox
 
+**VOX-014 · Anatomy of Influence** adds Biography, the first full research instrument: one canonical record per person and institution, typed relationships with evidence and certainty, shared tags across countries, and a dossier that opens as a Study widget, a full workspace or from any name. See the [Biography guide](docs/BIOGRAPHY.md), the [instrument architecture](docs/INSTRUMENTS.md) and the [release record](REPORT.md). SQLite schema 8.
+
 **VOX-009 · Regional Intelligence Desk** brings multilingual reporting, economic snapshots, photography and geographic evidence into reusable Studies. See the [owner guide](docs/REGIONAL.md) and [release record](REPORT.md).
 
 **VOX-008 · The Intelligence Atlas** adds four editable Study templates, attributed statements, offline geographic context and reading controls. See the [owner guide](docs/ATLAS.md) and [design and verification report](docs/ATLAS-REPORT.md). Vox 1.8.0 uses SQLite schema 7. Private examples stay in the owner's workspace.

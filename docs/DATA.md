@@ -2,7 +2,13 @@
 
 [Argument maps, dimensions and portable exports](MAPPING.md) extend the statement and issue model below.
 
-SQLite is authoritative. Migrations in vox/001.sql through 007.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
+SQLite is authoritative. Migrations in vox/001.sql through 008.sql run once, sequentially, with foreign keys, write-ahead logging and a pre-upgrade backup. Source, passage, statement, observation, speaker, widget, Study and revision references are stable inside a workspace and its backups. Local passage numbers and package keys do not replace canonical IDs. A fresh seed installation has independent row IDs. Issue, tag, sample Study and curated speaker keys persist across machines.
+
+## Canonical people, institutions and evidence
+
+[Schema 8](../vox/008.sql) adds one shared knowledge layer used by every [research instrument](INSTRUMENTS.md). `entity` holds one record per person, institution, movement, work or community. `entity_key` maps regional profile keys, directory keys, library speakers, organizations, aliases and package keys to that record; a `candidate` row is an unreviewed exact-name match. `claim` is a typed, directed, dated statement about a record with a certainty of documented, reported, interpretation, disputed or unknown. `evidence` is a cited page and `claim_evidence` joins it to a claim with the quoted wording. `place_ref` records a geographic association with its role, branch path, level and status; coordinates are optional and are never generated. `appraisal` stores a separate, dated, attributed judgment in words for one of seven dimensions. There is no score column. `entity_note` holds personal notes. `entity_search` is the FTS5 index.
+
+Tags on records and claims use the existing `classification` table with scopes `entity` and `claim`, so the tag tree is shared with statements and Studies. Regional profiles and the directory in the `vox.regional/1` setting are unchanged and remain the source for regional pages; the migration reads them and creates canonical records without deleting or rewriting anything. A full backup includes all of these tables. See [Biography](BIOGRAPHY.md) for the `vox.knowledge/1` package.
 
 ## Public Pulse
 

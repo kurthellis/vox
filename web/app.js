@@ -5,6 +5,8 @@ import {publicPulse} from './pulse.js'
 import {observatory} from './observatory.js'
 import {newsroom} from './newsroom.js'
 import {mapping,instruments} from './mapping.js'
+import {biography} from './bio.js'
+import {instruments as suite,instrumentOf,bus} from './instruments.js'
 const $ = (sel,root=document) => root.querySelector(sel)
 const dialog = $('dialog'), area = $('#content')
 const e = v => String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
@@ -46,7 +48,7 @@ const queryString=obj=>new URLSearchParams(Object.entries(obj).filter(([,v])=>v!
 const link=(url,title='Original source')=>url?`<a href="${e(url)}" target="_blank" rel="noreferrer">${e(title)} ${icon('link',14)}</a>`:''
 const empty=msg=>`<div class="empty">${e(msg)}</div>`
 const text=(str)=>e(str).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')
-const headings={...regionalTypes,...atlasTypes,...instruments,pulse:['globe','Living word cloud'],sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
+const headings={biography:['people','Biography'],quant:['chart','Quant · counts with denominators'],...regionalTypes,...atlasTypes,...instruments,pulse:['globe','Living word cloud'],sources:['feed','Source spotlight'],insights:['insight','Expert insights'],heatmap:['layout','Issue heatmap'],details:['detail','Overlooked details'],tags:['tag','Explore topics'],timeline:['chart','Position timeline'],notes:['note','Research notes'],questions:['question','Open questions'],pairs:['link','Topics together'],cohorts:['people','Compare sources'],news:['feed','News feeds'],evidence:['book','Original passages'],debate:['debate','Competing arguments']}
 const shortIssue={tpp:'Pacific trade pact',industry:'Domestic investment',separation:'US–China decoupling',controls:'Targeted restrictions',navy:'Naval priority',order:'2023 AI order',testing:'Pre-release testing',rules:'Safety reporting','ai-use':'Federal AI adoption',tight:'Longer restraint',target:'2% target',wait:'Wait for data',rates:'Rate increase',care:'Public care funding'}
 let ws,study,results,items=[],filters={},view='news',timer,request=0,spot={},messageTimer,activeTab='board',draft,drag,selectedObs,editId
 const side=$('aside')
@@ -76,7 +78,7 @@ function modal(title,html,cls=''){
 }
 function nav(){
  side.innerHTML=`<div class="brand"><img src="/mark.svg" alt="">Vox ${tool('menu','close','Close sidebar','','mobile')}</div>
- <div class="navgroup">${[['news','feed','Newsroom'],['observatory','chart','Observatory'],['pulse','globe','Public Pulse'],['posts','feed','Listening Posts'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
+ <div class="navgroup">${[['news','feed','Newsroom'],['biography','people','Biography'],['observatory','chart','Observatory'],['pulse','globe','Public Pulse'],['posts','feed','Listening Posts'],['library','library','Source library'],['pinned','pin','Pinned evidence'],['vocabulary','tag','Tag explorer']].map(([id,i,l])=>btn('view',icon(i)+l,id,view===id?'chosen':'')).join('')}</div>
  <div class="section">Studies ${tool('newstudy','plus','New Study')}</div>
  <nav>${ws.studies.filter(s=>!s.vault).sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)).map(s=>btn('study',`<span class="tile ${studyIcon(s)}">${icon(studyIcon(s),16)}</span><span>${s.favorite?"★ ":""}${e(s.name)}</span>`,s.id,!isGlobal()&&s.id===study.id?'chosen':'')).join('')}</nav>
  ${ws.studies.some(s=>s.vault&&!s.layoutOnly)?btn('vault','Vault · '+ws.studies.filter(s=>s.vault&&!s.layoutOnly).length,'','muted'):''}
@@ -94,6 +96,8 @@ async function openDesk(){
  study=ws.studies.find(x=>x.id===localStorage.study)||ws.studies[0]
  document.documentElement.dataset.theme=ws.theme
  nav();await render()
+ const dossier=new URLSearchParams(location.hash.slice(1)).get('bio')
+ if(dossier&&/^[\w:-]{1,80}$/.test(dossier)){await libraryReady();await bio.open({id:dossier})}
 }
 let pending
 async function libraryReady(){
@@ -116,7 +120,7 @@ async function reload(sid=study?.id||localStorage.study){
  nav(); await render()
 }
 async function go(next,data={}){
- dialog.close();side.classList.remove('visible');view=next;filters=data;spot={};window.scrollTo(0,0)
+ dialog.close();bio.close();side.classList.remove('visible');view=next;filters=data;spot={};window.scrollTo(0,0)
  nav();await render()
 }
 const face=r=>`<span class="face">${e((r.name||'?').split(/ +/).filter(x=>!x.endsWith('.')).slice(0,2).map(x=>x[0]).join(''))}${r.portrait&&ws.media[r.portrait]?.retrieved?`<img loading="lazy" src="/media/${e(r.portrait)}" alt="">`:''}</span>`
@@ -232,6 +236,8 @@ function feedList(){
 }
 function widgetBody(w,rows,seen){
  const t=w.type
+ if(t==='biography')return bio.widget(w)
+ if(t==='quant')return bio.quantWidget(w)
  if(regionalTypes[t])return region.body(w,rows,seen)
  if(t==='geo'&&w.localRoot)return '<div class="rd-lazy" aria-label="Loading local map"></div>'
  if(atlasTypes[t])return deskAtlas.body(w,rows)
@@ -316,7 +322,7 @@ function widget(w,seen){
  <div class="widgettitle" draggable="true">
  ${feature&&rows.length?'':`<h3>${icon(symbol)}${e(w.title||title)}${w.pinned?icon('pin',14):''}</h3>`}
  <div class="spacer"></div>${['heatmap','cohorts'].includes(w.type)?btn('axis',e(w.axis||(w.type==='heatmap'?'speaker':'category'))+' ⌄',w.id,'axis'):''}
- ${w.section&&!w.collapsed&&['1','4','16'].includes(w.footprint)?btn('unpack','↗',w.id,'tool','Expand in place'):''}${btn('fold',w.collapsed?'＋':'−',w.id,'tool',w.collapsed?'Expand':'Collapse')}<span class="handle">${icon('grip',16)}</span>${tool('editwidget','more','Edit '+(w.title||title),w.id)}</div>
+ ${instrumentOf(w.type)&&suite[instrumentOf(w.type)].workspace?btn('instrument','⤢',w.id,'tool','Open the '+suite[instrumentOf(w.type)].title+' workspace'):''}${w.section&&!w.collapsed&&['1','4','16'].includes(w.footprint)?btn('unpack','↗',w.id,'tool','Expand in place'):''}${btn('fold',w.collapsed?'＋':'−',w.id,'tool',w.collapsed?'Expand':'Collapse')}<span class="handle">${icon('grip',16)}</span>${tool('editwidget','more','Edit '+(w.title||title),w.id)}</div>
  ${w.collapsed?'':'<div class="widgetbody">'+widgetBody(w,rows,seen)+'</div>'}</section>`
 }
 function sourceCard(s){
@@ -350,7 +356,7 @@ function tagTree(q){
 async function render(){
  if(!['news','observatory'].includes(view))await libraryReady()
  const hash=view==='pulse'&&filters.case?'#pulse='+encodeURIComponent(filters.case):view==='observatory'&&filters.id?'#research='+encodeURIComponent(filters.id):''
- if(location.hash!==hash)history.replaceState(null,'',location.pathname+hash)
+ if(location.hash!==hash&&!location.hash.startsWith('#bio='))history.replaceState(null,'',location.pathname+hash)
  const seq=++request, global=isGlobal(),focus=view==='pinned'?{pinned:1}:global?{}:view==='maps'&&filters.whole?{map:maps.choose()}:{study:study.id}
  for(const b of side.querySelectorAll('[data-act=view],[data-act=study]'))b.classList.toggle('chosen',b.dataset.act==='study'?!global&&b.dataset.val===study.id:b.dataset.val===view)
  if(view==='pulse'){
@@ -388,7 +394,7 @@ async function render(){
  ${global&&view==='vocabulary'?'':`<div class="tabs">${global?'<b>'+e(filters.q?'Search results':filters.tag?tagLabel(filters.tag):'All sources')+'</b>':tabs.map(([id,label,n])=>btn('view',label+(n!==undefined?' <span>'+n+'</span>':''),id,id===view?'active':'')).join('')}<div class="spacer"></div>
  ${filterCount?btn('clear','Clear '+filterCount,'','textlink'):''}${tool('filters','sliders','Filters','','filter '+(filterCount?'selected':''))}${btn('filters','Filters','','labelBtn')}</div>`}
  ${results.partial?`<p class="notice">Showing ${items.length} of ${result.total} statements. Charts describe this page. ${btn('morepage','Next page')} ${btn('clear','Reset filters')}</p>`:''}${content}`
- if(view==='board'){pulse.hydrate(area);region.mount(area,deskAtlas)}
+ if(view==='board'){pulse.hydrate(area);region.mount(area,deskAtlas);bio.hydrate(area)}
 }
 
 
@@ -476,13 +482,13 @@ function editor(w){
  editId=w.id
  const notes=['notes','questions'].includes(w.type)
  modal('Edit '+headings[w.type][1],form('widget',
- field('Widget title','title',w.title||headings[w.type][1])+region.editor(w)+
+ field('Widget title','title',w.title||headings[w.type][1])+region.editor(w)+bio.editor(w)+
  field('Editorial section','section',w.section||'')+
  select('Footprint','footprint',[['1','Scalar'],['4','Brief'],['16','Panel'],['feature','Feature']],w.footprint,'Default')+
  select('Display','density',['normal','compact','expanded'],w.density,null)+
  field('Background','color',w.color||'#e1f1ed','color')+check('Use custom background','tint',!!w.color)+
  (w.type==='image'?select('Credited image','image',Object.entries(ws.media).filter(([,m])=>m.retrieved).map(([id,m])=>[id,m.credit]),w.image,'Choose image')+field('Caption','caption',w.caption):
- ['geo','divider','glossary','industry'].includes(w.type)?'':notes?ta('One paragraph per line · **bold** or *italic*','body',w.body,7)+field('Reference URL','url',w.url,'url'):fields(w,true))+
+ ['geo','divider','glossary','industry','biography','quant'].includes(w.type)?'':notes?ta('One paragraph per line · **bold** or *italic*','body',w.body,7)+field('Reference URL','url',w.url,'url'):fields(w,true))+
  `<div class="columns">${select('Width','size',[[1,'One column'],[2,'Two columns'],[3,'Full width']],w.size||1,null)}
  ${select('Position','index',study.widgets.map((a,i)=>[i,(i+1)+' · '+(a.title||headings[a.type][1])]),study.widgets.indexOf(w),null)}</div>
  ${check('Pin at the top','pinned',w.pinned)}`,'Save widget')+btn('remove','Remove widget',w.id,'danger'))
@@ -530,7 +536,7 @@ async function submitImport(d,f){
 function showTag(id){
  const t=tag(id)
  modal(t.label,`<p>${e(t.definition)}</p><small>${e(t.kind)} · ${e(t.aliases.join(' · '))}</small>
- <div class="row wrap">${btn('tag','Search this topic',id,'primary')}
+ <div class="row wrap">${btn('tag','Search this topic',id,'primary')}${btn('b-tag','People and institutions with this tag',id,'outline')}
  ${t.parent?btn('taginfo','↑ '+e(tagLabel(t.parent)),t.parent,'outline'):''}</div>
  ${t.related.map(([rel,other])=>btn('taginfo',e(rel+' · '+tagLabel(other)),other,'chip')).join('')}
  <details><summary>Edit tag</summary>${form('tag',field('Tag ID','id',id,'text','readonly')+ta('Definition','definition',t.definition,2)+field('Additional aliases, comma separated','aliases'))}</details>
@@ -545,10 +551,19 @@ const region=regional({state:()=>({ws,study,items,filter:filterRows}),api,btn,li
 const deskAtlas=atlas({region,api,e,btn,field,select,form,modal,link,face,time,date,state:()=>({study,items,ws}),save})
 const pulse=publicPulse({api,go,reload,notify,queryString,modal,btn,form,field,check,select,ta,e,icon,link,empty,dialog,btnEvidence:evidence,state:()=>({ws,study,filters,view})})
 const news=newsroom({state:()=>({ws,study,filters}),api,btn,tool,icon,e,link,date,form,field,select,ta,check,modal,notify,empty,queryString,go,reload,activity:()=>interaction})
+const bio=biography({ready:libraryReady,state:()=>({ws,study,view}),api,btn,tool,icon,e,text,link,date,modal,form,field,select,ta,check,notify,empty,queryString,save,go,list,dialog})
 const scope=observatory({api,btn,icon,e,link,date,form,field,select,ta,check,modal,notify,empty,queryString,go})
 async function action(a,v,b){
  if(a.startsWith('o-'))return scope.act(a,v,b)
- if(!['close','menu'].includes(a)&&!(a==='view'&&v==='observatory'))await libraryReady()
+ if(!['close','menu'].includes(a)&&!(a==='view'&&['observatory','biography'].includes(v))&&!['b-open','b-tag','b-tab','b-mode','b-country','b-more','b-pane','b-drop','b-close','b-compare','b-deep'].includes(a))await libraryReady()
+ if(a.startsWith('b-'))return bio.act(a,v,b)
+ if(a==='instrument'){
+  const w=study.widgets.find(x=>x.id===v),kind=suite[instrumentOf(w.type)]
+  if(kind.workspace!=='biography')return go(kind.workspace)
+  return w.type==='biography'&&w.subject?bio.open({id:w.subject}):bio.act('b-browse',v,b)
+ }
+ // A branch chosen on the map becomes the optional shared selection for this Study.
+ if(a==='a-zoom')bus.emit(v?{type:'place',value:v,label:v.split('>').at(-1)}:null,'map')
  if(a.startsWith('rd-'))return region.act(a,v,b)
  if(a==='a-cloud'){
    const idx=await api('pulse')
@@ -572,8 +587,8 @@ async function action(a,v,b){
  case 'close':dialog.close();break
  case 'menu':side.classList.toggle('visible');break
  case 'vault':return modal('Vault','<p>Open any saved Study. To return it to navigation, clear Keep in Vault in Study settings.</p>'+ws.studies.filter(s=>s.vault&&!s.layoutOnly).map(s=>'<p>'+btn('study',e(s.name),s.id,'outline')+'</p>').join(''))
- case 'study':study=ws.studies.find(x=>x.id===v);localStorage.study=v;await go('board');break
- case 'view':if(v==='posts')return pulse.posts();await go(v);break
+ case 'study':bio.close();bus.emit(null);study=ws.studies.find(x=>x.id===v);localStorage.study=v;await go('board');break
+ case 'view':if(v==='posts')return pulse.posts();if(v==='biography'){side.classList.remove('visible');return bio.open({})}bio.close();await go(v);break
  case 'clear':await go(view);break
  case 'morepage':await go(view,{...filters,offset:(results.offset+items.length)%results.total});break
  case 'theme':await api('theme',{value:ws.theme==='dark'?'light':'dark'});await reload();break
@@ -607,10 +622,11 @@ async function action(a,v,b){
   modal('Study history',`<p>Restore a layout, title and notes as a new revision. Library sources stay linked.</p>${revisions.map((rev,i)=>`<div class="srcrow"><div><b>${e(JSON.parse(rev.document).name)}</b><small>${e(rev.edited)}</small></div>${i?btn('restore','Restore',rev.id,'outline'):'Current'}</div>`).join('')}`);break
  }
  case 'restore':await api('restore-study',{id:study.id,revision:study.revision,from:v});dialog.close();await reload();break
- case 'addwidget':modal('Add widget',`<div class="chooser">${ws.widgets.map(t=>btn('add',icon(headings[t][0])+headings[t][1],t,'outline')).join('')}</div>`);break
+ case 'addwidget':modal('Add widget',`<h3>Research instruments</h3><p>Each opens as a widget here and as a full workspace. They share one library of people, institutions, places, tags and evidence.</p><div class="chooser instruments">${Object.entries(suite).filter(([,x])=>ws.widgets.includes(x.widgets[0])).map(([,x])=>btn('add',icon(x.icon)+'<span><b>'+e(x.title)+'</b><small>'+e(x.summary)+'</small></span>',x.widgets[0],'outline')).join('')}</div><h3>Widgets</h3><div class="chooser">${ws.widgets.map(t=>btn('add',icon(headings[t][0])+headings[t][1],t,'outline')).join('')}</div>`,'wide');break
  case 'add':{
   if(v==='pulse')return go('pulse',{pin:true})
   const w={type:v,size:['sources','heatmap','cohorts'].includes(v)?2:1}
+  if(v==='biography'||v==='quant')Object.assign(w,{linked:'yes',display:'compact'})
   if(view==='notes'&&!['notes','questions'].includes(v))view='board'
   await save({...study,widgets:[...study.widgets,w]});area.lastElementChild.lastElementChild?.scrollIntoView({block:'center'});break
  }
@@ -650,7 +666,10 @@ async function action(a,v,b){
  }
  case 'evidence':await evidence(v);break
  case 'pin':await api('pin',{id:v,value:!ws.pins.includes(v)});await reload();if(dialog.open)await evidence(v);break
- case 'person':await maps.profile(v);$('.modalbody',dialog).insertAdjacentHTML('afterbegin',btn('p-profile','Professional history',v,'outline'));break
+ case 'person':{
+  const [known]=await Promise.all([bio.resolve('speaker:'+v),maps.profile(v)])
+  $('.modalbody',dialog).insertAdjacentHTML('afterbegin',(known?btn('b-open','Biography dossier ⤢',known.id,'outline'):'')+btn('p-profile','Professional history',v,'outline'));break
+ }
  case 'confirm':modal('Confirm attribution',form('confirm',field('Speaker name','name',current.name,'text','required')+select('Use an existing identity only if verified','speaker_id',ws.people.map(p=>[p.identity_key,p.name+' · '+p.identity_key]),'','New identity')));break
  case 'annotate':{
   const r=current
@@ -665,7 +684,7 @@ async function action(a,v,b){
   selectedObs=o
   modal('Review observation',form('correct',`<blockquote>${e(current.quote)}</blockquote><p>This preserves the previous record. Select abstain to withdraw an unsupported score.</p>${observationFields(o)}`,'Save reviewed observation'));syncRubric();break
  }
- case 'tag':await go('library',{tag:v});break
+ case 'tag':bio.close();await go('library',{tag:v});break
  case 'taginfo':showTag(v);break
  case 'candidates':modal('Proposed topics',ws.pending.map(c=>btn('approve',e(c.raw),c.term,'outline')).join('')||empty('No proposals awaiting review.'));break
  case 'approve':editId=v;modal('Review proposal',form('approve',field('Name','label',ws.pending.find(c=>c.term===v).raw)+ta('Definition','definition','',2)+select('Parent','parent',allTags())+select('Or map to an existing term','target',allTags(),'','Create new term'),'Approve'));break
@@ -683,6 +702,7 @@ async function action(a,v,b){
 
 async function submit(f,submitter){
  const data=Object.fromEntries(new FormData(f)),name=f.getAttribute('data-name')
+ if(name.startsWith('b-'))return bio.submit(name,data,f)
  if(name==='rd-tags')return region.tags(data)
  if(name==='rd-palette')return region.submit(data)
  if(name==='a-cloud')return save({...study,widgets:study.widgets.map(w=>w.id===data.widget?{...w,pulse:{case:data.case}}:w)})
@@ -750,7 +770,7 @@ document.addEventListener('submit',async ev=>{
 document.addEventListener('input',ev=>{
  const el=ev.target
  if(el.id==='map-search'){clearTimeout(timer);timer=setTimeout(()=>maps.search(el.value).catch(x=>notify(x.message,true)),160)}
- if(el.matches('.search input')){
+ if(el.matches('.search input')&&!el.closest('#bio-space')){
   clearTimeout(timer)
   const q=el.value
   timer=setTimeout(()=>{view='library';filters=q?{q}:{};render().catch(x=>notify(x.message,true))},180)

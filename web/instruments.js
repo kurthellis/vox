@@ -1,0 +1,69 @@
+// Research instruments. An instrument is one capability with three presentations: a full workspace,
+// a widget inside a Study, and a contextual tool opened from a person, place, tag or passage.
+// Each one declares the canonical data it reads, the queries it runs and the selections it emits
+// and accepts. docs/INSTRUMENTS.md describes the contracts.
+export const instruments={
+ biography:{title:'Biography',icon:'people',status:'instrument',
+  summary:'Who a person or institution is, where their authority comes from and what the evidence says.',
+  widgets:['biography'],workspace:'biography',context:['person','institution','tag','place'],
+  reads:['entity','claim','evidence','tag','place_ref','appraisal','statement'],
+  queries:['kb-entities','kb-entity','kb-network','kb-tag','kb-compare','kb-places'],
+  accepts:['place','country','tag','entity'],emits:['entity','tag','place']},
+ quant:{title:'Quant',icon:'chart',status:'first measures',
+  summary:'Counts over the selected records with the denominator and the missing values stated.',
+  widgets:['quant','heatmap','cohorts','coverage','balance','economy','markets','industry'],workspace:'observatory',context:['tag','statement'],
+  reads:['entity','claim','tag','observation'],queries:['kb-quant','search','lab-run'],
+  accepts:['place','country','tag','entity'],emits:['country','tag','entity']},
+ cartography:{title:'Cartography',icon:'globe',status:'map adapted',
+  summary:'Places with the kind of association they document. Selecting a branch filters linked instruments.',
+  widgets:['geo'],workspace:null,context:['place','person','institution'],
+  reads:['place_ref','study.places','regional records'],queries:['kb-places'],
+  accepts:['entity','tag'],emits:['place']},
+ newsfeed:{title:'Newsfeed',icon:'feed',status:'newsroom adapted',
+  summary:'Reporting in its original language with translation, filtered by place, source, person or tag.',
+  widgets:['news','discoveries','brief','dispatch','journal'],workspace:'news',context:['person','institution','place','tag'],
+  reads:['dispatch','outlet','source','statement'],queries:['desk','search'],
+  accepts:['place','country','tag','entity'],emits:['entity','place','tag']},
+ chronology:{title:'Chronology',icon:'time',status:'widgets adapted',
+  summary:'Dated claims, positions and publications in order, with undated records kept apart.',
+  widgets:['timeline','chronicle','shifts','claims'],workspace:null,context:['person','institution','tag'],
+  reads:['claim','observation','source'],queries:['kb-entity','search'],accepts:['entity','tag','place'],emits:['period','entity']},
+ language:{title:'Language and culture',icon:'book',status:'widgets adapted',
+  summary:'Original wording, readings, glosses and the Cultural Lexicon.',
+  widgets:['journal','vocabulary','glossary','pulse'],workspace:'pulse',context:['passage','tag'],
+  reads:['statement','pulse_piece','pulse_gloss','study.readings'],queries:['pulse','word-lookup'],accepts:['tag','place'],emits:['tag']},
+ network:{title:'Networks',icon:'link',status:'inside Biography',
+  summary:'Direct documented relationships, with shared-institution context labelled as indirect.',
+  widgets:['network','connections','correspondents'],workspace:'biography',context:['person','institution','tag'],
+  reads:['claim','entity','citation'],queries:['kb-network','related'],accepts:['entity','tag'],emits:['entity']}
+}
+export const instrumentOf=type=>Object.entries(instruments).find(([,x])=>x.widgets[0]===type)?.[0]
+
+// vox.selection/1 · one optional shared selection per open Study. A widget follows it only when its
+// own "Follow selections in this Study" setting is on, so independent comparisons stay possible.
+export const bus={
+ current:null,listeners:new Set(),
+ emit(selection,from=''){
+  this.current=selection?{schema:'vox.selection/1',...selection,from}:null
+  for(const fn of this.listeners)fn(this.current)
+ },
+ // A selection becomes extra vox.query/1 terms. Returns null when it does not apply.
+ query(sel=this.current){
+  if(!sel)return null
+  return ({place:{place:sel.value},country:{country:sel.value},tag:{tag:sel.value},entity:{related:sel.value}})[sel.type]||null
+ }
+}
+
+// One shared read cache for every widget on the page. A write clears it.
+const cache=new Map()
+export function reader(api){
+ const get=path=>{
+  if(!cache.has(path)){
+   if(cache.size>120)cache.delete(cache.keys().next().value)
+   cache.set(path,api(path).catch(err=>{cache.delete(path);throw err}))
+  }
+  return cache.get(path)
+ }
+ get.clear=()=>cache.clear()
+ return get
+}
