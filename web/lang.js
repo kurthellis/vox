@@ -57,7 +57,7 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
    let y=4,out=''
    for(const t of ts){
     const inside=d.series.map((s,i)=>[s,i,s.points.find(p=>p.t===t)]).filter(x=>x[2])
-    out+=`<text class="lg-cat" x="${label-9}" y="${y+inside.length*(bar+2)/2+3}" text-anchor="end">${e(t.length*6.2>label?t.slice(0,Math.floor(label/6.4))+'…':t)}</text>`
+    out+=`<text class="lg-cat" x="${label-9}" y="${y+inside.length*(bar+2)/2+3}" text-anchor="end">${e(t.length*6.2>label-9?t.slice(0,Math.floor((label-9)/6.4)-1)+'…':t)}</text>`
     for(const [s,i,p] of inside){
      const len=Math.max(2,room*p.v/top)
      out+=`<g class="lg-hit" data-tip="${e(JSON.stringify([t,[[s.label,tipValue(p),colour(s.label,i,many)]]]))}"><rect x="${label}" y="${y-1}" width="${room+50}" height="${bar+2}" fill="transparent"/>

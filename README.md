@@ -1,5 +1,7 @@
 # Vox
 
+**VOX-017 · The Social Anatomy of Economic Discontent** teaches the Language instrument to read French and registers the French national consultation of 2019 as a source, so that complaints about housing, pay and benefits can be compared across six countries. See the [release record](REPORT.md).
+
 **VOX-016 · The Cultural and Language Observatory** adds Language and Culture, the third full research instrument: how people describe work, money and home in their own languages, explained expressions, official figures and comparisons whose every word leads to its passages. See the [Language guide](docs/LANGUAGE.md) and the [release record](REPORT.md). SQLite schema 10.
 
 **VOX-015 · The Cartographic Observatory** adds Cartography, the second full research instrument: search any country, province or city, open its dossier, see the people and institutions documented there, add layers of water, land, terrain and infrastructure, and save the map for any Study. It reads a geographic library that Omni shares with other applications. See the [Cartography guide](docs/CARTOGRAPHY.md).

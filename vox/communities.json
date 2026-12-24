@@ -852,5 +852,25 @@
     "checkResult": "Bounded sample collected once",
     "draw": "Time · support · across threads",
     "cost": "Free"
+  },
+  {
+    "id": "fr-gdn",
+    "title": "Grand Débat National",
+    "subject": "Answers to the French national consultation of 2019",
+    "region": "France",
+    "language": "French",
+    "url": "https://www.data.gouv.fr/datasets/donnees-ouvertes-du-grand-debat-national/",
+    "policy": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+    "access": "Government open-data files",
+    "rights": "Licence Ouverte / Open Licence 2.0 (Etalab)",
+    "audience": "Anyone who registered on the consultation site",
+    "order": "Date only",
+    "limits": "Volunteers answering set questions, January to March 2019. Richer and better-educated départements took part more. No writer number and no postcode is stored.",
+    "state": "pilot",
+    "checked": "2026-12-24",
+    "route": "Ready for use",
+    "checkResult": "Bounded sample collected once",
+    "draw": "Time only",
+    "cost": "Free"
   }
 ]

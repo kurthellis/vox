@@ -38,6 +38,11 @@ es="""a al algo ante antes aquel aquella así aun aún aunque bajo bien cada com
 ellas ellos en entre era eran es esa esas ese eso esos esta está están estar estas este esto estos fue fueron ha había hace hacer han has hasta hay he la las le les lo los
 más me mi mis mismo misma mucho muchos muy ni no nos nosotros nuestra nuestro o otra otras otro otros para pero poco por porque puede pueden puesto que qué quien
 se sea sean ser si sí sido sin sino sobre solo sólo son su sus tal también tan tanto te tener tiene tienen toda todas todo todos tu tus un una unas uno unos va van y ya yo""",
+fr="""a à ai aie ainsi alors après as au aucun aucune aujourd'hui aura aurait aussi autre autres aux avait avant avec avez avoir avons ayant beaucoup bien car ce cela celle celles celui
+cependant ces cet cette ceux chaque chez comme comment contre dans de des depuis donc dont du durant elle elles en encore entre es est et étaient était étant etc été être eu eux
+fait faire faut font hors il ils je jusqu'à la là le les leur leurs lors lorsque lui ma mais même mêmes mes moi moins mon ne ni non nos notre nous on ont ou où par parce pas pendant peu peut peuvent
+qu est-ce c'est n'est j'ai plus plusieurs plutôt pour pourquoi pourrait puis puisque quand que quel quelle quelles quels qu'il qu'ils qu'on qui quoi sa sans sauf se sera serait seront ses seulement si soient soit son sont sous sur ta
+tel telle tels telles tous tout toute toutes très trop tu un une uns vers voir vont vos votre vous y sinon également doit doivent devrait devraient non plus ça cas""",
 ko="""그 이 저 것 수 등 및 더 또 또한 그리고 그러나 하지만 그런데 그래서 있는 있습니다 있다 없는 없습니다 없다 하는 합니다 한다 했습니다 하고 해서 하여 하지 않는 않고
 되는 됩니다 된다 되어 되고 위해 위한 대한 대해 때문에 때문 통해 경우 정말 너무 매우 많은 많이 모든 이런 그런 저런 이렇게 그렇게 어떤 우리 저는 제가 저의 저희 나는 내가
 입니다 이다 아니라 아닌 같은 같습니다 지금 현재 다시 바랍니다 주세요 부탁드립니다 안녕하세요 안녕하십니까
@@ -70,6 +75,9 @@ def attest(texts):
 
 def normal(s):
     return unicodedata.normalize("NFKC", s).casefold().replace("’","'")
+
+
+ELIDED = re.compile(r"(?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu)['’](?=\w)", re.I)
 
 
 def ident(language, text, kind="word"):
@@ -132,7 +140,7 @@ def breaks(raw,lang,vocabulary):
 def tokenize(text,lang,phrases=(),attested=frozenset()):
     """Offsets are zero-based Python code points, end exclusive. Keep surface spans intact."""
     stops=STOP|FUNCTION.get(lang,frozenset())
-    if lang in ("pt","es","ko"):
+    if lang in ("pt","es","fr","ko"):
         stops=FUNCTION[lang]
     parts=[]
     special=set(SPECIAL)|set(phrases)
@@ -141,6 +149,11 @@ def tokenize(text,lang,phrases=(),attested=frozenset()):
     text=LINK.sub(lambda m:"."*len(m[0]),text)
     for m in WORD.finditer(text):
         w=m[0]
+        if lang=="fr" and (cut:=ELIDED.match(w)):   # l'État is État. The article stays in the text and out of the word.
+            if len(w)>cut.end() and normal(w)!="aujourd'hui":
+                parts.append((m.start(),m.start()+cut.end()-1))
+                parts.append((m.start()+cut.end(),m.end()))
+                continue
         if w[0] in "#＃" or lang not in ("zh","ja","yue") or not CJK.search(w):
             parts.append((m.start(),m.end()))
             continue

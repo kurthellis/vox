@@ -3,10 +3,10 @@
   "project": "vox",
   "id": "vox",
   "title": "Vox",
-  "edition": "VOX-016",
-  "summary": "Language and Culture: essays, explained expressions, official figures and comparable text collections, as a Study widget, a workspace and a contextual tool beside Biography and Cartography.",
+  "edition": "VOX-017",
+  "summary": "Language and Culture now reads French, so public consultations from France can be compared with British, Korean, Spanish, Brazilian and Taiwanese texts. Clearer row labels in narrow charts.",
   "author": "Claude Code (Claude Opus 5.6)",
-  "created": "2026-12-23",
+  "created": "2026-12-24",
   "report": "REPORT.md",
   "runtime": {
     "tool": "python",

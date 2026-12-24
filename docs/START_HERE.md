@@ -1,6 +1,6 @@
 # Start here — Vox
 
-Vox 1.16.0 is the current local application. Open it from Omni or read the [launch instructions](../README.md). For people and institutions start with [Biography](BIOGRAPHY.md); for places, maps and land records with [Cartography](CARTOGRAPHY.md); for what people say, expressions and figures with [Language and Culture](LANGUAGE.md); [Research instruments](INSTRUMENTS.md) describes the shared contracts every instrument follows. To compare community samples, start with [Public Pulse](PULSE.md). The [release report](../REPORT.md) covers verification and known limits.
+Vox 1.17.0 is the current local application. Open it from Omni or read the [launch instructions](../README.md). For people and institutions start with [Biography](BIOGRAPHY.md); for places, maps and land records with [Cartography](CARTOGRAPHY.md); for what people say, expressions and figures with [Language and Culture](LANGUAGE.md); [Research instruments](INSTRUMENTS.md) describes the shared contracts every instrument follows. To compare community samples, start with [Public Pulse](PULSE.md). The [release report](../REPORT.md) covers verification and known limits.
 
 ## Original project direction · 18 December 2026
 

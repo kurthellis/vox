@@ -1,3 +1,49 @@
+# VOX-017 · The Social Anatomy of Economic Discontent
+
+Vox 1.17.0 · SQLite schema 10, unchanged · 24 December 2026 Eastern · built from 7e611f79 (VOX-016). [Viewing guide, methods and contracts](docs/LANGUAGE.md).
+
+## What changed in the code
+
+This is a research release. The instrument changed only where the research met an obstacle.
+
+* **French.** The Language instrument has a French function-word list and separates elided articles and pronouns, so *l’assistanat* and *assistanat* are one word. Offsets still point at the original text. Other languages are counted as before.
+* **Source.** The registry gained the *Grand Débat National*, the French national consultation of 2019, under Licence Ouverte 2.0, with its order and known omissions.
+* **Row labels.** Long labels in narrow bar charts lost their first letters. They are now shortened at the end.
+
+## Research
+
+The research is private and stays in the owner's workspace: four Studies, four essays, six findings, two briefings, 33 figures, 14 explained expressions, 15 records of public authors and officials, and two French collections of 690 texts each. Every quotation is compared with the stored text on import. Every finding states what speaks against it.
+
+## Verification
+
+* 80 unit tests, one of them new, and all seven browser suites passed on the release code.
+* The installation was rehearsed on a copy of the live library. No earlier Study, revision, text, figure, expression, person or claim changed. The 14 shared themes gained French terms; their terms in other languages are identical.
+* The owner's route was walked on the real records: Study, figure, essay, expression, map, person, original text. The same route works in Vox 1.16.0 with the new records.
+
+## Performance
+
+Headless Chrome at 1500 × 1000 on a copy of the real library, one run each, on a laptop at about 94% processor load.
+
+| Measure | Result |
+|---|---|
+| New Studies, until the first figure is drawn | 0.7–1.8 s |
+| Figure · expression · essay | 0.3 s · 0.8 s · 1.1 s |
+| Map opened from an expression, with a fixed wait of 2.5 s | 3.6 s |
+| A comparison never calculated before | 1–8 s, once |
+
+## Limitations
+
+* Consultations, petitions and polls are not populations. Shares describe the texts.
+* The French texts answer set questions about tax and public spending. The consultation's own analysts found that richer and better-educated départements wrote more.
+* French explanations and translations are by a language model that read the sources. No native speaker has reviewed them.
+* The constituency results have no map layer, because map indicators belong to the shared geographic library.
+
+## Execution
+
+Claude Code with Claude Opus 5.6 (`claude-opus-5-6`). One agent wrote and checked everything; helper agents only fetched public web pages. Local computer and public data only: no paid interfaces, rented computers or uploads of research.
+
+## Previous release
+
 # VOX-016 · The Cultural and Language Observatory
 
 Vox 1.16.0 · SQLite schema 10 · 23 December 2026 Eastern · built from ac76d1ded058beb4327f40c88beec44c0ff5e89f (VOX-015). [Viewing guide, methods and contracts](docs/LANGUAGE.md) · [instrument architecture](docs/INSTRUMENTS.md).

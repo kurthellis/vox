@@ -46,6 +46,15 @@ class PublicPulse(unittest.TestCase):
         x=pulse.lookup(self.db,dict(case="workshop",term=lexical.ident("zh","末班车")))
         self.assertEqual(x["matches"][0]["spans"],[[7,10]])
 
+    def test_french_elision(self):
+        body="L’État, c'est l'assistanat qu'on paie aujourd'hui"
+        spans=lexical.tokenize(body,"fr")
+        kept={t for t,a,b,k in spans}
+        self.assertTrue({"état","assistanat"}<=kept)
+        self.assertFalse(kept&{"l'état","l'assistanat","aujourd'hui","hui"})
+        for t,a,b,k in spans:
+            self.assertEqual(lexical.normal(body[a:b]),t)
+
     def test_sample_order_and_count(self):
         for order,ids in [("time",["e1","e5"]),("top",["e6","e2"]),("threads",["e1","e5"])]:
             self.assertEqual(self.cloud(order=order,limit=2,manifest=True)["selected"],ids)
