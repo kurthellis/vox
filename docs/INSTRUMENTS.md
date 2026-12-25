@@ -14,6 +14,7 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 | Quant | First measures over canonical records; existing Observatory and economy widgets registered | quant, heatmap, cohorts, coverage, balance, economy, markets, industry | Observatory |
 | Cartography | Full. One map engine for the widget, the workspace and contextual openings, over the [shared geographic library](CARTOGRAPHY.md) | cartography, geo | Cartography |
 | Historical journeys | Full. A map that changes with the period, a chronology, plates, places compared and passages, joined to Biography and to Language and Culture: see [Historical journeys](JOURNEYS.md) | journey | none: a journey is a Study |
+| Historical economics | Full. Observations in their own units, documented conversions, comparisons that show their working, and subjects followed across journeys: see [Historical economics](ECONOMICS.md) | histecon | Historical Economics |
 | Newsfeed | Existing Newsroom and journal widgets registered | news, discoveries, brief, dispatch, journal | Newsroom |
 | Chronology | Existing widgets registered; dossier timeline | timeline, chronicle, shifts, claims | none yet |
 | Language and culture | Full. Essays, expressions, figures and [text comparisons](LANGUAGE.md); existing word clouds and lexicon registered | language, journal, vocabulary, glossary, pulse | Language |
@@ -31,6 +32,7 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 | Time | ISO partial dates (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`) in `started` and `ended`; the source's wording in `period` when no date can be encoded | shared |
 | Language and translation | Original wording is stored; `evidence.language` and `entity.native` record it. Readings and glosses stay in the existing Pulse and journal tables. An explained expression is a `lexeme`, matched to the dictionary by its written form | shared, schema 10 |
 | Place of a cultural record | `culture_place` stores the place a source covers and every area containing it. It never describes a writer | schema 10 |
+| Quantity and conversion | A quantity keeps the unit of its source (`econ_fact`). A conversion is a separate, dated and cited record (`econ_factor`). A converted figure is worked out when read and never stored | schema 12 |
 | Canonical places | `place_link` matches a recorded path to a place identifier (`iso:ZMB`, `us:39049`, `gn:…`) with its status and method; `place_within` lists every area that contains it | schema 9 |
 | Query | `vox.query/1`: q, kind, country, tag, related, predicate, place, region, area, role, study, ids, after, before, plus limit and offset | `knowledge._where` |
 | Selection | `vox.selection/1`: `{type: place | country | region | area | tag | entity, value, label, from}` | `bus` in instruments.js |
