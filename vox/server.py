@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute("BEGIN")
                     result = service.read(db,name,args,home)
             return self.send(result)
-        files = {"/lang.js":"web/lang.js","/lang.css":"web/lang.css","/journey.js":"web/journey.js","/journey.css":"web/journey.css","/carto.js":"web/carto.js","/carto.css":"web/carto.css","/mapkit.js":"web/mapkit.js","/vendor/maplibre-gl.mjs":"web/vendor/maplibre-gl.mjs","/vendor/maplibre-gl-worker.mjs":"web/vendor/maplibre-gl-worker.mjs","/vendor/maplibre-gl.css":"web/vendor/maplibre-gl.css","/vendor/pmtiles.js":"web/vendor/pmtiles.js",
+        files = {"/lang.js":"web/lang.js","/lang.css":"web/lang.css","/journey.js":"web/journey.js","/journey.css":"web/journey.css","/economy.js":"web/economy.js","/economy.css":"web/economy.css","/carto.js":"web/carto.js","/carto.css":"web/carto.css","/mapkit.js":"web/mapkit.js","/vendor/maplibre-gl.mjs":"web/vendor/maplibre-gl.mjs","/vendor/maplibre-gl-worker.mjs":"web/vendor/maplibre-gl-worker.mjs","/vendor/maplibre-gl.css":"web/vendor/maplibre-gl.css","/vendor/pmtiles.js":"web/vendor/pmtiles.js",
                  "/bio.js":"web/bio.js","/bio.css":"web/bio.css","/instruments.js":"web/instruments.js","/words.js":"web/words.js","/industry.js":"web/industry.js","/regional.js":"web/regional.js","/regional.css":"web/regional.css","/atlas.js":"web/atlas.js","/atlas.css":"web/atlas.css","/land.js":"web/land.js","/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
                  "/pulse.js":"web/pulse.js", "/pulse.css":"web/pulse.css",

@@ -32,7 +32,7 @@ NAMES = OrderedDict(en="English", ja="Japanese", zh="Chinese", yue="Cantonese", 
                     # Languages of historical sources. They are read and explained, never split into words or counted.
                     grc="Ancient Greek", el="Greek", la="Latin", ar="Arabic", fa="Persian", lzh="Classical Chinese", sa="Sanskrit", ta="Tamil", ml="Malayalam", sw="Swahili", qu="Quechua", ay="Aymara",
                     ota="Ottoman Turkish", tr="Turkish", hy="Armenian", orv="Old East Slavic", ru="Russian", non="Old Norse", oj="Ojibwe", tl="Tagalog", nan="Hokkien", nl="Dutch", sog="Sogdian", he="Hebrew", syr="Syriac", fro="Old French", enm="Middle English", gmh="Middle High German", cu="Church Slavonic")
-LINK = re.compile(r"\[\[(lex|m|bio|case|essay|study|plate|journey):([^\]|]{1,90})(?:\|([^\]]{1,200}))?\]\]")
+LINK = re.compile(r"\[\[(lex|m|bio|case|essay|study|plate|journey|fact|cmp|thread):([^\]|]{1,90})(?:\|([^\]]{1,200}))?\]\]")
 VOICE = re.compile(r"^> \{(\w+)(?: ([\w-]+):([\w-]+))?\} ([^|\n]+?)(?: \| |$)", re.M)
 KEY = re.compile(r"[\w.-]{2,80}")
 # Scripts written without spaces between words, and Korean, whose particles attach to the word.
@@ -535,6 +535,8 @@ def _record(db, scope, key):
             names["plate:" + l[1]] = plate(db, dict(id=l[1]))
         if l[0] == "journey":
             names["journey:" + l[1]] = one(db, "SELECT title FROM journey WHERE id=?", l[1])
+        if l[0] in ("fact", "cmp", "thread"):
+            names[l[0] + ":" + l[1]] = one(db, f"SELECT title FROM {dict(fact='econ_fact', cmp='econ_comparison', thread='thread')[l[0]]} WHERE id=?", l[1])
     # Text names people by their research key. Readers open them by their one identity.
     for k in ("body", "explanation", "uncertainty", "against", "standfirst"):
         if isinstance(out.get(k), str) and "[[bio:" in out[k]:
@@ -712,7 +714,7 @@ def _common(db, scope, key, item, cites, links):
 def _resolve(db, kind, ref):
     if kind == "bio":
         return one(db, "SELECT id FROM entity WHERE id=?", ref) or one(db, "SELECT entity FROM entity_key WHERE scheme='knowledge' AND key=?", ref)
-    table = dict(lex="lexeme", m="measure", essay="essay", case="pulse_case", study="study", plate="plate", journey="journey")[kind]
+    table = dict(lex="lexeme", m="measure", essay="essay", case="pulse_case", study="study", plate="plate", journey="journey", fact="econ_fact", cmp="econ_comparison", thread="thread")[kind]
     return one(db, f"SELECT id FROM {table} WHERE id=?", ref)
 
 

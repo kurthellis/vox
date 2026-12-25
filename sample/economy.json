@@ -1,0 +1,350 @@
+{
+ "schema": "vox.economy/1",
+ "origin": "sample",
+ "apply": false,
+ "evidence": {
+  "src": {
+   "url": "https://example.org/prices",
+   "title": "Prices and Wages of the Narrow Sea",
+   "publisher": "Example Press",
+   "kind": "scholarly work",
+   "language": "English",
+   "published": "2021",
+   "accessed": "2026-12-25"
+  }
+ },
+ "facts": {
+  "alvia-wage": {
+   "title": "Porter, day wage",
+   "society": "Alvia",
+   "journey": "narrow-sea",
+   "place": "alvia",
+   "topic": "wage",
+   "item": "porter",
+   "v": 6,
+   "unit": "penny / day",
+   "t": "1400",
+   "original": "6 penny / day",
+   "scope": "Alvia town (invented)",
+   "status": "contemporary",
+   "by": "Harbour book of 1400",
+   "method": "Read from an invented account book.",
+   "limits": "Invented for testing. The wage was paid without food.",
+   "evidence": [
+    {
+     "ref": "src",
+     "quote": "invented"
+    }
+   ]
+  },
+  "alvia-wheat": {
+   "title": "Wheat in the market",
+   "society": "Alvia",
+   "journey": "narrow-sea",
+   "place": "alvia",
+   "topic": "price",
+   "item": "wheat",
+   "v": 12,
+   "unit": "penny / bushel alvia",
+   "t": "1402",
+   "original": "12 penny / bushel alvia",
+   "scope": "Alvia town (invented)",
+   "status": "contemporary",
+   "by": "Harbour book of 1402",
+   "method": "Read from an invented account book.",
+   "limits": "Invented for testing. The wage was paid without food.",
+   "evidence": [
+    {
+     "ref": "src",
+     "quote": "invented"
+    }
+   ],
+   "lo": 10,
+   "hi": 15
+  },
+  "alvia-cloth": {
+   "title": "Woollen cloth",
+   "society": "Alvia",
+   "journey": "narrow-sea",
+   "place": "alvia",
+   "topic": "price",
+   "item": "cloth",
+   "v": 90,
+   "unit": "penny / piece",
+   "t": "1410",
+   "original": "90 penny / piece",
+   "scope": "Alvia town (invented)",
+   "status": "estimated",
+   "by": "Example 2021",
+   "method": "Read from an invented account book.",
+   "limits": "Invented for testing. The wage was paid without food.",
+   "evidence": [
+    {
+     "ref": "src",
+     "quote": "invented"
+    }
+   ]
+  },
+  "alvia-rent": {
+   "title": "One room by the quay",
+   "society": "Alvia",
+   "journey": "narrow-sea",
+   "place": "alvia",
+   "topic": "rent",
+   "item": "room",
+   "v": 240,
+   "unit": "penny / year",
+   "t": "1400",
+   "original": "240 penny / year",
+   "scope": "Alvia town (invented)",
+   "status": "contemporary",
+   "by": "Harbour book of 1400",
+   "method": "Read from an invented account book.",
+   "limits": "Invented for testing. The wage was paid without food.",
+   "evidence": [
+    {
+     "ref": "src",
+     "quote": "invented"
+    }
+   ]
+  },
+  "borea-wage": {
+   "title": "Porter, day wage",
+   "society": "Borea",
+   "journey": "narrow-sea",
+   "place": "borea",
+   "topic": "wage",
+   "item": "porter",
+   "v": 9,
+   "unit": "groat / day",
+   "t": "1290",
+   "original": "9 groat / day",
+   "scope": "Alvia town (invented)",
+   "status": "contemporary",
+   "by": "Harbour book of 1290",
+   "method": "Read from an invented account book.",
+   "limits": "Invented for testing. The wage was paid without food.",
+   "evidence": [
+    {
+     "ref": "src",
+     "quote": "invented"
+    }
+   ]
+  },
+  "borea-wheat": {
+   "title": "Wheat in the market",
+   "society": "Borea",
+   "journey": "narrow-sea",
+   "place": "borea",
+   "topic": "price",
+   "item": "wheat",
+   "v": 36,
+   "unit": "groat / bushel borea",
+   "t": "1240",
+   "original": "36 groat / bushel borea",
+   "scope": "Alvia town (invented)",
+   "status": "claim",
+   "by": "An envoy",
+   "method": "Read from an invented account book.",
+   "limits": "Invented for testing. The wage was paid without food.",
+   "evidence": [
+    {
+     "ref": "src",
+     "quote": "invented"
+    }
+   ]
+  }
+ },
+ "factors": {
+  "bushel-alvia": {
+   "from": "bushel alvia",
+   "to": "l",
+   "v": 30,
+   "lo": 28,
+   "hi": 33,
+   "society": "Alvia",
+   "kind": "measure",
+   "t": "1400",
+   "by": "Example 2021",
+   "note": "One surviving measure.",
+   "evidence": [
+    "src"
+   ]
+  },
+  "bushel-borea": {
+   "from": "bushel borea",
+   "to": "l",
+   "v": 60,
+   "society": "Borea",
+   "kind": "measure",
+   "t": "1100",
+   "by": "Example 2021",
+   "note": "From a law.",
+   "disputed": "Another reader gives 45 litres.",
+   "evidence": [
+    "src"
+   ]
+  },
+  "wheat-density": {
+   "from": "l",
+   "to": "kg",
+   "v": 0.77,
+   "item": "wheat",
+   "kind": "density",
+   "by": "Example 2021",
+   "note": "Clean modern wheat.",
+   "evidence": [
+    "src"
+   ]
+  },
+  "alvia-year": {
+   "from": "year",
+   "to": "day",
+   "v": 250,
+   "lo": 200,
+   "hi": 300,
+   "society": "Alvia",
+   "kind": "wage year",
+   "t": "1400",
+   "by": "Example 2021",
+   "note": "Days worked in a year.",
+   "evidence": [
+    "src"
+   ]
+  }
+ },
+ "comparisons": {
+  "wheat-days": {
+   "title": "Days of work for 100 kg of wheat",
+   "question": "Where did a porter work longer for bread?",
+   "unit": "day",
+   "better": "lower",
+   "order": 1,
+   "grade": "with care",
+   "ground": "measurement",
+   "author": "A test",
+   "written": "2026-01-02",
+   "method": "The price of a bushel is divided by the day wage and brought to 100 kg through the size of the bushel and the weight of wheat.",
+   "can": [
+    "A porter at Alvia needed fewer days than one at Borea."
+   ],
+   "cannot": [
+    "Whether either had work every day."
+   ],
+   "against": "The Borean price is an envoy's claim from a bad year.",
+   "rows": [
+    {
+     "label": "Alvia, about 1400",
+     "society": "Alvia",
+     "journey": "narrow-sea",
+     "terms": [
+      {
+       "fact": "alvia-wheat"
+      },
+      {
+       "factor": "bushel-alvia"
+      },
+      {
+       "factor": "wheat-density"
+      },
+      {
+       "fact": "alvia-wage",
+       "pow": -1
+      },
+      {
+       "n": 100,
+       "unit": "kg",
+       "why": "A standard quantity"
+      }
+     ]
+    },
+    {
+     "label": "Borea, about 1290",
+     "society": "Borea",
+     "journey": "narrow-sea",
+     "terms": [
+      {
+       "fact": "borea-wheat"
+      },
+      {
+       "factor": "bushel-borea"
+      },
+      {
+       "factor": "wheat-density"
+      },
+      {
+       "fact": "borea-wage",
+       "pow": -1
+      },
+      {
+       "n": 100,
+       "unit": "kg",
+       "why": "A standard quantity"
+      }
+     ]
+    },
+    {
+     "label": "Alvia, 1100",
+     "society": "Alvia",
+     "refuse": "No wage survives for this century."
+    }
+   ],
+   "evidence": [
+    "src"
+   ]
+  }
+ },
+ "threads": {
+  "grain": {
+   "title": "Grain",
+   "question": "Who fed the harbours?",
+   "standfirst": "An invented subject for testing.",
+   "author": "A test",
+   "written": "2026-01-02",
+   "gaps": [
+    "Nothing is recorded before 1200."
+   ],
+   "stops": [
+    {
+     "id": "borea",
+     "journey": "narrow-sea",
+     "t": "1240",
+     "place": "borea",
+     "title": "Borea buys inland",
+     "text": "Wheat came by cart.",
+     "facts": [
+      "borea-wheat"
+     ],
+     "evidence": [
+      "src"
+     ],
+     "links": [
+      {
+       "to": "alvia",
+       "relation": "same flow",
+       "evidence": "documented",
+       "text": "The same fields later supplied Alvia by water."
+      }
+     ]
+    },
+    {
+     "id": "alvia",
+     "journey": "narrow-sea",
+     "t": "1402",
+     "place": "alvia",
+     "title": "Alvia buys by sea",
+     "text": "Barges reached the quay.",
+     "facts": [
+      "alvia-wheat"
+     ],
+     "comparisons": [
+      "wheat-days"
+     ],
+     "evidence": [
+      "src"
+     ]
+    }
+   ]
+  }
+ }
+}

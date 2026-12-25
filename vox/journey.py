@@ -85,7 +85,7 @@ def _passage(q, cites, what):
 def _resolve(db, kind, ref):
     if kind == "bio":
         return one(db, "SELECT id FROM entity WHERE id=?", ref) or one(db, "SELECT entity FROM entity_key WHERE scheme='knowledge' AND key=?", ref)
-    table = dict(lex="lexeme", m="measure", essay="essay", plate="plate", study="study", journey="journey")[kind]
+    table = dict(lex="lexeme", m="measure", essay="essay", plate="plate", study="study", journey="journey", fact="econ_fact", cmp="econ_comparison", thread="thread")[kind]
     return one(db, f"SELECT id FROM {table} WHERE id=?", ref)
 
 
@@ -305,7 +305,8 @@ def journey(db, a):
             names["essay:" + ref] = dict(title=x["title"], kind=x["kind"])
         elif kind == "plate":
             names["plate:" + ref] = plate(db, dict(id=ref))
-    return dict(d, names=names, evidence=_evidence(db, "journey", r["id"]), studies=_studies(db, r["id"]))
+    from .economy import for_journey
+    return dict(d, names=names, evidence=_evidence(db, "journey", r["id"]), studies=_studies(db, r["id"]), economy=for_journey(db, r["id"]))
 
 
 def journeys(db):

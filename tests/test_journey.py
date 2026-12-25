@@ -78,7 +78,7 @@ class Journeys(unittest.TestCase):
         self.assertIn(words, str(caught.exception))
 
     def test_schema_is_additive(self):
-        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], 11)
+        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], 12)
         self.assertIn("journey", store.WIDGETS)
 
     def test_preview_saves_nothing(self):

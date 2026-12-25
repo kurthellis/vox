@@ -50,6 +50,9 @@ export function journeys({state,api,btn,e,link,modal,field,select,empty,queryStr
  const eventRow=(j,v,full=true,s={})=>`<li class="k-${e(v.kind)}${s.place&&v.place===s.place?' at':''}"><time>${e(yearText(v.t))}${v.end?'–'+e(yearText(v.end)):''}</time><div><b>${e(v.title)}</b><small class="jy-kind">${e(EVENT[v.kind])}</small>${full?`<p>${e(v.text)}</p>`:''}
   <span class="jy-meta">${[v.place&&full&&act('place',e(j.places[v.place].name),j.id+'|'+v.place),...(v.people||[]).map(k=>j.names['bio:'+k]).filter(Boolean).map(p=>btn('l-bio',e(p.name),p.id,'textlink')),...[...new Set((v.evidence||[]).map(r=>typeof r==='string'?r:r.ref))].slice(0,2).map(r=>cite(j,r))].filter(Boolean).join(' · ')}</span></div>${full&&v.plate&&j.names['plate:'+v.plate]?act('plate',`<img loading="lazy" decoding="async" src="/plate/${e(v.plate)}${j.names['plate:'+v.plate].thumb?'.t':''}" alt="">`,v.plate,'jy-evimg',j.names['plate:'+v.plate].title):''}</li>`
  const chips=(j,s,w)=>`<div class="jy-bar" role="group" aria-label="Period">${act('period','All periods',w.id+'|','chip'+(s.period?'':' on'))}${j.periods.map(p=>act('period',`${e(p.label)} <i>${span(p)}</i>`,w.id+'|'+p.id,'chip'+(s.period===p.id?' on':''),p.note||'')).join('')}</div>`
+ // Economic observations recorded at a place, and the subjects that connect this journey with others.
+ const money=(j,id)=>{const v=j.economy?.facts?.[id]||[];return v.length?`<h4>Prices, wages and quantities · ${v.length}</h4><div class="ec-here">${v.slice(0,10).map(f=>btn('e-fact',`<span>${e(f.title)} <small>${e(yearText(String(f.t)))}</small></span><b>${amount(f.v)} <small>${e(f.unit)}</small></b>`,f.id,'')).join('')}</div>`:''}
+ const threads=j=>{const v=j.economy?.threads||[];return v.length?`<h4>Subjects that lead to other journeys</h4><div class="row wrap">${v.map(t=>btn('e-opent',e(t.title)+' <b>'+t.stops+'</b>',t.id,'chip')).join('')}</div>`:''}
  // ---------------------------------------------------------------- the dossier beside the map
  function side(j,s,w){
   const p=periodOf(j,s)
@@ -57,7 +60,7 @@ export function journeys({state,api,btn,e,link,modal,field,select,empty,queryStr
    const id=s.place,x=j.places[id],ev=(j.events||[]).filter(v=>v.place===id).sort((a,b)=>yr(a.t)-yr(b.t)),through=(j.routes||[]).filter(r=>(r.stops||[]).includes(id))
    return `<article class="jy-place"><small class="lg-kind">${e(x.kind)}${x.modern?' · today '+e(x.modern):''}${x.from!=null?' · in this story '+span(x):''}</small>
     <h3>${e(x.name)}${x.native?` <span class="lg-o" lang="${e(x.lang||'')}">${e(x.native)}</span>`:''}</h3><p>${e(x.role)}</p>
-    ${thumbs(j,x.plates)}${figures(x)}${ev.length?`<h4>What happened here</h4><ol class="jy-events mini">${ev.map(v=>eventRow(j,v,false)).join('')}</ol>`:''}
+    ${thumbs(j,x.plates)}${figures(x)}${money(j,id)}${ev.length?`<h4>What happened here</h4><ol class="jy-events mini">${ev.map(v=>eventRow(j,v,false)).join('')}</ol>`:''}
     ${(x.passages||[]).map(k=>passage(j,k)).join('')}${people(j,x.people)}${measures(j,x.measures)}${words(j,x.lexemes)}
     ${through.length?`<h4>Routes through it</h4><div class="row wrap">${through.map(r=>act('route',e(r.name),w.id+'|'+r.id,'chip')).join('')}</div>`:''}
     ${sources(j,[...(x.evidence||[]),...(x.pop||[]).map(f=>f.ref).filter(Boolean)])}<div class="row">${act('place','← All places',w.id+'|')}</div></article>`
@@ -75,7 +78,7 @@ export function journeys({state,api,btn,e,link,modal,field,select,empty,queryStr
    <h3 class="jy-q">${e(p?.title||j.question)}</h3><p>${e(p?.note||j.standfirst)}</p>
    ${kinds.length?`<p class="jy-legend">${kinds.map(k=>`<span><i style="background:${KIND[k][0]}"></i>${e(KIND[k][1])}</span>`).join('')}<span><i class="dash"></i>schematic line</span><span><i class="dot"></i>circle area follows population where a figure exists</span></p>`:''}
    <h4>${here.length} place${here.length===1?'':'s'}${p?' in this period':''}</h4><div class="jy-list">${here.map(([id,x,f])=>act('place',`<b>${e(x.name)}</b><small>${e(x.kind)}${f?` · ${BASIS[f.basis][0]} ${amount(f.v)} in ${e(yearText(f.t))}`:''}</small>`,w.id+'|'+id,'jy-row')).join('')}</div>
-   ${p?'':people(j,j.people)+measures(j,j.measures)}</article>`
+   ${p?'':threads(j)+people(j,j.people)+measures(j,j.measures)}</article>`
  }
  // ---------------------------------------------------------------- the map
  const catalog=async()=>cat??=await get('geo-catalog')
@@ -183,7 +186,7 @@ export function journeys({state,api,btn,e,link,modal,field,select,empty,queryStr
     node.querySelector('.jy-top').innerHTML=chips(j,s,w)
     const box=node.querySelector('.jy-side');box.innerHTML=side(j,s,w);box.scrollTop=0
     const x=live.get(w.id)
-    if(x){x.map.map.getSource('jy')?.setData(features(j,s));x.map.set(mapDoc(j,s))}
+    if(x){x.map.map.getSource('jy')?.setData(features(j,s));x.map.set(mapDoc(j,s,w))}
     seen.observe(node)
     return
    }
