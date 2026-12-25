@@ -20,6 +20,7 @@ The map kit and geographic library of Cartography, the journeys and their chrono
 * 112 unit tests (14 new) and ten browser suites (one new, `tests/histatlas.cjs`). The new tests use two invented partner applications and never touch the real ones.
 * Six existing tests failed first because they pin the schema number. The number was raised, as in every release, and they pass.
 * Rehearsed on a fresh copy of the live library with the real Econoland and Scriptorium. Every link in the package was answered by them.
+* Installed and demonstrated through Omni with both real applications: atlas, civilization, map, chronology, series, source of a value, Econoland Study, Greek passage, the same passage in Scriptorium, return, saved Studies and a refusal. Saving a new reference and a missing Econoland were shown on the rehearsal copy, so that the library received no test records.
 
 Faults found and repaired on the way: a busy application was reported as not running; passage links used an address Scriptorium does not have; an atlas address followed into an open window did nothing; a map opened during a change of theme kept the old colours; polytonic Greek was drawn with loose accents.
 
@@ -55,7 +56,7 @@ With three software-rendered browsers at once on the same loaded machine, the pa
 * The atlas shows what twelve journeys record. Africa south of the Sahara, the Americas before 1500 and much of Asia are thin or missing. A gap is a gap in these journeys.
 * The running Scriptorium is release 7. Journeys of ideas need 8. Genealogies need 9, which is merged there and not installed.
 * Your own comparison opens Econoland at the country page, not at the same settings, until Econoland accepts `history=view:` links.
-* Neither application links back to Vox yet. `atlas-context` is ready for them.
+* Neither application links back to Vox yet. `atlas-context` is ready for them, and the [handoff](docs/handoff/VOX-020-PARTNERS.md) describes both changes.
 * Country records follow borders their sources chose, mostly modern ones.
 
 ## Rollback
