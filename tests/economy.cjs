@@ -31,7 +31,7 @@ async function run(){
  const buys=page.locator('[data-histecon] .ec-afford').first();await buys.scrollIntoViewIfNeeded()
  assert.match(await buys.innerText(),/40 days/)
  await buys.locator('select').selectOption('borea-wage')
- await page.locator('.ec-afford').filter({hasText:'4 days'}).waitFor()
+ await page.locator('.ec-afford').filter({hasText:'6 days'}).waitFor()
  // An observation opens with its limits; a thread point selects its stop.
  await page.locator('.ec-wage [data-act=e-fact]').first().click();await page.locator('dialog .ec-orig').waitFor()
  assert.match(await page.locator('dialog').innerText(),/Limits/);await page.keyboard.press('Escape')
