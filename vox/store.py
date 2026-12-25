@@ -8,7 +8,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("VOX_HOME") or Path(os.getenv("LOCALAPPDATA", Path.home())) / "Vox")
-VERSION = 12
+VERSION = 13
 
 
 def now():
@@ -121,7 +121,7 @@ def initialize(home=HOME, seed=True, target=VERSION):
 
 WIDGETS = ["sources", "insights", "details", "debate", "heatmap", "tags", "timeline", "evidence",
            "notes", "questions", "news", "cohorts", "pairs", "arguments", "tests", "balance", "coverage",
-           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary", "dispatch", "journal", "network", "register", "markets", "economy", "vocabulary", "chronicle", "inquiry", "correspondents", "brief", "industry", "biography", "quant", "cartography", "language", "journey", "histecon"]
+           "connections", "claims", "shifts", "discoveries", "pulse", "voices", "geo", "image", "divider", "glossary", "dispatch", "journal", "network", "register", "markets", "economy", "vocabulary", "chronicle", "inquiry", "correspondents", "brief", "industry", "biography", "quant", "cartography", "language", "journey", "histecon", "atlas"]
 
 
 def save_study(db, obj, new=False):
@@ -151,6 +151,9 @@ def save_study(db, obj, new=False):
             check_widget(w)
         if w["type"] == "histecon":
             from .economy import check_widget
+            check_widget(w)
+        if w["type"] == "atlas":
+            from .histatlas import check_widget
             check_widget(w)
     if new:
         db.execute("INSERT INTO study VALUES(?,?)", (sid, rev))

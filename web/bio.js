@@ -148,7 +148,7 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
    clearTimeout(S.timer)
    S.timer=setTimeout(()=>{S.filter={...S.filter,q:ev.target.value.trim()};S.shown=30;directory()},170)
   })
-  document.addEventListener('keydown',ev=>{const over=[...document.querySelectorAll('#carto-space:not([hidden]),#lang-space:not([hidden]),#econ-space:not([hidden])')].sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
+  document.addEventListener('keydown',ev=>{const over=[...document.querySelectorAll('#carto-space:not([hidden]),#lang-space:not([hidden]),#econ-space:not([hidden]),#atlas-space:not([hidden])')].sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
    if(ev.key==='Escape'&&!ev.defaultPrevented&&space&&!space.hidden&&!dialog.open&&!(over&&+over.style.zIndex>+space.style.zIndex)){ev.preventDefault();close()}})
  }
  const isOpen=()=>!!space&&!space.hidden
@@ -165,7 +165,7 @@ export function biography({ready,state,api,btn,tool,icon,e,text,link,date,modal,
   if(target?.tag){S.tag=target.tag;S.pane='tag'}
   if(target?.pane)S.pane=target.pane
   space.hidden=false;document.body.classList.add('bio-open')
-  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#carto-space,#lang-space,#econ-space')].map(x=>+x.style.zIndex||0))+1
+  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#carto-space,#lang-space,#econ-space,#atlas-space')].map(x=>+x.style.zIndex||0))+1
   frame();await Promise.all([directory(),pane()])
  }
  function frame(){

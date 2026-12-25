@@ -1,6 +1,8 @@
 # Vox
 
-**VOX-019 · The Wealth of Civilizations** adds Historical Economics: old prices, wages, taxes and debts kept in their own units, compared only through conversions you can open one by one, and ten subjects followed through all twelve journeys. Six new journeys were researched for it. See the [Historical Economics guide](docs/ECONOMICS.md), the [research record](docs/research/VOX-019.md) and the [release record](REPORT.md). SQLite schema 12.
+**VOX-020 · The Historical Atlas of Human Civilization** joins the twelve journeys on one map and one clock, and connects them with the economic series kept in Econoland and the original texts kept in Scriptorium. Nothing is copied: a series or a passage is read when it is shown, and a missing application leaves its references readable. See the [Historical Atlas guide and contract](docs/HISTORICAL_ATLAS.md), the [research record](docs/research/VOX-020.md) and the [release record](REPORT.md). SQLite schema 13.
+
+**VOX-019 · The Wealth of Civilizations** adds Historical Economics: old prices, wages, taxes and debts kept in their own units, compared only through conversions you can open one by one, and ten subjects followed through all twelve journeys. Six new journeys were researched for it. See the [Historical Economics guide](docs/ECONOMICS.md), the [research record](docs/research/VOX-019.md). SQLite schema 12.
 
 **VOX-018 · Civilizations in Motion** adds historical journeys: a Study whose map changes with the period and is joined to a chronology, plates, figures, people, words and an essay that argues one question. Six journeys were researched for it. See the [journeys guide](docs/JOURNEYS.md) and the [research record](docs/research/VOX-018.md).
 

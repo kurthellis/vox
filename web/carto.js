@@ -172,7 +172,7 @@ export function cartography({ready,state,api,btn,icon,e,link,date,modal,form,fie
   space.addEventListener('dragover',ev=>{if(S.drag&&ev.target.closest?.('[data-layer-card]'))ev.preventDefault()})
   space.addEventListener('drop',ev=>{const c=ev.target.closest?.('[data-layer-card]');if(!S.drag||!c)return;ev.preventDefault();move(S.drag,doc().layers.findIndex(x=>x.id===c.dataset.layerCard));S.drag=null})
   document.addEventListener('keydown',ev=>{
-   if(!isOpen()||ev.defaultPrevented||dialog.open||[...document.querySelectorAll('#bio-space:not([hidden]),#lang-space:not([hidden]),#econ-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex))return
+   if(!isOpen()||ev.defaultPrevented||dialog.open||[...document.querySelectorAll('#bio-space:not([hidden]),#lang-space:not([hidden]),#econ-space:not([hidden]),#atlas-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex))return
    if(ev.key==='Escape'){if(S.toolName){useTool(null)}else if(space.querySelector('.ct-suggest:not([hidden])'))space.querySelector('.ct-suggest').hidden=true;else close();ev.preventDefault()}
    if(ev.key==='Enter'&&S.toolName==='area'&&!ev.target.closest('input,button'))finishArea()
    if(ev.key==='Backspace'&&S.toolName&&!ev.target.closest('input')){S.maps[S.side].undo();ev.preventDefault()}
@@ -192,7 +192,7 @@ export function cartography({ready,state,api,btn,icon,e,link,date,modal,form,fie
   S.side=0;S.docs.length=target.keep?S.docs.length:1;S.toolName=null
   for(const id of [...live.keys()])await freeze(id)
   space.hidden=false;document.body.classList.add('carto-open')
-  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#lang-space,#econ-space')].map(x=>+x.style.zIndex||0))+1
+  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#lang-space,#econ-space,#atlas-space')].map(x=>+x.style.zIndex||0))+1
   frame();left();await maps()
   if(target.entity)await frameEntity()
   if(target.region)await choose({id:target.region},{fit:true})

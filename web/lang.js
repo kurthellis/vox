@@ -39,12 +39,14 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
   const ts=[...new Set(d.series.flatMap(s=>s.points.map(p=>p.t)))]
   const years=ts.every(isYear)
   if(years)ts.sort((a,b)=>a-b)
-  return `<div class="bio-scroll"><table class="lg-table"><thead><tr><th></th>${d.series.map(s=>`<th>${e(s.label)}</th>`).join('')}</tr></thead><tbody>${ts.map(t=>`<tr><th>${e(years?yearLabel(t):t)}</th>${d.series.map(s=>{
+  return `<div class="bio-scroll"><table class="lg-table"><thead><tr><th></th>${d.series.map(s=>`<th>${e(s.label)}</th>`).join('')}</tr></thead><tbody>${ts.map(t=>`<tr><th>${e(years?(d.axis==='offset'?offsetLabel:yearLabel)(t):t)}</th>${d.series.map(s=>{
    const p=s.points.find(x=>x.t===t)
    return `<td>${p?num(p.v,2)+(p.n!=null&&p.d?` <small>${p.n.toLocaleString('en')} of ${p.d.toLocaleString('en')}</small>`:'')+(p.lo!=null?` <small>${num(p.lo,2)}–${num(p.hi,2)}</small>`:'')+(p.basis||p.by?` <small>${e([p.basis,p.by].filter(Boolean).join(' · '))}</small>`:''):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`
  }
  // A year may be before the common era (-150) or have fewer than four digits (742).
  const isYear=t=>/^-?\d{1,4}$/.test(t),yearLabel=t=>+t<0?-t+' BCE':String(+t)
+ // Years counted from each country's own starting point are not dates.
+ const offsetLabel=t=>(+t>0?'+':'')+t
  const nice=max=>{const p=10**Math.floor(Math.log10(max||1)),m=(max||1)/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p}
  const tick=v=>v>=10000?+(v/1000).toFixed(1)+'K':v>=1000?v.toLocaleString('en'):String(+v.toFixed(2))
  function draw(node){
@@ -55,6 +57,7 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
   for(const b of node.querySelectorAll('.lg-legend button'))b.setAttribute('aria-pressed',String(b.dataset.val.endsWith('|'+focus)&&!!focus))
   const all=d.series.flatMap(s=>s.points),ts=[...new Set(all.map(p=>p.t))],years=ts.every(isYear)
   if(years)ts.sort((a,b)=>a-b)
+  const yearLabel=d.axis==='offset'?offsetLabel:t=>+t<0?-t+' BCE':String(+t)
   if(d.form==='bars'){
    const top=Math.max(...all.map(p=>p.hi??p.v)),label=Math.min(190,w*.36),bar=many>1?11:16,gap=many>1?16:12,room=w-label-Math.max(58,16+6.4*Math.max(...all.map(p=>num(p.v).length)))
    let y=4,out=''
@@ -83,8 +86,11 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
   if(log)for(let k=l0;k<=l1;k++)for(const m of l1-l0>3?[1]:[1,2,5]){const v=m*10**k;if(v<=10**l1)out+=`<path class="lg-grid" d="M${L} ${y(v)}H${w-R}"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end">${tick(v)}</text>`}
   if(!log)for(let v=y0;v<=y1+step/9;v+=step)out+=`<path class="lg-grid${Math.abs(v)<1e-9?' zero':''}" d="M${L} ${y(v)}H${w-R}"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end">${tick(v)}</text>`
   if(years)for(const k of d.marks||[])if(+k.t>=+ts[0]&&+k.t<=+ts.at(-1))out+=`<path class="lg-mark" d="M${x(k.t)} ${T}V${h-B}"/><text class="lg-marktext" x="${x(k.t)+(x(k.t)>w*.72?-4:4)}" y="${T+9}" text-anchor="${x(k.t)>w*.72?'end':'start'}">${e(k.label)}</text>`
+  // Years far apart are labelled at round dates. Labels taken from the data would crowd where the data are dense.
+  const reach=years?+ts.at(-1)-+ts[0]:0,round=years&&ts.length>16&&reach>=60?[10,20,25,50,100,200,250,500].find(k=>reach/k<=Math.max(2,(w-L)/70))||1000:0
+  if(round)for(let k=Math.ceil(+ts[0]/round)*round;k<=+ts.at(-1);k+=round)out+=`<text x="${Math.min(w-R-2,x(k))}" y="${h-6}" text-anchor="${x(k)>w-R-16?'end':'middle'}">${e(yearLabel(k))}</text>`
   const every=Math.ceil(ts.length/Math.max(2,Math.floor((w-L)/(years?52:92))))
-  ts.forEach((t,i)=>{if((ts.length-1-i)%every===0)out+=`<text x="${Math.min(w-R-2,x(t))}" y="${h-6}" text-anchor="${i===ts.length-1?'end':i?'middle':'start'}">${e(years?yearLabel(t):t)}</text>`})
+  if(!round)ts.forEach((t,i)=>{if((ts.length-1-i)%every===0)out+=`<text x="${Math.min(w-R-2,x(t))}" y="${h-6}" text-anchor="${i===ts.length-1?'end':i?'middle':'start'}">${e(years?yearLabel(t):t)}</text>`})
   const order=d.series.map((s,i)=>[s,i]).sort((a,b)=>(a[0].label===focus)-(b[0].label===focus))
   for(const [s,i] of order){
    const p=s.points,dots=ts.length<=16
@@ -95,6 +101,8 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
    // A line stops where the dates stop: a gap much wider than the usual step is left open.
    const gaps=years?p.slice(1).map((k,j)=>+k.t-+p[j].t).sort((a,b)=>a-b):[],usual=gaps[gaps.length>>1]||1,far=usual*(usual===1?1:2.5)
    if(d.join!=='none')out+=`<path class="lg-line ${cls(s,i)}" d="${p.map((k,j)=>(j&&!(years&&+k.t-+p[j-1].t>far&&p.length>8)?'L':'M')+x(k.t).toFixed(1)+' '+y(k.v).toFixed(1)).join('')}"/>`
+   // A lone observation in a long series would leave no line, so it gets its own mark.
+   if(!dots&&years&&d.join!=='none')p.forEach((k,j)=>{if((!j||+k.t-+p[j-1].t>far)&&(j===p.length-1||+p[j+1].t-+k.t>far)&&j<p.length-1)out+=`<circle class="${cls(s,i)} f" cx="${x(k.t)}" cy="${y(k.v)}" r="2.5"/>`})
    for(const k of dots||d.join==='none'?p:[p.at(-1)])out+=`<circle class="${cls(s,i)} ${['estimate','claim'].includes(k.basis)?'hollow':'f'}" cx="${x(k.t)}" cy="${y(k.v)}" r="4"/>`
   }
   const wide=(w-L-R)/Math.max(1,ts.length)
@@ -116,17 +124,18 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
  })
  const seen=new ResizeObserver(list=>{for(const x of list){const f=x.target.closest('.lg-fig');if(f&&Math.abs((x.target._w||0)-x.contentRect.width)>8){x.target._w=x.contentRect.width;draw(f)}}})
  function paint(root){openers.embed?.(root);for(const f of root.querySelectorAll('.lg-fig[data-chart]'))if(!f._on){f._on=true;const p=f.querySelector('.lg-plot');p._w=p.clientWidth;draw(f);seen.observe(p)}}
+ openers.figure=figure;openers.paint=paint
  // ---------------------------------------------------------------- written work
  // Links become openers. A paragraph holding only one link becomes the figure or the entry itself.
  function inline(text,d){
   const notes=Object.keys(d.evidence||{})
   return e(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')
-   .replace(/\[\[(lex|m|bio|case|essay|study|plate|journey|fact|cmp|thread):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,kind,ref,label)=>{
+   .replace(/\[\[(lex|m|bio|case|essay|study|plate|journey|fact|cmp|thread|atlas):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,kind,ref,label)=>{
     const held=d.names?.[kind+':'+ref]
     if(kind==='plate')return btn('j-plate',label||e(held?.title||ref),ref,'lg-ref')
     if(kind==='journey')return label||e(held||ref)
     if(kind==='lex')return `<button type="button" class="lg-term" data-act="l-lexeme" data-val="${e(ref)}" title="${e(held?.gloss||'')}"><span lang="${e(held?.lang||'')}">${label||e(held?.term||ref)}</span></button>`
-    return btn({m:'l-measure',bio:'l-bio',case:'l-case',essay:'l-essay',study:'study',fact:'e-fact',cmp:'e-compare',thread:'e-opent'}[kind],label||e(held||ref),ref,'lg-ref')})
+    return btn({m:'l-measure',bio:'l-bio',case:'l-case',essay:'l-essay',study:'study',fact:'e-fact',cmp:'e-compare',thread:'e-opent',atlas:'h-open'}[kind],label||e(held||ref),ref,'lg-ref')})
    .replace(/\[\^([\w.-]+)\]/g,(m,ref)=>`<sup><button type="button" data-act="l-cite" data-val="${e(ref)}" title="${e(d.evidence[ref]?.publisher+' · '+d.evidence[ref]?.title)}">${notes.indexOf(ref)+1}</button></sup>`)
  }
  async function prose(d){
@@ -282,7 +291,7 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
    ev.preventDefault();close()})
  }
  const isOpen=()=>!!space&&!space.hidden
- const covered=()=>[...document.querySelectorAll('#bio-space:not([hidden]),#carto-space:not([hidden]),#econ-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex)
+ const covered=()=>[...document.querySelectorAll('#bio-space:not([hidden]),#carto-space:not([hidden]),#econ-space:not([hidden]),#atlas-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex)
  const onTop=()=>isOpen()&&!dialog.open&&!covered()
  function close(){if(!space)return;space.hidden=true;document.body.classList.remove('lang-open');if(location.hash.startsWith('#lang'))history.replaceState(null,'',location.pathname)}
  async function open(t={}){
@@ -295,7 +304,7 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
   if(t.lang!==undefined)S.lang=t.lang
   if(t.theme!==undefined)S.theme=t.theme
   space.hidden=false;document.body.classList.add('lang-open')
-  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#carto-space,#econ-space')].map(x=>+x.style.zIndex||0))+1
+  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#carto-space,#econ-space,#atlas-space')].map(x=>+x.style.zIndex||0))+1
   const st=state()
   space.innerHTML=`<header class="bio-bar"><div><b>Language and Culture</b><span>What people say, and what they mean</span></div><label class="search">${icon('search',18)}<input id="lang-q" type="search" autocomplete="off" placeholder="Search words and essays" aria-label="Search language research" value="${e(S.words)}"></label>
    <nav class="lg-tabs"></nav><div class="spacer"></div>${act('close',st.view==='board'&&st.study?'← Back to '+e(st.study.name):'Close','','primary')}</header><div class="lg-scope"></div><main class="lg-pane" aria-live="polite"></main>`

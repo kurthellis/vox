@@ -194,7 +194,7 @@ class GeographyTests(unittest.TestCase):
         with closing(connect(home)) as new:
             self.assertEqual(new.execute("SELECT place FROM place_link").fetchall()[0][0], "gn:1")
             self.assertEqual((count(new), studies(new)), (before, docs))
-            self.assertEqual(new.execute("PRAGMA user_version").fetchone()[0], 12)
+            self.assertEqual(new.execute("PRAGMA user_version").fetchone()[0], 13)
         self.assertTrue(list((home / "backups").glob("*.sqlite3")))
 
     def test_byte_ranges(self):

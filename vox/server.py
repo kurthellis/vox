@@ -1,13 +1,14 @@
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit, parse_qsl
+from urllib.parse import urlencode, urlsplit, parse_qsl
+import html
 import json
 import sqlite3
 import traceback
 import webbrowser
 import re
 
-from . import __version__, service
+from . import __version__, partners, service
 from .media import CREDITS
 from .query import export
 from .store import ROOT, connect, check, dump, one
@@ -95,6 +96,26 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(block)
                 left -= len(block)
 
+    def leave(self, app, to):
+        """Open a reference in the application that owns it, at the address where that application runs now."""
+        check(app in partners.APPS, "Unknown application")
+        check(len(to) <= 4000 and "\n" not in to and "\r" not in to, "This reference is too long")
+        try:
+            address = partners.LIVE.address(app,to)
+        except partners.Absent:
+            title = partners.APPS[app]["title"]
+            page = (f"<!doctype html><html lang=en><meta charset=utf-8><title>{title} is not running</title><link rel=stylesheet href=/style.css>"
+                    f"<body style='padding:12vh 24px'><main style='max-width:34rem;margin:auto'><h1>{title} is not running</h1>"
+                    f"<p>This reference is kept in {title}. Open {title} from Omni, then try again.</p>"
+                    f"<p><a href='?{html.escape(urlencode(dict(to=to)),quote=True)}'>Try again</a></p><p><a href=/>Back to Vox</a></p></main></body></html>")
+            return self.send(page.encode(),"text/html; charset=utf-8",503)
+        self.send_response(302)
+        self.send_header("Location",address)
+        self.send_header("Referrer-Policy","no-referrer")
+        self.send_header("Cache-Control","no-store")
+        self.send_header("Content-Length","0")
+        self.end_headers()
+
     def route(self):
         port = self.server.server_port
         host = self.headers.get("Host")
@@ -111,6 +132,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(dict(status="ok",schema=one(db,"PRAGMA user_version")))
         if re.fullmatch(r"/geo/[a-z0-9-]+/[A-Za-z0-9._-]+",path):
             return self.asset(path)
+        if path.startswith("/open/"):
+            return self.leave(path[6:],args.get("to",""))
+        if self.command == "GET" and path[5:] in partners.READS and path.startswith("/api/"):
+            # Another application may take seconds to answer. No database is held open meanwhile.
+            return self.send(partners.read(path[5:],args))
         if path.startswith("/api/"):
             name = path[5:]
             with closing(connect(home)) as db, db:
@@ -129,7 +155,7 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute("BEGIN")
                     result = service.read(db,name,args,home)
             return self.send(result)
-        files = {"/lang.js":"web/lang.js","/lang.css":"web/lang.css","/journey.js":"web/journey.js","/journey.css":"web/journey.css","/economy.js":"web/economy.js","/economy.css":"web/economy.css","/carto.js":"web/carto.js","/carto.css":"web/carto.css","/mapkit.js":"web/mapkit.js","/vendor/maplibre-gl.mjs":"web/vendor/maplibre-gl.mjs","/vendor/maplibre-gl-worker.mjs":"web/vendor/maplibre-gl-worker.mjs","/vendor/maplibre-gl.css":"web/vendor/maplibre-gl.css","/vendor/pmtiles.js":"web/vendor/pmtiles.js",
+        files = {"/lang.js":"web/lang.js","/lang.css":"web/lang.css","/journey.js":"web/journey.js","/journey.css":"web/journey.css","/economy.js":"web/economy.js","/economy.css":"web/economy.css","/histatlas.js":"web/histatlas.js","/histatlas.css":"web/histatlas.css","/carto.js":"web/carto.js","/carto.css":"web/carto.css","/mapkit.js":"web/mapkit.js","/vendor/maplibre-gl.mjs":"web/vendor/maplibre-gl.mjs","/vendor/maplibre-gl-worker.mjs":"web/vendor/maplibre-gl-worker.mjs","/vendor/maplibre-gl.css":"web/vendor/maplibre-gl.css","/vendor/pmtiles.js":"web/vendor/pmtiles.js",
                  "/bio.js":"web/bio.js","/bio.css":"web/bio.css","/instruments.js":"web/instruments.js","/words.js":"web/words.js","/industry.js":"web/industry.js","/regional.js":"web/regional.js","/regional.css":"web/regional.css","/atlas.js":"web/atlas.js","/atlas.css":"web/atlas.css","/land.js":"web/land.js","/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
                  "/pulse.js":"web/pulse.js", "/pulse.css":"web/pulse.css",

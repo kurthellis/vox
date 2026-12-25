@@ -33,6 +33,8 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 | Language and translation | Original wording is stored; `evidence.language` and `entity.native` record it. Readings and glosses stay in the existing Pulse and journal tables. An explained expression is a `lexeme`, matched to the dictionary by its written form | shared, schema 10 |
 | Place of a cultural record | `culture_place` stores the place a source covers and every area containing it. It never describes a writer | schema 10 |
 | Quantity and conversion | A quantity keeps the unit of its source (`econ_fact`). A conversion is a separate, dated and cited record (`econ_factor`). A converted figure is worked out when read and never stored | schema 12 |
+| Records of other applications | `atlas_link` names a record of Econoland or Scriptorium by that application's own identifier, with a relation, a certainty and a note. Their contents are read when shown and never stored | schema 13 |
+| One place in several journeys | `atlas_node` of kind `site` lists the journey places that are the same place and says on what basis | schema 13 |
 | Canonical places | `place_link` matches a recorded path to a place identifier (`iso:ZMB`, `us:39049`, `gn:…`) with its status and method; `place_within` lists every area that contains it | schema 9 |
 | Query | `vox.query/1`: q, kind, country, tag, related, predicate, place, region, area, role, study, ids, after, before, plus limit and offset | `knowledge._where` |
 | Selection | `vox.selection/1`: `{type: place | country | region | area | tag | entity, value, label, from}` | `bus` in instruments.js |

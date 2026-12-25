@@ -139,7 +139,7 @@ export function economics({state,api,btn,icon,e,link,modal,field,select,empty,qu
   space=document.createElement('section');space.id='econ-space';space.hidden=true;space.setAttribute('aria-label','Historical Economics workspace');document.body.append(space)
   space.addEventListener('input',ev=>{if(ev.target.id==='econ-q'){clearTimeout(S.timer);S.timer=setTimeout(()=>{S.words=ev.target.value.trim();S.tab='facts';S.item='';tabs();pane()},200)}})
   document.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||ev.defaultPrevented||!isOpen()||dialog.open)return
-   if([...document.querySelectorAll('#bio-space:not([hidden]),#carto-space:not([hidden]),#lang-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex))return
+   if([...document.querySelectorAll('#bio-space:not([hidden]),#carto-space:not([hidden]),#lang-space:not([hidden]),#atlas-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex))return
    ev.preventDefault();close()})
  }
  const tabs=()=>{space.querySelector('.lg-tabs').innerHTML=TABS.map(([k,l])=>act('tab',l,k,S.tab===k?'lit':'')).join('')}
@@ -147,7 +147,7 @@ export function economics({state,api,btn,icon,e,link,modal,field,select,empty,qu
   mount();if(dialog.open)dialog.close()
   Object.assign(S,{item:'',society:'',topic:'',words:''},o)
   space.hidden=false;document.body.classList.add('lang-open')
-  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#carto-space,#lang-space')].map(x=>+x.style.zIndex||0))+1
+  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#carto-space,#lang-space,#atlas-space')].map(x=>+x.style.zIndex||0))+1
   const st=state()
   space.innerHTML=`<header class="bio-bar"><div><b>Historical Economics</b><span>What people earned, paid, made and owed</span></div><label class="search">${icon('search',18)}<input id="econ-q" type="search" autocomplete="off" placeholder="Search observations" aria-label="Search economic observations" value="${e(S.words)}"></label><nav class="lg-tabs"></nav><div class="spacer"></div>${act('close',st.view==='board'&&st.study?'← Back to '+e(st.study.name):'Close','','primary')}</header><main class="lg-pane ec-w" aria-live="polite"></main>`
   tabs();await pane()

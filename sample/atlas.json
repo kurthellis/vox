@@ -1,0 +1,180 @@
+{
+ "schema": "vox.atlas/1",
+ "origin": "Fictional sample · safe for tests",
+ "apply": false,
+ "evidence": {
+  "harbours": {
+   "url": "https://example.org/harbours",
+   "title": "Harbours of the Narrow Sea (fictional)",
+   "publisher": "Example Press",
+   "kind": "scholarly work",
+   "language": "English",
+   "published": "2020",
+   "accessed": "2026-12-24"
+  }
+ },
+ "nodes": {
+  "alvian-world": {
+   "kind": "civilization",
+   "title": "The Alvian world",
+   "from": 1000,
+   "to": 1500,
+   "standfirst": "A fictional harbour state.",
+   "journeys": [
+    "narrow-sea"
+   ],
+   "society": "Alvia",
+   "frame": {
+    "center": [
+     11,
+     40.5
+    ],
+    "zoom": 4
+   },
+   "limits": "Nothing in it is real."
+  },
+  "site-alvia": {
+   "kind": "site",
+   "title": "Alvia",
+   "members": [
+    [
+     "narrow-sea",
+     "alvia"
+    ]
+   ],
+   "basis": "One harbour under two names.",
+   "names": [
+    {
+     "name": "Portus Albus",
+     "to": 1299
+    },
+    {
+     "name": "Alvia",
+     "from": 1300
+    }
+   ]
+  },
+  "lending": {
+   "kind": "theme",
+   "title": "May one lend at interest?",
+   "group": "ideas",
+   "question": "What do the texts allow?"
+  },
+  "ledger-crossing": {
+   "kind": "crossing",
+   "title": "The harbour book is translated",
+   "from": 1210,
+   "to": 1240,
+   "start": {
+    "name": "Alvia",
+    "lat": 40,
+    "lon": 10
+   },
+   "stop": {
+    "name": "Borea",
+    "lat": 41,
+    "lon": 12
+   },
+   "who": "A named translator",
+   "text": "The translator signs and dates the copy.",
+   "certainty": "documented",
+   "target": "travels",
+   "evidence": [
+    "harbours"
+   ]
+  }
+ },
+ "links": {
+  "a-same": {
+   "app": "econoland",
+   "kind": "entity",
+   "node": "alvian-world",
+   "label": "Alvia today",
+   "target": "ALV",
+   "relation": "part of",
+   "certainty": "probable",
+   "note": "The record follows today’s borders."
+  },
+  "a-income": {
+   "app": "econoland",
+   "kind": "numbers",
+   "node": "alvian-world",
+   "label": "Income per person",
+   "recipe": {
+    "items": [
+     "income"
+    ],
+    "display": "histline",
+    "params": {
+     "ents": [
+      "ALV",
+      "BOR"
+     ],
+     "years": [
+      1200,
+      1500
+     ]
+    }
+   },
+   "relation": "proxy",
+   "certainty": "uncertain",
+   "note": "Rebuilt from land tax."
+  },
+  "a-early": {
+   "app": "econoland",
+   "kind": "numbers",
+   "node": "alvian-world",
+   "label": "Income before 1200",
+   "recipe": {
+    "items": [
+     "income"
+    ],
+    "display": "histline",
+    "params": {
+     "ents": [
+      "OLD"
+     ],
+     "years": [
+      900,
+      1100
+     ]
+    }
+   },
+   "relation": "refused",
+   "certainty": "documented",
+   "note": "No total survives. An average would be invented."
+  },
+  "l-canon": {
+   "app": "scriptorium",
+   "kind": "passage",
+   "node": "lending",
+   "label": "The canon forbids it",
+   "target": "canonen:Canon.1.2",
+   "beside": "canonla:Canon.1.2",
+   "relation": "thematic",
+   "certainty": "documented",
+   "note": "One article of three."
+  },
+  "l-reply": {
+   "app": "scriptorium",
+   "kind": "passage",
+   "node": "lending",
+   "label": "A reply to the canon",
+   "target": "replyen:Reply.4",
+   "relation": "thematic",
+   "certainty": "documented",
+   "contact": "documented",
+   "note": "It quotes the canon by name."
+  },
+  "l-idea": {
+   "app": "scriptorium",
+   "kind": "idea",
+   "node": "lending",
+   "label": "Justice",
+   "target": "justice",
+   "relation": "thematic",
+   "certainty": "probable",
+   "note": "A wider question."
+  }
+ }
+}
