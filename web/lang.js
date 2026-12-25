@@ -37,11 +37,14 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
  }
  function table(d){
   const ts=[...new Set(d.series.flatMap(s=>s.points.map(p=>p.t)))]
-  if(ts.every(t=>/^\d{4}$/.test(t)))ts.sort()
-  return `<div class="bio-scroll"><table class="lg-table"><thead><tr><th></th>${d.series.map(s=>`<th>${e(s.label)}</th>`).join('')}</tr></thead><tbody>${ts.map(t=>`<tr><th>${e(t)}</th>${d.series.map(s=>{
+  const years=ts.every(isYear)
+  if(years)ts.sort((a,b)=>a-b)
+  return `<div class="bio-scroll"><table class="lg-table"><thead><tr><th></th>${d.series.map(s=>`<th>${e(s.label)}</th>`).join('')}</tr></thead><tbody>${ts.map(t=>`<tr><th>${e(years?yearLabel(t):t)}</th>${d.series.map(s=>{
    const p=s.points.find(x=>x.t===t)
-   return `<td>${p?num(p.v,2)+(p.n!=null&&p.d?` <small>${p.n.toLocaleString('en')} of ${p.d.toLocaleString('en')}</small>`:''):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`
+   return `<td>${p?num(p.v,2)+(p.n!=null&&p.d?` <small>${p.n.toLocaleString('en')} of ${p.d.toLocaleString('en')}</small>`:'')+(p.lo!=null?` <small>${num(p.lo,2)}–${num(p.hi,2)}</small>`:'')+(p.basis||p.by?` <small>${e([p.basis,p.by].filter(Boolean).join(' · '))}</small>`:''):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`
  }
+ // A year may be before the common era (-150) or have fewer than four digits (742).
+ const isYear=t=>/^-?\d{1,4}$/.test(t),yearLabel=t=>+t<0?-t+' BCE':String(+t)
  const nice=max=>{const p=10**Math.floor(Math.log10(max||1)),m=(max||1)/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p}
  const tick=v=>v>=10000?+(v/1000).toFixed(1)+'K':v>=1000?v.toLocaleString('en'):String(+v.toFixed(2))
  function draw(node){
@@ -50,8 +53,8 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
   const {d,focus}=c,w=Math.max(260,plot.clientWidth||520),many=d.series.length
   const cls=(s,i)=>`s${colour(s.label,i,many)}${focus&&focus!==s.label&&d.series.some(x=>x.label===focus)?' dim':''}`
   for(const b of node.querySelectorAll('.lg-legend button'))b.setAttribute('aria-pressed',String(b.dataset.val.endsWith('|'+focus)&&!!focus))
-  const all=d.series.flatMap(s=>s.points),ts=[...new Set(all.map(p=>p.t))],years=ts.every(t=>/^\d{4}$/.test(t))
-  if(years)ts.sort()
+  const all=d.series.flatMap(s=>s.points),ts=[...new Set(all.map(p=>p.t))],years=ts.every(isYear)
+  if(years)ts.sort((a,b)=>a-b)
   if(d.form==='bars'){
    const top=Math.max(...all.map(p=>p.hi??p.v)),label=Math.min(190,w*.36),bar=many>1?11:16,gap=many>1?16:12,room=w-label-58
    let y=4,out=''
@@ -73,23 +76,32 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
   const h=Math.min(270,Math.max(180,w*.42)),L=42,R=14,T=10,B=24
   const high=Math.max(...all.map(p=>p.hi??p.v)),low=Math.min(...all.map(p=>p.lo??p.v)),zero=low>=0&&(low<high*.45||all.some(p=>p.d))
   const top=nice(high),step=nice((top-(zero?0:low))/5),y1=Math.ceil(high/step)*step,y0=zero?0:Math.floor(low/step)*step
-  const x=t=>years?L+(w-L-R)*(+t-+ts[0])/Math.max(1,+ts.at(-1)-+ts[0]):L+(w-L-R)*(ts.length>1?ts.indexOf(t)/(ts.length-1):.5),y=v=>T+(h-T-B)*(1-(v-y0)/(y1-y0||1))
+  // A logarithmic scale is used only when the figure asks for it and every value is above zero.
+  const log=d.scale==='log'&&low>0,l0=log&&Math.floor(Math.log10(low)),l1=log&&Math.ceil(Math.log10(high))
+  const x=t=>years?L+(w-L-R)*(+t-+ts[0])/Math.max(1,+ts.at(-1)-+ts[0]):L+(w-L-R)*(ts.length>1?ts.indexOf(t)/(ts.length-1):.5),y=v=>log?T+(h-T-B)*(1-(Math.log10(v)-l0)/(l1-l0||1)):T+(h-T-B)*(1-(v-y0)/(y1-y0||1))
   let out=''
-  for(let v=y0;v<=y1+step/9;v+=step)out+=`<path class="lg-grid${Math.abs(v)<1e-9?' zero':''}" d="M${L} ${y(v)}H${w-R}"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end">${tick(v)}</text>`
+  if(log)for(let k=l0;k<=l1;k++)for(const m of l1-l0>3?[1]:[1,2,5]){const v=m*10**k;if(v<=10**l1)out+=`<path class="lg-grid" d="M${L} ${y(v)}H${w-R}"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end">${tick(v)}</text>`}
+  if(!log)for(let v=y0;v<=y1+step/9;v+=step)out+=`<path class="lg-grid${Math.abs(v)<1e-9?' zero':''}" d="M${L} ${y(v)}H${w-R}"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end">${tick(v)}</text>`
+  if(years)for(const k of d.marks||[])if(+k.t>=+ts[0]&&+k.t<=+ts.at(-1))out+=`<path class="lg-mark" d="M${x(k.t)} ${T}V${h-B}"/><text class="lg-marktext" x="${x(k.t)+(x(k.t)>w*.72?-4:4)}" y="${T+9}" text-anchor="${x(k.t)>w*.72?'end':'start'}">${e(k.label)}</text>`
   const every=Math.ceil(ts.length/Math.max(2,Math.floor((w-L)/(years?52:92))))
-  ts.forEach((t,i)=>{if((ts.length-1-i)%every===0)out+=`<text x="${Math.min(w-R-2,x(t))}" y="${h-6}" text-anchor="${i===ts.length-1?'end':i?'middle':'start'}">${e(t)}</text>`})
+  ts.forEach((t,i)=>{if((ts.length-1-i)%every===0)out+=`<text x="${Math.min(w-R-2,x(t))}" y="${h-6}" text-anchor="${i===ts.length-1?'end':i?'middle':'start'}">${e(years?yearLabel(t):t)}</text>`})
   const order=d.series.map((s,i)=>[s,i]).sort((a,b)=>(a[0].label===focus)-(b[0].label===focus))
   for(const [s,i] of order){
    const p=s.points,dots=ts.length<=16
-   if(p.some(k=>k.hi!=null))out+=dots?p.map(k=>k.hi!=null?`<path class="lg-ci ${cls(s,i)}" d="M${x(k.t)} ${y(k.lo)}V${y(k.hi)}"/>`:'').join(''):''
-   out+=`<path class="lg-line ${cls(s,i)}" d="${p.map((k,j)=>(j&&!(years&&+k.t-+p[j-1].t>1&&p.length>8)?'L':'M')+x(k.t).toFixed(1)+' '+y(k.v).toFixed(1)).join('')}"/>`
-   for(const k of dots?p:[p.at(-1)])out+=`<circle class="${cls(s,i)} f" cx="${x(k.t)}" cy="${y(k.v)}" r="4"/>`
+   const ranged=p.filter(k=>k.hi!=null)
+   // A run of ranges is a band. A few separate ranges are whiskers.
+   if(ranged.length>1&&(d.ranges==='band'||!dots))out+=`<path class="lg-band ${cls(s,i)}" d="M${ranged.map(k=>x(k.t).toFixed(1)+' '+y(k.hi).toFixed(1)).join('L')}L${ranged.slice().reverse().map(k=>x(k.t).toFixed(1)+' '+y(k.lo).toFixed(1)).join('L')}Z"/>`
+   else if(ranged.length&&dots)out+=ranged.map(k=>`<path class="lg-ci ${cls(s,i)}" d="M${x(k.t)} ${y(k.lo)}V${y(k.hi)}"/>`).join('')
+   // A line stops where the dates stop: a gap much wider than the usual step is left open.
+   const gaps=years?p.slice(1).map((k,j)=>+k.t-+p[j].t).sort((a,b)=>a-b):[],usual=gaps[gaps.length>>1]||1,far=usual*(usual===1?1:2.5)
+   if(d.join!=='none')out+=`<path class="lg-line ${cls(s,i)}" d="${p.map((k,j)=>(j&&!(years&&+k.t-+p[j-1].t>far&&p.length>8)?'L':'M')+x(k.t).toFixed(1)+' '+y(k.v).toFixed(1)).join('')}"/>`
+   for(const k of dots||d.join==='none'?p:[p.at(-1)])out+=`<circle class="${cls(s,i)} ${['estimate','claim'].includes(k.basis)?'hollow':'f'}" cx="${x(k.t)}" cy="${y(k.v)}" r="4"/>`
   }
   const wide=(w-L-R)/Math.max(1,ts.length)
-  for(const t of ts)out+=`<rect class="lg-hit" x="${x(t)-wide/2}" y="${T}" width="${wide}" height="${h-T-B}" fill="transparent" data-x="${x(t)}" data-tip="${e(JSON.stringify([t,d.series.map((s,i)=>[s,i,s.points.find(p=>p.t===t)]).filter(k=>k[2]).sort((a,b)=>b[2].v-a[2].v).map(([s,i,p])=>[s.label,tipValue(p),colour(s.label,i,many)])]))}"/>`
+  for(const t of ts)out+=`<rect class="lg-hit" x="${x(t)-wide/2}" y="${T}" width="${wide}" height="${h-T-B}" fill="transparent" data-x="${x(t)}" data-tip="${e(JSON.stringify([years?yearLabel(t):t,d.series.map((s,i)=>[s,i,s.points.find(p=>p.t===t)]).filter(k=>k[2]).sort((a,b)=>b[2].v-a[2].v).map(([s,i,p])=>[s.label,tipValue(p),colour(s.label,i,many)])]))}"/>`
   plot.innerHTML=`<svg width="${w}" height="${h}" role="img" aria-label="${e(d.title+', '+d.unit)}">${out}<path class="lg-cross" d=""/></svg>`
  }
- const tipValue=p=>num(p.v,1)+(p.n!=null&&p.d?` · ${p.n.toLocaleString('en')} of ${p.d.toLocaleString('en')}`:p.d?` · ${p.d.toLocaleString('en')} texts`:'')
+ const tipValue=p=>num(p.v,1)+(p.lo!=null&&p.n==null?` (${num(p.lo,1)}–${num(p.hi,1)})`:'')+(p.by?' · '+p.by:p.basis?' · '+p.basis:'')+(p.n!=null&&p.d?` · ${p.n.toLocaleString('en')} of ${p.d.toLocaleString('en')}`:p.d?` · ${p.d.toLocaleString('en')} texts`:'')
  const tip=document.createElement('div');tip.id='lang-tip';tip.hidden=true
  document.addEventListener('pointermove',ev=>{
   const t=ev.target.closest?.('.lg-hit[data-tip]')
@@ -109,8 +121,10 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
  function inline(text,d){
   const notes=Object.keys(d.evidence||{})
   return e(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')
-   .replace(/\[\[(lex|m|bio|case|essay|study):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,kind,ref,label)=>{
+   .replace(/\[\[(lex|m|bio|case|essay|study|plate|journey):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,kind,ref,label)=>{
     const held=d.names?.[kind+':'+ref]
+    if(kind==='plate')return btn('j-plate',label||e(held?.title||ref),ref,'lg-ref')
+    if(kind==='journey')return label||e(held||ref)
     if(kind==='lex')return `<button type="button" class="lg-term" data-act="l-lexeme" data-val="${e(ref)}" title="${e(held?.gloss||'')}"><span lang="${e(held?.lang||'')}">${label||e(held?.term||ref)}</span></button>`
     return btn({m:'l-measure',bio:'l-bio',case:'l-case',essay:'l-essay',study:'study'}[kind],label||e(held||ref),ref,'lg-ref')})
    .replace(/\[\^([\w.-]+)\]/g,(m,ref)=>`<sup><button type="button" data-act="l-cite" data-val="${e(ref)}" title="${e(d.evidence[ref]?.publisher+' · '+d.evidence[ref]?.title)}">${notes.indexOf(ref)+1}</button></sup>`)
@@ -123,6 +137,8 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
    if(m)return figure(await get('lang-measure?'+q({id:m[1]})))
    m=b.match(/^\[\[lex:([^\]|]+)\]\]$/)
    if(m){const x=await get('lang-lexeme?'+q({id:m[1]}));return `<div class="lg-show">${act('lexeme',orig(x.term,x.lang,'big'),x.id,'')}<div><em>${e(x.reading||'')}</em><b>${e(x.gloss)}</b>${x.literal?`<small>literally “${e(x.literal)}”</small>`:''}</div></div>`}
+   m=b.match(/^\[\[plate:([^\]|]+)\]\]$/)
+   if(m){const x=d.names?.['plate:'+m[1]];return x?btn('j-plate',`<img loading="lazy" decoding="async" src="/plate/${e(x.id)}" alt="${e(x.title)}"><span><b>${e(x.title)}</b> · ${e([x.creator,x.made].filter(Boolean).join(', '))}${['later representation','modern reconstruction','modern photograph'].includes(x.nature)?` · <em>${e(x.nature)}</em>`:''} · ${e(x.licence)}</span>`,x.id,'lg-plate','Open this plate'):''}
    if(b.startsWith('## '))return `<h3>${inline(b.slice(3),d)}</h3>`
    m=b.match(/^> \{(\w+)(?: ([\w-]+):([\w-]+))?\} ([^|]+?)(?: \| ([\s\S]+?))?(?: \|\| ([\s\S]+))?$/)
    if(m)return `<blockquote class="lg-voice">${orig(m[4],m[1])}${m[5]?`<span>${inline(m[5],d)}</span>`:''}<footer>${m[6]?inline(m[6],d)+' · ':''}${m[2]?act('piece','original text',m[2]+'|'+m[3]):''}</footer></blockquote>`

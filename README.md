@@ -1,6 +1,8 @@
 # Vox
 
-**VOX-017 · The Social Anatomy of Economic Discontent** teaches the Language instrument to read French and registers the French national consultation of 2019 as a source, so that complaints about housing, pay and benefits can be compared across six countries. See the [release record](REPORT.md).
+**VOX-018 · Civilizations in Motion** adds historical journeys: a Study whose map changes with the period and is joined to a chronology, plates, figures, people, words and an essay that argues one question. Six journeys were researched for it. See the [journeys guide](docs/JOURNEYS.md), the [research record](docs/research/VOX-018.md) and the [release record](REPORT.md).
+
+The previous release, VOX-017 · The Social Anatomy of Economic Discontent, taught the Language instrument to read French.
 
 **VOX-016 · The Cultural and Language Observatory** adds Language and Culture, the third full research instrument: how people describe work, money and home in their own languages, explained expressions, official figures and comparisons whose every word leads to its passages. See the [Language guide](docs/LANGUAGE.md) and the [release record](REPORT.md). SQLite schema 10.
 

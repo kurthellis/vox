@@ -1,3 +1,64 @@
+# VOX-018 · Civilizations in Motion: The Living Atlas
+
+Vox 1.18.0 · SQLite schema 11, additive · 25 December 2026 Eastern · built from e95b1ab1 (VOX-017). [Journeys guide and contract](docs/JOURNEYS.md) · [research record with every source and licence](docs/research/VOX-018.md).
+
+## What changed in the code
+
+* **Journeys.** A journey is a dated geography: places with dated population figures, routes, periods, events, passages and plates. It is loaded through the `vox.journey/1` contract (`journey-import`) and shown by one new widget type, `journey`, in six views: map, chronology, places compared by period, passages, gallery and single plate. The map uses the Cartography renderer and the shared geographic library. Choosing a period redraws places, routes and, from 1886, the borders of that year.
+* **Plates.** Pictures are stored with their maker, date, holder, licence and nature. A later representation, a reconstruction and an illustration are labelled as such wherever the picture appears.
+* **Old and uncertain numbers.** Figures accept years before 1000 and before the common era, a logarithmic scale, ranges drawn as bands, hollow marks for estimates, and dated annotations. Each population figure states whether it was counted, registered at the time, estimated later or claimed by a contemporary.
+* **Joined instruments.** A journey links to Biography profiles, Language expressions and essays, Quant figures and Cartography maps. Essays can show plates. The left menu has a Journeys index.
+* **Schema 11** adds the tables `journey` and `plate`. Nothing existing is altered.
+* A defect found while testing: a link to a journey made the Biography profile of a linked person fail. Fixed, with a test.
+
+## Research
+
+Six journeys, each a saved Study that argues one question and states what speaks against its own answer:
+
+| Journey | Period | Widgets |
+|---|---|---|
+| The Monsoon Exchange | 30 BCE–1650 | 45 |
+| The Paper Road | 100–1500 | 44 |
+| The Canal and the Throne | 584–1912 | 42 |
+| A Mountain of Silver | 1545–1825 | 44 |
+| The Forge on the Lakes | 1850–2020 | 54 |
+| The City at the Strait | 330–2020 | 48 |
+
+Together: 341 sources, 137 figures with 4,665 points, 79 plates, 54 people and institutions, 53 words, 55 passages in their original languages, 151 dated events, 170 places and 59 routes. The public record lists each source, its licence and what was done to it. The loaded Studies and the picture files stay in the owner's workspace.
+
+## Verification
+
+* 88 unit tests (9 new) and eight browser suites (one new, `tests/journey.cjs`) passed on the release code.
+* The installation was rehearsed on a fresh copy of the live library: migration 10 to 11, then all six journeys. No earlier row in any table changed or disappeared, apart from revision counters and four cleared cache rows. Loading twice changes nothing.
+* Every widget of all six Studies was scrolled into view in headless Chrome on that copy: 277 widgets, no script error.
+
+## Performance
+
+Headless Chrome on a copy of the real library, one run each, on a laptop under other load.
+
+| Measure | Result |
+|---|---|
+| Migration to schema 11 | 2.4 s |
+| Loading six journeys | 17.7 s |
+| Study opened until its first map panel is drawn | 2.9–5.9 s |
+| Every widget of one Study scrolled into view | 43–59 s, including fixed waits |
+
+Maps and pictures load only when scrolled into view. Thumbnails are 420 px; full plates are at most 1600 px.
+
+## Limitations
+
+* Historical routes are schematic lines between recorded stopping places unless marked as surveyed.
+* Before 1886 the map shows modern coastlines and no political borders. The borders layer (CShapes) is non-commercial and stays in the local library.
+* Translations of passages are from a cited edition where the record names one. The others, from ten languages, are by a language model and have had no specialist review.
+* Many early figures are single estimates. They are shown as marks or ranges, not joined into series.
+* Links to Scriptorium and Econoland open those applications on this computer and work only when they are running.
+
+## Execution
+
+Claude Code with Claude Fable 5.2 (`claude-fable-5-2`). One agent designed, built, checked and edited everything; six research agents of the same model each gathered one dossier from public sources. Local computer only: no paid interfaces, rented computers or uploads.
+
+## Previous release
+
 # VOX-017 · The Social Anatomy of Economic Discontent
 
 Vox 1.17.0 · SQLite schema 10, unchanged · 24 December 2026 Eastern · built from 7e611f79 (VOX-016). [Viewing guide, methods and contracts](docs/LANGUAGE.md).

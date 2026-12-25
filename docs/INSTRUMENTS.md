@@ -13,6 +13,7 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 | Biography | Full | biography | Biography |
 | Quant | First measures over canonical records; existing Observatory and economy widgets registered | quant, heatmap, cohorts, coverage, balance, economy, markets, industry | Observatory |
 | Cartography | Full. One map engine for the widget, the workspace and contextual openings, over the [shared geographic library](CARTOGRAPHY.md) | cartography, geo | Cartography |
+| Historical journeys | Full. A map that changes with the period, a chronology, plates, places compared and passages, joined to Biography and to Language and Culture: see [Historical journeys](JOURNEYS.md) | journey | none: a journey is a Study |
 | Newsfeed | Existing Newsroom and journal widgets registered | news, discoveries, brief, dispatch, journal | Newsroom |
 | Chronology | Existing widgets registered; dossier timeline | timeline, chronicle, shifts, claims | none yet |
 | Language and culture | Full. Essays, expressions, figures and [text comparisons](LANGUAGE.md); existing word clouds and lexicon registered | language, journal, vocabulary, glossary, pulse | Language |

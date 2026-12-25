@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute("BEGIN")
                     result = service.read(db,name,args,home)
             return self.send(result)
-        files = {"/lang.js":"web/lang.js","/lang.css":"web/lang.css","/carto.js":"web/carto.js","/carto.css":"web/carto.css","/mapkit.js":"web/mapkit.js","/vendor/maplibre-gl.mjs":"web/vendor/maplibre-gl.mjs","/vendor/maplibre-gl-worker.mjs":"web/vendor/maplibre-gl-worker.mjs","/vendor/maplibre-gl.css":"web/vendor/maplibre-gl.css","/vendor/pmtiles.js":"web/vendor/pmtiles.js",
+        files = {"/lang.js":"web/lang.js","/lang.css":"web/lang.css","/journey.js":"web/journey.js","/journey.css":"web/journey.css","/carto.js":"web/carto.js","/carto.css":"web/carto.css","/mapkit.js":"web/mapkit.js","/vendor/maplibre-gl.mjs":"web/vendor/maplibre-gl.mjs","/vendor/maplibre-gl-worker.mjs":"web/vendor/maplibre-gl-worker.mjs","/vendor/maplibre-gl.css":"web/vendor/maplibre-gl.css","/vendor/pmtiles.js":"web/vendor/pmtiles.js",
                  "/bio.js":"web/bio.js","/bio.css":"web/bio.css","/instruments.js":"web/instruments.js","/words.js":"web/words.js","/industry.js":"web/industry.js","/regional.js":"web/regional.js","/regional.css":"web/regional.css","/atlas.js":"web/atlas.js","/atlas.css":"web/atlas.css","/land.js":"web/land.js","/":"web/index.html","/app.js":"web/app.js","/style.css":"web/style.css",
                  "/mark.svg":"web/mark.svg", "/template":"sample/template.json","/example":"sample/turn.json",
                  "/pulse.js":"web/pulse.js", "/pulse.css":"web/pulse.css",
@@ -141,6 +141,9 @@ class Handler(BaseHTTPRequestHandler):
             target = ROOT/files[path]
         elif re.fullmatch(r"/regional/[a-f0-9]{64}",path):
             target=home/"media"/"regional"/(path[10:]+".jpg")
+        elif re.fullmatch(r"/plate/[\w.-]{2,80}",path):
+            # A credited plate, or its small version when the name ends in .t
+            target=home/"media"/"plates"/(path[7:]+".jpg")
         elif path.startswith("/media/") and path[7:] in CREDITS:
             target = home/"media"/(path[7:]+".jpg")
         else:

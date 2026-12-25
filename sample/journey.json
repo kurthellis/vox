@@ -1,0 +1,24 @@
+{
+ "schema": "vox.journey/1",
+ "origin": "Fictional sample · safe for tests",
+ "apply": false,
+ "evidence": {
+  "harbours": {"url": "https://example.org/harbours", "title": "Harbours of the Narrow Sea (fictional)", "publisher": "Example Press", "kind": "scholarly work", "language": "English", "published": "2020", "accessed": "2026-12-24"}
+ },
+ "plates": {},
+ "journeys": {
+  "narrow-sea": {
+   "title": "The Narrow Sea", "question": "Why did Alvia outgrow Borea?", "standfirst": "A fictional journey that shows the shape of a package. Nothing in it is real.",
+   "author": "A sample", "written": "2026-12-24", "view": {"center": [11, 40.5], "zoom": 5}, "relief": true, "layers": [{"id": "rivers", "opacity": 0.5}],
+   "periods": [{"id": "early", "label": "Before the canal", "from": 1000, "to": 1299, "note": "Borea is the older town."}, {"id": "late", "label": "After the canal", "from": 1300, "to": 1500, "note": "Barges reach Alvia."}],
+   "places": {
+    "alvia": {"name": "Alvia", "modern": "Alvia, Nowhere", "lon": 10, "lat": 40, "kind": "port", "from": 1000, "to": 1500, "role": "The larger harbour after 1300.", "evidence": ["harbours"],
+     "pop": [{"t": "1200", "v": 8000, "lo": 5000, "hi": 12000, "basis": "estimate", "by": "Example 2020", "ref": "harbours"}, {"t": "1400", "v": 20000, "basis": "register", "by": "hearth tax of 1400", "ref": "harbours"}],
+     "passages": [{"lang": "la", "original": "Alvia portus est.", "english": "Alvia is a harbour.", "translator": "A sample", "author": "An envoy", "work": "Letters", "date": "1450", "ref": "harbours"}]},
+    "borea": {"name": "Borea", "modern": "Borea, Nowhere", "lon": 12, "lat": 41, "kind": "city", "from": 1000, "to": 1299, "role": "The older town.", "evidence": ["harbours"]}
+   },
+   "routes": [{"id": "crossing", "name": "The crossing", "kind": "sea", "from": 1000, "to": 1500, "stops": ["alvia", "borea"], "path": [[10, 40], [11, 40.2], [12, 41]], "length_km": 210, "days": 3, "certainty": "schematic", "note": "Sailed in summer.", "evidence": ["harbours"]}],
+   "events": [{"t": "1300", "title": "The canal opens", "text": "Barges reach Alvia.", "place": "alvia", "kind": "building", "evidence": ["harbours"]}]
+  }
+ }
+}

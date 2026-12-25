@@ -20,7 +20,7 @@ CERTAINTY = {
     "unknown": "Looked for and not established",
 }
 EVIDENCE_KINDS = ("official biography", "institutional record", "own publication", "independent reporting",
-                  "reference work", "interview", "library source", "cited profile", "other")
+                  "reference work", "interview", "library source", "cited profile", "primary source", "dataset", "scholarly work", "other")
 
 # id: (label from the subject, label from the object, dimension, object required)
 

@@ -28,8 +28,11 @@ READS = {
 WRITES = {"lang-import": "Preview or apply a vox.culture/1 package", "lang-save": "Save an expression to the personal lexicon"}
 SCOPES = ("lexeme", "measure", "essay", "case")
 VIEWS = ("overview", "essay", "lexicon", "compare", "cloud", "series", "findings", "coverage")
-NAMES = OrderedDict(en="English", ja="Japanese", zh="Chinese", yue="Cantonese", ko="Korean", pt="Portuguese", es="Spanish", th="Thai", fr="French", de="German", it="Italian", id="Indonesian", ms="Malay", my="Burmese")
-LINK = re.compile(r"\[\[(lex|m|bio|case|essay|study):([^\]|]{1,90})(?:\|([^\]]{1,200}))?\]\]")
+NAMES = OrderedDict(en="English", ja="Japanese", zh="Chinese", yue="Cantonese", ko="Korean", pt="Portuguese", es="Spanish", th="Thai", fr="French", de="German", it="Italian", id="Indonesian", ms="Malay", my="Burmese",
+                    # Languages of historical sources. They are read and explained, never split into words or counted.
+                    grc="Ancient Greek", el="Greek", la="Latin", ar="Arabic", fa="Persian", lzh="Classical Chinese", sa="Sanskrit", ta="Tamil", ml="Malayalam", sw="Swahili", qu="Quechua", ay="Aymara",
+                    ota="Ottoman Turkish", tr="Turkish", hy="Armenian", orv="Old East Slavic", ru="Russian", non="Old Norse", oj="Ojibwe", tl="Tagalog", nan="Hokkien", nl="Dutch", sog="Sogdian", he="Hebrew", syr="Syriac", fro="Old French", enm="Middle English", gmh="Middle High German", cu="Church Slavonic")
+LINK = re.compile(r"\[\[(lex|m|bio|case|essay|study|plate|journey):([^\]|]{1,90})(?:\|([^\]]{1,200}))?\]\]")
 VOICE = re.compile(r"^> \{(\w+)(?: ([\w-]+):([\w-]+))?\} ([^|\n]+?)(?: \| |$)", re.M)
 KEY = re.compile(r"[\w.-]{2,80}")
 # Scripts written without spaces between words, and Korean, whose particles attach to the word.
@@ -102,7 +105,8 @@ def _select(db, a):
         name, country = (db.execute("SELECT name,country FROM entity WHERE id=?", (a["related"],)).fetchone() or ("this record", ""))
         found = {s: set() for s in SCOPES}
         for r in db.execute("SELECT scope,target FROM culture_link WHERE kind='bio' AND ref=?", (a["related"],)):
-            found[r[0]].add(r[1])
+            if r[0] in found:
+                found[r[0]].add(r[1])
         if any(found.values()):
             return found, dict(asked=name, used=name)
         if country:
@@ -117,7 +121,8 @@ def _select(db, a):
         cte, args = _descendants(tag)
         found = {s: set() for s in SCOPES}
         for r in db.execute(cte + "SELECT scope,target FROM classification WHERE scope IN ('lexeme','measure','essay') AND tag IN tree", args):
-            found[r[0]].add(r[1])
+            if r[0] in found:
+                found[r[0]].add(r[1])
         name = one(db, "SELECT label FROM tag WHERE id=?", tag) or a["tag"]
         return found, dict(asked=name, used=name if any(found.values()) else "", **({} if any(found.values()) else dict(note=f"No language record carries the tag {name}.")))
     return None, dict(asked="", used="")
@@ -508,7 +513,7 @@ def _record(db, scope, key):
     d = json.loads(r[0].pop("document"))
     back = rows(db, """SELECT l.scope,l.target id,coalesce(e.title,x.term,m.title) title,coalesce(e.kind,x.lang,m.kind) kind FROM culture_link l
             LEFT JOIN essay e ON l.scope='essay' AND e.id=l.target LEFT JOIN lexeme x ON l.scope='lexeme' AND x.id=l.target LEFT JOIN measure m ON l.scope='measure' AND m.id=l.target
-            WHERE l.kind=? AND l.ref=? ORDER BY 1,3""", dict(lexeme="lex", measure="m", essay="essay")[scope], key)
+            WHERE l.kind=? AND l.ref=? AND l.scope IN ('essay','lexeme','measure') ORDER BY 1,3""", dict(lexeme="lex", measure="m", essay="essay")[scope], key)
     out = dict(d, **r[0], places=_where_about(db, scope)[key], tags=_tags(db, scope)[key], evidence=_evidence(db, scope, key), usedBy=back, studies=_using(db, key))
     names = {}
     for l in db.execute("SELECT kind,ref FROM culture_link WHERE scope=? AND target=?", (scope, key)):
@@ -525,6 +530,11 @@ def _record(db, scope, key):
             names["case:" + l[1]] = one(db, "SELECT json_extract(spec,'$.title') FROM pulse_case WHERE id=?", l[1])
         if l[0] == "study":
             names["study:" + l[1]] = one(db, "SELECT json_extract(r.document,'$.name') FROM study s JOIN revision r ON r.id=s.current WHERE s.id=?", l[1])
+        if l[0] == "plate":
+            from .journey import plate
+            names["plate:" + l[1]] = plate(db, dict(id=l[1]))
+        if l[0] == "journey":
+            names["journey:" + l[1]] = one(db, "SELECT title FROM journey WHERE id=?", l[1])
     # Text names people by their research key. Readers open them by their one identity.
     for k in ("body", "explanation", "uncertainty", "against", "standfirst"):
         if isinstance(out.get(k), str) and "[[bio:" in out[k]:
@@ -702,7 +712,7 @@ def _common(db, scope, key, item, cites, links):
 def _resolve(db, kind, ref):
     if kind == "bio":
         return one(db, "SELECT id FROM entity WHERE id=?", ref) or one(db, "SELECT entity FROM entity_key WHERE scheme='knowledge' AND key=?", ref)
-    table = dict(lex="lexeme", m="measure", essay="essay", case="pulse_case", study="study")[kind]
+    table = dict(lex="lexeme", m="measure", essay="essay", case="pulse_case", study="study", plate="plate", journey="journey")[kind]
     return one(db, f"SELECT id FROM {table} WHERE id=?", ref)
 
 
