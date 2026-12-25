@@ -183,7 +183,8 @@ def derive(db, terms, unit):
     q, steps = work(db, terms, used)
     _where(db, used["facts"])
     want = units(unit) if unit not in ("times", "") else {}
-    k = 100.0 if want.pop("percent", 0) else 1.0
+    # A share worked out from amounts becomes a percentage. One recorded as a percentage already is.
+    k = 100.0 if not q.unit.get("percent") and want.pop("percent", 0) else 1.0
     check(q.unit == want, f"This recipe gives {shown(q.unit)}, not {unit}")
     ranged = q.lo != q.v or q.hi != q.v
     return dict(v=tidy(q.v * k), lo=tidy(q.lo * k) if ranged else None, hi=tidy(q.hi * k) if ranged else None, unit=unit, steps=steps, warnings=warnings(used),

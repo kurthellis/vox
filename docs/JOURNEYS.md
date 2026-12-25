@@ -25,6 +25,19 @@ Each is a saved Study of the same name. The research behind them, with every sou
 | The Forge on the Lakes | Why did the world's largest steel region form around the Great Lakes, and why did its cities empty while its mills kept pouring? | 1850–2020 |
 | The City at the Strait | Why has one site held a great city for 1,700 years, under two empires and a republic? | 330–2020 |
 
+## The six journeys of VOX-019
+
+Economic history, researched for [Historical Economics](ECONOMICS.md). The research record is [research/VOX-019.md](research/VOX-019.md).
+
+| Journey | Question | Years |
+|---|---|---|
+| The Price of Rome | What did it cost to feed, house and defend the Roman Empire, and who paid? | 170 BCE–350 |
+| The First Commercial Revolution | Did Song China make a modern economy, and why did it not last? | 960–1300 |
+| The Economy of the Caliphate | What did the richest government of its age live on, and why did the money run out? | 636–1099 |
+| The Merchant Republics | How did a few trading cities turn merchants' money into public power, and who paid for it? | 1100–1530 |
+| The Age of Coal | Britain learned to burn a buried forest. Whose life did it improve, and when? | 1560–1914 |
+| The Transformation of Japan | How much of modern Japan was built after 1868, and how much was already there? | 1600–1914 |
+
 The journeys are research data in the owner's library, loaded through the tools below. They are not part of the application and their pictures are not in this repository.
 
 ## Four kinds of figure

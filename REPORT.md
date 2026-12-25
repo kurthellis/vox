@@ -1,3 +1,67 @@
+# VOX-019 · The Wealth of Civilizations: A Historical Observatory of Economic Life
+
+Vox 1.19.0 · SQLite schema 12, additive · 25 December 2026 Eastern · built from 56a87e4 (VOX-018). [Historical Economics guide and contract](docs/ECONOMICS.md) · [research record with every source and licence](docs/research/VOX-019.md).
+
+## What changed in the code
+
+* **Historical Economics.** Observations keep the amount and unit of the source, with date, place, scope, method, status, range and limits. Conversions are records too, dated, sourced and marked when disputed. Loaded through `vox.economy/1` (`econ-import`) and shown by one new widget type, `histecon`: coverage, observations, comparison, what a wage bought, thread and conversions.
+* **Comparisons that show their work.** Each value is multiplied out from cited records when it is read. Every step can be opened. Units have to cancel or the record is refused. A comparison must say how far its rows can be compared, what kind of claim it supports, what it cannot show and what speaks against it. A row that cannot be made honestly is printed with the reason.
+* **Threads.** A subject followed through several journeys. A link between two stops says whether it is documented, inferred or only a parallel.
+* **Schema 12** adds tables for observations, conversions, comparisons and threads. Nothing existing is altered.
+
+## Research
+
+| Study | Period | Widgets |
+|---|---|---|
+| The Price of Rome | 170 BCE–350 | 49 |
+| The First Commercial Revolution | 960–1300 | 48 |
+| The Economy of the Caliphate | 636–1099 | 47 |
+| The Merchant Republics | 1100–1530 | 46 |
+| The Age of Coal | 1560–1914 | 48 |
+| The Transformation of Japan | 1600–1914 | 48 |
+| The Wealth of Civilizations | all six, with ten threads through twelve journeys | 18 |
+| What a Day's Work Was Worth | comparison | 13 |
+| Feeding the Great Cities | comparison | 9 |
+| States, Merchants and Lenders | comparison | 11 |
+| Iron, Coal and the Road to Industry | comparison | 10 |
+
+Together: 321 sources, 578 observations, 104 conversions, 10 comparisons with 77 worked rows and 20 refused ones, 10 threads with 121 stops, 113 figures with 1,722 points, 94 plates, 62 people and institutions, 54 words, 70 passages in their original languages and 166 dated events.
+
+## Verification
+
+* 98 unit tests (10 new) and nine browser suites (one new, `tests/economy.cjs`). One suite, `biography`, timed out once while two others ran beside it and passed when run alone.
+* Rehearsed on a fresh copy of the live library: migration 11 to 12, then all eleven Studies. Loading twice changes only revision counters and dates.
+* Every widget of all eleven Studies was scrolled into view in headless Chrome on that copy: 347 widgets, no script error.
+
+## Performance
+
+Headless Chrome on a copy of the real library, on a laptop under other load.
+
+| Measure | Result |
+|---|---|
+| Loading all eleven Studies | 18.9 s |
+| A journey Study opened until its first map panel is drawn, alone | 3.6 s |
+| The same with three browsers at once | 5–12 s |
+| Every widget of one 49-widget Study scrolled into view | 17 s |
+
+## Limitations
+
+* The comparisons cross places and centuries. Most are graded *order of magnitude*. The years were taken where records survive, not chosen as a sample.
+* Translations by Claude have had no specialist review.
+* There is no figure for income per person. The library does not offer one where nobody measured it.
+* Interest rates in Tokugawa Japan are missing: the one series found is in a draft whose authors ask not to be cited.
+* Links to Scriptorium work only on this computer and only while it is running. Econoland has no matching historical records, so nothing links to it. The unit and conversion conventions are documented for later use there.
+
+## Rollback
+
+Stop Vox, set the installed checkout to `56a87e4`, and put back `before-VOX-019.sqlite3` from the library's backup folder. Version 1.18.0 does not open a schema 12 database, so the code and the database go back together. The new picture files can stay.
+
+## Execution
+
+Claude Code with Claude Opus 5.6 (`claude-opus-5-6`). One agent designed, built, checked and edited everything. Six research agents each gathered one dossier from public sources. Local computer only: no paid interfaces, rented computers or uploads.
+
+## Previous release
+
 # VOX-018 · Civilizations in Motion: The Living Atlas
 
 Vox 1.18.0 · SQLite schema 11, additive · 25 December 2026 Eastern · built from e95b1ab1 (VOX-017). [Journeys guide and contract](docs/JOURNEYS.md) · [research record with every source and licence](docs/research/VOX-018.md).
@@ -57,7 +121,7 @@ Maps and pictures load only when scrolled into view. Thumbnails are 420 px; full
 
 Claude Code with Claude Fable 5.2 (`claude-fable-5-2`). One agent designed, built, checked and edited everything; six research agents of the same model each gathered one dossier from public sources. Local computer only: no paid interfaces, rented computers or uploads.
 
-## Previous release
+## Earlier release
 
 # VOX-017 · The Social Anatomy of Economic Discontent
 

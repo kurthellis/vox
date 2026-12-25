@@ -56,7 +56,7 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
   const all=d.series.flatMap(s=>s.points),ts=[...new Set(all.map(p=>p.t))],years=ts.every(isYear)
   if(years)ts.sort((a,b)=>a-b)
   if(d.form==='bars'){
-   const top=Math.max(...all.map(p=>p.hi??p.v)),label=Math.min(190,w*.36),bar=many>1?11:16,gap=many>1?16:12,room=w-label-58
+   const top=Math.max(...all.map(p=>p.hi??p.v)),label=Math.min(190,w*.36),bar=many>1?11:16,gap=many>1?16:12,room=w-label-Math.max(58,16+6.4*Math.max(...all.map(p=>num(p.v).length)))
    let y=4,out=''
    for(const t of ts){
     const inside=d.series.map((s,i)=>[s,i,s.points.find(p=>p.t===t)]).filter(x=>x[2])

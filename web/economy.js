@@ -46,7 +46,7 @@ export function economics({state,api,btn,icon,e,link,modal,field,select,empty,qu
   const h=local.get(key)||{},items=[...r.items].sort((a,b)=>a.days-b.days),unit=h.base&&items.some(x=>x.base)
   const rows=unit?items.filter(x=>x.base).map(x=>({...x,days:x.base.days*(x.base.unit==='kg'?1:1),lo:x.base.lo,hi:x.base.hi,per:x.base.unit,steps:x.base.steps,warnings:x.base.warnings})).sort((a,b)=>a.days-b.days):items
   const lo=Math.floor(Math.log10(Math.min(...rows.map(x=>x.lo??x.days),1))),hi=Math.ceil(Math.log10(Math.max(...rows.map(x=>x.hi??x.days),1))),x=v=>(Math.log10(v)-lo)/((hi-lo)||1)*100
-  const time=d=>d>=365?sig(d/365)+' years of days':d>=1?sig(d)+(d===1?' day':' days'):d*10>=1?sig(d*10)+' h of a 10-hour day':sig(d*600)+' min'
+  const time=d=>sig(d)+(d===1?' day':d>1?' days':' of a day')
   const groups=new Map();for(const w of r.wages){if(!groups.has(w.society))groups.set(w.society,[]);groups.get(w.society).push(w)}
   return `<div class="ec-afford ${hue(r.wage.society)}" data-key="${e(key)}"><label class="ec-pick"><span>Whose wage?</span><select data-ec-wage="${e(key)}">${[...groups].map(([s,v])=>`<optgroup label="${e(s)}">${v.map(w=>`<option value="${e(w.id)}" ${w.id===r.wage.id?'selected':''}>${e(w.title)} · ${e(when(w))}</option>`).join('')}</optgroup>`).join('')}</select></label>
    <p class="ec-wage"><b>${sig(r.wage.v)}</b> ${e(r.wage.unit)} ${mark(r.wage.status)} <small>${e([r.wage.where||r.wage.scope,when(r.wage),r.wage.by].filter(Boolean).join(' · '))}</small> ${act('fact','Source and method',r.wage.id)}</p><p class="ec-warn">${e(r.limits)}</p>
