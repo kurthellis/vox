@@ -16,7 +16,7 @@ Vox was running when this was finished, and another session had started it. Inst
 ## Install
 
 1. In Omni, stop Vox. Leave Econoland and Scriptorium as they are.
-2. Double-click `C:\ESL\Development\Other\vox\vox-021-lab\Install VOX-021.cmd`.
+2. Double-click `C:\ESL\Development\Other\vox\vox-021-lab\Install-VOX-021.cmd`.
 3. When it says INSTALLED, open Vox in Omni and choose **Institutions** on the left.
 
 The installer refuses to start while Vox is running. It backs up the library first, checks the backup, updates the code, adds five tables, loads 58 institutions and eight Studies, and then compares every earlier row with the backup. It can be run again safely. It was rehearsed from beginning to end on copies.
