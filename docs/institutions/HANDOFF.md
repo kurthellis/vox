@@ -11,7 +11,7 @@ For the owner, and for whoever installs or continues this work.
 | Installed | **Not yet.** The installed Vox is 1.20.0 |
 | `main` | Unchanged |
 
-Vox was running when this was finished, and another session had started it. Installing needs Vox to be stopped for about three minutes, and that is for the owner to decide.
+Vox was running when this was finished, and another session had started it. Installing needs Vox to be stopped for one or two minutes, and that is for the owner to decide.
 
 ## Install
 

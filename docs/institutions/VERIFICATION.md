@@ -11,6 +11,7 @@ For the owner and for the next person who works on Vox. What was tested, on what
 | Earlier behaviour | The 10 earlier suites on the changed code | All pass |
 | Migration 13 → 14 | On a fresh copy of the live library | 6 to 8 s, only adds tables |
 | Loading the research | One transaction on that copy, then a second time | Second run changes no Study and adds no record |
+| Installer | On a copy of the live library and of the installed checkout: refusal while Vox runs, installation, a second run, and the way back | 49 s. No earlier row changed or lost. The way back restores 1.20.0 and its library |
 | Quotations | Each of the 2,742 citations carries words from its source. A program looked for those words in the page that was fetched | All found |
 | The eight Studies | Opened and scrolled to the end, each part looked at | No empty or waiting part |
 | Display | Light, dark, and a width of 390 pixels | Nothing cut off sideways. Every control has a name |
@@ -51,6 +52,7 @@ The library grows by about 2 MB. Vox stores no Econoland series and no Scriptori
 
 ## Not verified
 
+* **The installed Vox.** Everything above was done on copies. The real installation has not been run.
 * **No specialist has reviewed the content.** Two hundred and sixty of the 491 sources are Wikipedia articles, used mostly for dates, office holders and figures.
 * Whether the summaries are fair. One model wrote them, and the same model checked them.
 * Some moments are thin. Years with few offices or powers on record include the tribunate around 403 BCE, the examinations before the Song, Mitsui at both ends, Volkswagen in 1941, the East India Company after 1858 and the early centuries of the central banks. The program then says that nothing is recorded.
