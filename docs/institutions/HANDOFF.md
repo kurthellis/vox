@@ -2,26 +2,18 @@
 
 For the owner, and for whoever installs or continues this work.
 
-## State on 26 December 2026
+## State on 27 December 2026
 
 | | |
 |---|---|
 | Release | Vox 1.21.0, SQLite schema 14 |
-| Branch | `feature/vox-021-institutions-and-power`, built on `3e04738` |
-| Installed | **Not yet.** The installed Vox is 1.20.0 |
-| `main` | Unchanged |
+| Installed | **Yes**, with the owner's approval. Program code as in `934ddd6`; later commits change documents only |
+| `main` | Holds this release |
+| Before | 1.20.0, `3e04738`, schema 13 |
 
-Vox was running when this was finished, and another session had started it. Installing needs Vox to be stopped for one or two minutes, and that is for the owner to decide.
+[Release note](RELEASE-NOTE.md) · [what was checked on the installed Vox](VERIFICATION.md#the-installed-vox-27-december-2026)
 
-## Install
-
-1. In Omni, stop Vox. Leave Econoland and Scriptorium as they are.
-2. Double-click `C:\ESL\Development\Other\vox\vox-021-lab\Install-VOX-021.cmd`.
-3. When it says INSTALLED, open Vox in Omni and choose **Institutions** on the left.
-
-The installer refuses to start while Vox is running. It backs up the library first, checks the backup, updates the code, adds five tables, loads 58 institutions and eight Studies, and then compares every earlier row with the backup. It can be run again safely. It was rehearsed from beginning to end on copies.
-
-It does not move `main` on GitHub. After a successful installation, push `main` from the installed checkout.
+In Omni, open Vox and choose **Institutions** on the left. Econoland and Scriptorium must be open for their series and passages.
 
 ## Try it
 
@@ -45,7 +37,7 @@ The backup is on the same disk as the library. It does not protect against the l
 ## Where things are
 
 - Code and documents: this branch.
-- The full research package with its citations: stored in the library under `research/VOX-021` at installation, and in `vox-021-lab/pack` until then. It is not in this public repository. The [catalogue](INSTITUTIONAL-CATALOGUE.md) and the [findings](INSTITUTIONAL-FINDINGS.md) are.
+- The full research package with its citations: stored in the library under `research/VOX-021` (`institutions.json`, which includes the amounts, and `essays.json`). The scripts that built it are kept in `vox-021-lab/pack`. It is not in this public repository. The [catalogue](INSTITUTIONAL-CATALOGUE.md) and the [findings](INSTITUTIONAL-FINDINGS.md) are.
 - Changes that other applications could make: [partner handoff](../handoff/VOX-021-PARTNERS.md). None has been applied.
 
 ## Next

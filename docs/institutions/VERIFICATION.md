@@ -51,11 +51,30 @@ The library grows by about 2 MB. Vox stores no Econoland series and no Scriptori
 * Narrow relation maps had an empty box in the middle, comparison headings broke inside words, and two Studies had large gaps.
 
 ## Not verified
-
-* **The installed Vox.** Everything above was done on copies. The real installation has not been run.
 * **No specialist has reviewed the content.** Two hundred and sixty of the 491 sources are Wikipedia articles, used mostly for dates, office holders and figures.
 * Whether the summaries are fair. One model wrote them, and the same model checked them.
 * Some moments are thin. Years with few offices or powers on record include the tribunate around 403 BCE, the examinations before the Song, Mitsui at both ends, Volkswagen in 1941, the East India Company after 1858 and the early centuries of the central banks. The program then says that nothing is recorded.
 * Cîteaux and Hong Kong are listed and not drawn, because the geographic library has no point for them.
 * The library had two separate records called *Bank of England* before this work. The new profile belongs to one of them. The other was left as it was.
 * Screen reader use was not tried.
+
+## The installed Vox, 27 December 2026
+
+Everything above was done on copies. This was done on the owner's library, after the owner stopped Vox.
+
+| Check | Result |
+|---|---|
+| Backup | `before-VOX-021.sqlite3`, 92 MB, integrity check passed, schema 13 |
+| Installation | 51 s. Schema 13 to 14. No table lost, no earlier row changed or gone |
+| Files | All 546 earlier media, research and backup files have the same checksum |
+| Settings | Two internal counters moved on (`kb-rev`, `lang-rev`). Nothing else changed |
+| Records | Studies 51 to 59, Biography records 502 to 916, amounts 578 to 730. Saved maps 13, journeys 12 |
+| Open | Through Omni's Open action. The running Vox reports 1.21.0 from the installed checkout |
+| Institutions | All 58 opened, 13.5 s together |
+| Studies | The 8 new and 50 of the 51 earlier ones opened. The other is a layout-only record that Vox does not list |
+| Year | *Roman Senate* at 60 BCE and 60 CE: slider, address and six tabs agreed, and each tab's content changed |
+| Links | Montagu Norman in Biography and back; Kolkata in Cartography, which names the East India Company; a series from Econoland; a passage from Scriptorium |
+
+Seen once: while two test browsers opened many pages at the same time, one language comparison answered "database is locked". Vox stores a comparison the first time it is asked for, and an installation empties that store. The same line is in 1.20.0. It did not return when every Study was opened again. Opening the page again is enough.
+
+Times are from a browser that draws maps without the graphics card, so maps are slower here than on the owner's screen.
