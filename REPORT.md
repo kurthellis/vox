@@ -1,3 +1,37 @@
+# VOX-021 · The Anatomy of Power
+
+Vox 1.21.0 · SQLite schema 14, additive · 26 December 2026 Eastern · built from 3e04738 (VOX-020). [Study guide](docs/institutions/STUDY-GUIDE.md) · [architecture](docs/institutions/INSTITUTIONS-ARCHITECTURE.md) · [catalogue](docs/institutions/INSTITUTIONAL-CATALOGUE.md) · [findings](docs/institutions/INSTITUTIONAL-FINDINGS.md) · [verification](docs/institutions/VERIFICATION.md) · [handoff](docs/institutions/HANDOFF.md).
+
+## What changed
+
+* **Institutions**, a program inside Vox. One year governs offices, powers, relations, people and places at once.
+* **Six kinds of power, no score.** Each power is described in words with what limited it. No total exists and none can be computed.
+* **A library of 58 institutions** with 430 offices and bodies, 400 dated relations, 277 people, 196 places and 352 changes. Every statement says what it rests on.
+* **Eight Studies** with 32 findings, each with the case against it. One is a negative result: the centre of our own network map is where we wrote most.
+* **Ways in and out.** People open in Biography, places in Cartography, series come from Econoland and passages from Scriptorium. The same institution can be reached from all of them inside Vox.
+* **Eleven operations for agents**, with a trial run before anything is saved.
+* **Schema 14** adds five tables. Nothing existing is altered.
+
+## What was reused
+
+Biography records are the identity of every institution and person. Amounts are facts of Historical Economics. The map kit, Study widgets, essays, evidence records, partner readers and import contract are the existing ones. No new service, library or launcher.
+
+## Verification, performance and limits
+
+125 unit tests and 11 browser suites pass. An institution opens in 0.2 to 0.4 seconds and a new Study shows its essay in about one second. Details, faults found and what was not verified are in the [verification record](docs/institutions/VERIFICATION.md).
+
+The main limits: no specialist has reviewed the content, 260 of 491 sources are Wikipedia articles, and the choice of institutions leans to Europe, China and Japan.
+
+## Rollback
+
+Stop Vox, set the installed checkout to `3e04738`, and put back `before-VOX-021.sqlite3` from the library's backup folder. The code and the database go back together.
+
+## Execution
+
+Claude Opus 5.6 in Claude Code, with six Claude Sonnet helpers that researched the dossiers. Started 26 December 2026, about 20:25 Eastern. No paid inference, cloud computers, purchased data or uploads of data.
+
+---
+
 # VOX-020 · The Historical Atlas of Human Civilization
 
 Vox 1.20.0 · SQLite schema 13, additive · 25 December 2026 Eastern · built from 00f7506 (VOX-019). [Historical Atlas guide and contract](docs/HISTORICAL_ATLAS.md) · [research record](docs/research/VOX-020.md).

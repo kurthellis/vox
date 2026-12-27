@@ -12,6 +12,7 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 |---|---|---|---|
 | Biography | Full | biography | Biography |
 | Quant | First measures over canonical records; existing Observatory and economy widgets registered | quant, heatmap, cohorts, coverage, balance, economy, markets, industry | Observatory |
+| Institutions | Full. A profile over a Biography record: offices, powers in six dimensions, dated relations, tenures, places in five senses and changes, all at one selected year. [Architecture](institutions/INSTITUTIONS-ARCHITECTURE.md) | institution | Institutions |
 | Cartography | Full. One map engine for the widget, the workspace and contextual openings, over the [shared geographic library](CARTOGRAPHY.md) | cartography, geo | Cartography |
 | Historical journeys | Full. A map that changes with the period, a chronology, plates, places compared and passages, joined to Biography and to Language and Culture: see [Historical journeys](JOURNEYS.md) | journey | none: a journey is a Study |
 | Historical economics | Full. Observations in their own units, documented conversions, comparisons that show their working, and subjects followed across journeys: see [Historical economics](ECONOMICS.md) | histecon | Historical Economics |
@@ -35,6 +36,7 @@ The registry is [web/instruments.js](../web/instruments.js). Each entry declares
 | Quantity and conversion | A quantity keeps the unit of its source (`econ_fact`). A conversion is a separate, dated and cited record (`econ_factor`). A converted figure is worked out when read and never stored | schema 12 |
 | Records of other applications | `atlas_link` names a record of Econoland or Scriptorium by that application's own identifier, with a relation, a certainty and a note. Their contents are read when shown and never stored | schema 13 |
 | One place in several journeys | `atlas_node` of kind `site` lists the journey places that are the same place and says on what basis | schema 13 |
+| Institutions | `institution` profile keyed to an `entity`, with `institution_tie` (directed, 26 kinds), `institution_tenure`, `institution_area` and `institution_trait`. Every statement has a basis. No score of power exists | schema 14 |
 | Canonical places | `place_link` matches a recorded path to a place identifier (`iso:ZMB`, `us:39049`, `gn:…`) with its status and method; `place_within` lists every area that contains it | schema 9 |
 | Query | `vox.query/1`: q, kind, country, tag, related, predicate, place, region, area, role, study, ids, after, before, plus limit and offset | `knowledge._where` |
 | Selection | `vox.selection/1`: `{type: place | country | region | area | tag | entity, value, label, from}` | `bus` in instruments.js |

@@ -3,10 +3,10 @@
   "project": "vox",
   "id": "vox",
   "title": "Vox",
-  "edition": "VOX-020",
-  "summary": "The Historical Atlas: one map and one clock over twelve journeys, with economic series read from Econoland and original texts from Scriptorium. Search a place by any of its names, see what happened elsewhere at the time, and keep comparisons across all three applications in a Study.",
+  "edition": "VOX-021",
+  "summary": "The Anatomy of Power: 58 institutions from the Athenian assembly to the engineers of the Internet. Choose a year and see who held office, what each body could do and what limited it, where it was present and whom it answered to. Eight new Studies compare them, with economic series from Econoland and texts from Scriptorium.",
   "author": "Claude Code (Claude Opus 5.6)",
-  "created": "2026-12-25",
+  "created": "2026-12-26",
   "report": "REPORT.md",
   "runtime": {
     "tool": "python",
