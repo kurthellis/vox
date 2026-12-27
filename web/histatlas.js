@@ -9,7 +9,7 @@ const TRAVEL={documented:'Documented',probable:'Probable',uncertain:'Uncertain',
 const APP={econoland:'Econoland',scriptorium:'Scriptorium'}
 const REL={same:'The same country record',"part of":'Part of this country record',contains:'Contains this country record',successor:'A later state on part of the territory',overlaps:'Overlaps this country record',
  measures:'Measures it',proxy:'Stands in for it',context:'Context only',contemporary:'Written at the time',later:'Written later',thematic:'Same question, no link shown',refused:'Refused'}
-const relOf=l=>l.contact?'Same question, link documented':REL[l.relation]
+const relOf=l=>l.says?l.says:l.contact?'Same question, link documented':REL[l.relation]
 const SURE={documented:'documented',probable:'probable',uncertain:'uncertain',disputed:'disputed'}
 const A=-200,B=2020
 const LIVE=2
@@ -77,13 +77,14 @@ export function historicalAtlas({state,api,btn,icon,e,link,modal,field,select,em
  }
  function reference(l){
   refs.set(l.id,l)
-  const tag=`<small class="ha-rel r-${e(l.relation.replace(/\W+/g,'-'))}">${e(relOf(l))} · ${e(SURE[l.certainty])}${l.t0!=null||l.t1!=null?' · '+e(span(l.t0,l.t1)):''}</small>`
+  const tag=`<small class="ha-rel r-${e(l.relation.replace(/\W+/g,'-'))}">${e(relOf(l))}${l.certainty?' · '+e(SURE[l.certainty]):''}${l.t0!=null||l.t1!=null?' · '+e(span(l.t0,l.t1)):''}</small>`
   if(l.relation==='refused')return `<div class="ha-ref no"><b>${e(l.label)}</b><p class="ec-why">Not compared. ${e(l.note)}</p></div>`
   if(l.kind==='entity')return `<div class="ha-ref"><b>${e(l.label)}</b>${tag}${l.note?`<p>${e(l.note)}</p>`:''}${out('econoland','history=country:'+l.target,'Country page in Econoland')}</div>`
   if(l.kind==='work')return `<div class="ha-ref"><b>${e(l.label)}</b>${tag}${l.note?`<p>${e(l.note)}</p>`:''}${out('scriptorium','Library/work/'+l.target,'Open the work in Scriptorium')}</div>`
   if(l.kind==='idea')return `<div class="ha-ref"><b>${e(l.label)}</b>${tag}<p>${e(l.note)}</p>${+(partners?.scriptorium?.version||0).toString().split('.')[0]>=8?out('scriptorium','Observatory/idea/'+l.target+'/0','Open the journey of ideas in Scriptorium'):'<small class="lg-hint">Opens with Scriptorium 8 or later.</small>'}</div>`
   return `<details class="ha-ref" data-ha-ref="${e(l.id)}"><summary><b>${e(l.label)}</b>${tag}</summary>${l.note?`<p>${e(l.note)}</p>`:''}<div class="ha-load"><div class="bio-wait">Reading…</div></div></details>`
  }
+ openers.reference=reference
  const references=v=>{
   const part=(t,f)=>{const x=v.filter(f);return x.length?`<h4>${t}</h4>${x.map(reference).join('')}`:''}
   return part('Measured, from Econoland',l=>l.kind==='numbers'&&l.relation!=='refused')+part('In writing, from Scriptorium',l=>l.app==='scriptorium'&&l.relation!=='refused')+part('Comparisons that are refused',l=>l.relation==='refused')+part('How it maps to country records',l=>l.kind==='entity'&&l.relation!=='refused')
@@ -136,7 +137,7 @@ export function historicalAtlas({state,api,btn,icon,e,link,modal,field,select,em
   if(s.build)return builder(s)
   if(!s.id)return overview(s)
   const [d]=await Promise.all([get('atlas-node?'+q({id:s.id})),partners??get('partners').then(r=>partners=r).catch(()=>{})])
-  return `<div class="row ha-top">${trail.length&&s.key==='space'?act('back','← Back'):''}${act('clear','Overview',s.key)}${s.key==='space'?act('pin','Add to Study','node|'+s.id):''}</div>`+dossier(d,s)
+  return `<div class="row ha-top">${trail.length&&s.key==='space'?act('back','← Back'):''}${act('clear','Overview',s.key)}${s.key==='space'?act('pin','Add to Study','node|'+s.id):''}</div>`+dossier(d,s)+(openers.institution?.(d.institutions)||'')
  }
  async function results(s){
   const r=await get('atlas-find?'+q({q:s.found}))
@@ -276,7 +277,7 @@ export function historicalAtlas({state,api,btn,icon,e,link,modal,field,select,em
   space=document.createElement('section');space.id='atlas-space';space.hidden=true;space.setAttribute('aria-label','Historical Atlas workspace');document.body.append(space)
   space.addEventListener('input',ev=>{if(ev.target.id==='atlas-q'){const s=st('space');clearTimeout(s.timer);s.timer=setTimeout(()=>{const v=ev.target.value.trim();s.build=null;s.found=v.length>1?v:null;update(s)},220)}})
   document.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||ev.defaultPrevented||!isOpen()||dialog.open)return
-   if([...document.querySelectorAll('#bio-space:not([hidden]),#carto-space:not([hidden]),#lang-space:not([hidden]),#econ-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex))return
+   if([...document.querySelectorAll('#bio-space:not([hidden]),#carto-space:not([hidden]),#lang-space:not([hidden]),#econ-space:not([hidden]),#inst-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex))return
    ev.preventDefault();close()})
  }
  async function open(o={}){
@@ -284,7 +285,7 @@ export function historicalAtlas({state,api,btn,icon,e,link,modal,field,select,em
   const s=st('space')||{key:'space',id:'',year:1100,win:25,found:null}
   Object.assign(s,{found:null,build:null},o);local.set('space',s);drop('space')
   space.hidden=false;document.body.classList.add('lang-open')
-  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#carto-space,#lang-space,#econ-space')].map(x=>+x.style.zIndex||0))+1
+  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#carto-space,#lang-space,#econ-space,#inst-space')].map(x=>+x.style.zIndex||0))+1
   const v=state()
   space.innerHTML=`<header class="bio-bar"><div><b>Historical Atlas</b><span>One map, one clock, every story</span></div><label class="search">${icon('search',18)}<input id="atlas-q" type="search" autocomplete="off" placeholder="A place by any of its names, a person, an event, a theme" aria-label="Search the atlas"></label>${act('build',icon('chart',14)+'Compare over time')}<span class="ha-who"></span><div class="spacer"></div>${act('close',v.view==='board'&&v.study?'← Back to '+e(v.study.name):'Close','','primary')}</header><main class="ha-pane ec-w lg-w">${stage(s)}</main>`
   who();await update(s)
@@ -310,7 +311,7 @@ export function historicalAtlas({state,api,btn,icon,e,link,modal,field,select,em
   if(kind==='node'){const id=v.slice(5),d=await get('atlas-node?'+q({id}));w={type:'atlas',view:'dossier',node:id,year:String(st('space').year),title:d.title.slice(0,80),size:2}}
   else if(kind==='world')w={type:'atlas',view:'world',year:String(st('space').year),node:st('space').id,title:'The world in '+yearText(st('space').year),size:3,density:'expanded'}
   else if(kind==='recipe'){const r=decodeURIComponent(a);w={type:'atlas',view:'numbers',recipe:r,seen:b,title:JSON.parse(r).items.join(' and ').slice(0,80),relation:'Your own comparison',size:2,density:'expanded'}}
-  else{const l=refs.get(a),relation=`${relOf(l)} · ${SURE[l.certainty]}`;w=l.kind==='numbers'?{type:'atlas',view:'numbers',recipe:JSON.stringify(l.recipe),...(l.open?{open:l.open}:{}),seen:b,relation,note:l.note||'',title:l.label.slice(0,80),size:2,density:'expanded'}:{type:'atlas',view:'passage',passage:l.target,beside:l.beside||'',seen:b,relation,note:l.note||'',title:l.label.slice(0,80),size:2}}
+  else{const l=refs.get(a),relation=relOf(l)+(l.certainty?' · '+SURE[l.certainty]:'');w=l.kind==='numbers'?{type:'atlas',view:'numbers',recipe:JSON.stringify(l.recipe),...(l.open?{open:l.open}:{}),seen:b,relation,note:l.note||'',title:l.label.slice(0,80),size:2,density:'expanded'}:{type:'atlas',view:'passage',passage:l.target,beside:l.beside||'',seen:b,relation,note:l.note||'',title:l.label.slice(0,80),size:2}}
   await save({...s.study,widgets:[...s.study.widgets,w]});notify('Added to '+s.study.name)
  }
  async function handle(a,v,b){

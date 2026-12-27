@@ -130,12 +130,12 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
  function inline(text,d){
   const notes=Object.keys(d.evidence||{})
   return e(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')
-   .replace(/\[\[(lex|m|bio|case|essay|study|plate|journey|fact|cmp|thread|atlas):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,kind,ref,label)=>{
+   .replace(/\[\[(lex|m|bio|case|essay|study|plate|journey|fact|cmp|thread|atlas|inst):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,kind,ref,label)=>{
     const held=d.names?.[kind+':'+ref]
     if(kind==='plate')return btn('j-plate',label||e(held?.title||ref),ref,'lg-ref')
     if(kind==='journey')return label||e(held||ref)
     if(kind==='lex')return `<button type="button" class="lg-term" data-act="l-lexeme" data-val="${e(ref)}" title="${e(held?.gloss||'')}"><span lang="${e(held?.lang||'')}">${label||e(held?.term||ref)}</span></button>`
-    return btn({m:'l-measure',bio:'l-bio',case:'l-case',essay:'l-essay',study:'study',fact:'e-fact',cmp:'e-compare',thread:'e-opent',atlas:'h-open'}[kind],label||e(held||ref),ref,'lg-ref')})
+    return btn({m:'l-measure',bio:'l-bio',case:'l-case',essay:'l-essay',study:'study',fact:'e-fact',cmp:'e-compare',thread:'e-opent',atlas:'h-open',inst:'i-open'}[kind],label||e(held||ref),ref,'lg-ref')})
    .replace(/\[\^([\w.-]+)\]/g,(m,ref)=>`<sup><button type="button" data-act="l-cite" data-val="${e(ref)}" title="${e(d.evidence[ref]?.publisher+' · '+d.evidence[ref]?.title)}">${notes.indexOf(ref)+1}</button></sup>`)
  }
  async function prose(d){
@@ -291,7 +291,7 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
    ev.preventDefault();close()})
  }
  const isOpen=()=>!!space&&!space.hidden
- const covered=()=>[...document.querySelectorAll('#bio-space:not([hidden]),#carto-space:not([hidden]),#econ-space:not([hidden]),#atlas-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex)
+ const covered=()=>[...document.querySelectorAll('#bio-space:not([hidden]),#carto-space:not([hidden]),#econ-space:not([hidden]),#atlas-space:not([hidden]),#inst-space:not([hidden])')].some(x=>+x.style.zIndex>+space.style.zIndex)
  const onTop=()=>isOpen()&&!dialog.open&&!covered()
  function close(){if(!space)return;space.hidden=true;document.body.classList.remove('lang-open');if(location.hash.startsWith('#lang'))history.replaceState(null,'',location.pathname)}
  async function open(t={}){
@@ -304,7 +304,7 @@ export function language({ready,state,api,btn,icon,e,link,date,modal,form,field,
   if(t.lang!==undefined)S.lang=t.lang
   if(t.theme!==undefined)S.theme=t.theme
   space.hidden=false;document.body.classList.add('lang-open')
-  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#carto-space,#econ-space,#atlas-space')].map(x=>+x.style.zIndex||0))+1
+  space.style.zIndex=Math.max(30,...[...document.querySelectorAll('#bio-space,#carto-space,#econ-space,#atlas-space,#inst-space')].map(x=>+x.style.zIndex||0))+1
   const st=state()
   space.innerHTML=`<header class="bio-bar"><div><b>Language and Culture</b><span>What people say, and what they mean</span></div><label class="search">${icon('search',18)}<input id="lang-q" type="search" autocomplete="off" placeholder="Search words and essays" aria-label="Search language research" value="${e(S.words)}"></label>
    <nav class="lg-tabs"></nav><div class="spacer"></div>${act('close',st.view==='board'&&st.study?'← Back to '+e(st.study.name):'Close','','primary')}</header><div class="lg-scope"></div><main class="lg-pane" aria-live="polite"></main>`

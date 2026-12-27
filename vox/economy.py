@@ -26,7 +26,7 @@ READS = {
 WRITES = {"econ-import": "Preview or apply a vox.economy/1 package"}
 VIEWS = ("coverage", "facts", "compare", "afford", "thread", "factors")
 TOPICS = ("wage", "price", "rent", "basket", "yield", "output", "population", "urban share", "tax", "revenue", "expenditure", "debt", "interest", "money", "energy",
-          "transport cost", "trade volume", "literacy", "living conditions", "institution", "productivity", "hours")
+          "transport cost", "trade volume", "literacy", "living conditions", "institution", "productivity", "hours", "employment", "membership", "assets")
 STATUS = ("contemporary", "register", "measured", "reconstructed", "estimated", "claim", "disputed")
 KINDS = ("measure", "density", "coin", "wage year", "energy", "exchange")
 RELATIONS = ("same flow", "transmission", "same problem, different solution", "precondition", "contrast")

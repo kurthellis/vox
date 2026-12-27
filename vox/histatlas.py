@@ -105,6 +105,12 @@ def _study(db, j):
 
 
 def node(db, a):
+    from .institution import for_atlas
+    out = _node(db, a)
+    return dict(out, institutions=for_atlas(db, out))
+
+
+def _node(db, a):
     """The dossier of one starting point: a node, place:journey|place, event:journey|number or person:id."""
     key = a["id"]
     kind, _, rest = key.partition(":")
@@ -136,7 +142,7 @@ def node(db, a):
         members, doc = [rest.split("|", 1)], {}
         site = next((n for n in _nodes(db, "site").values() if members[0] in n["members"]), None)
         if site:
-            return node(db, dict(id=site["id"]))
+            return _node(db, dict(id=site["id"]))
     else:
         r = db.execute("SELECT * FROM atlas_node WHERE id=?", (key,)).fetchone()
         check(r, "Unknown atlas record")
@@ -245,6 +251,16 @@ def context(db, a):
         if exact or near:
             title = one(db, "SELECT title FROM atlas_node WHERE id=?", r["node"]) or d["label"]
             out.append(dict(node=r["node"], title=title, label=d["label"], relation=r["relation"], exact=exact, open="/#atlas=" + r["node"]))
+    bare = ref.split(":", 1)[-1]
+    for r in db.execute("SELECT id,title,document FROM institution WHERE instr(document,?)", (work if app == "scriptorium" else ref,)):
+        d = json.loads(r["document"])
+        for x in d.get("texts") or [] if app == "scriptorium" else [n for n in d.get("numbers") or [] if n.get("recipe")]:
+            if app == "scriptorium":
+                exact, near = x["passage"].split(":", 1)[-1] == bare, x["passage"].split(":", 1)[-1].split(".")[0] == work
+            else:
+                exact, near = False, ref in x["recipe"]["items"] or ref in (x["recipe"]["params"].get("ents") or [])
+            if exact or near:
+                out.append(dict(node="inst:" + r["id"], title=r["title"], label=x["title"], relation=x["relation"], exact=exact, open="/#inst=" + r["id"]))
     out.sort(key=lambda x: (not x["exact"], x["title"]))
     seen = Counter()
     kept = [x for x in out if not seen[x["node"]] and not seen.update([x["node"]])]

@@ -1,6 +1,6 @@
 """Application operations shared between the local server and automation."""
 import json
-from . import journal, catalog, economy, feeds, geo, histatlas, intake, journey, knowledge, language, mapping, media, newsroom, observatory, partners, pulse
+from . import journal, catalog, economy, feeds, geo, histatlas, institution, intake, journey, knowledge, language, mapping, media, newsroom, observatory, partners, pulse
 from .store import (attach, backup, check, dump, now, one, rows, save_study, studies, uid, VERSION, WIDGETS)
 from .query import analyze, inspect, query, sources
 
@@ -17,7 +17,7 @@ def read(db, name, args, home):
         return dict(**suggest(db,lang,args["text"]),route=translation_route(
             lang,args.get("difficult")=="1",args.get("consequential")=="1"))
     if name == "toolbot":
-        return {"read":{**newsroom.READS,**observatory.READS,**pulse.READS,**knowledge.READS,**geo.READS,**language.READS,**journey.READS,**economy.READS,**histatlas.READS,**partners.READS},"journal":"docs/JOURNAL.md","knowledge":"docs/BIOGRAPHY.md","instruments":"docs/INSTRUMENTS.md","geography":"docs/CARTOGRAPHY.md","language":"docs/LANGUAGE.md","journeys":"docs/JOURNEYS.md","atlas":"docs/HISTORICAL_ATLAS.md","write":{**histatlas.WRITES,**journey.WRITES,**economy.WRITES,**geo.WRITES,**language.WRITES,**journal.TOOLS,**newsroom.WRITES,**observatory.WRITES,**pulse.WRITES,**knowledge.WRITES},
+        return {"read":{**institution.READS,**newsroom.READS,**observatory.READS,**pulse.READS,**knowledge.READS,**geo.READS,**language.READS,**journey.READS,**economy.READS,**histatlas.READS,**partners.READS},"journal":"docs/JOURNAL.md","knowledge":"docs/BIOGRAPHY.md","instruments":"docs/INSTRUMENTS.md","geography":"docs/CARTOGRAPHY.md","language":"docs/LANGUAGE.md","journeys":"docs/JOURNEYS.md","atlas":"docs/HISTORICAL_ATLAS.md","institutions":"docs/institutions/INSTITUTIONS-ARCHITECTURE.md","write":{**institution.WRITES,**histatlas.WRITES,**journey.WRITES,**economy.WRITES,**geo.WRITES,**language.WRITES,**journal.TOOLS,**newsroom.WRITES,**observatory.WRITES,**pulse.WRITES,**knowledge.WRITES},
                 "pulse":"docs/PULSE.md",
                 "protocol":"docs/NEWSROOM.md","research":"docs/OBSERVATORY.md"}
     if name in geo.READS:
@@ -28,6 +28,8 @@ def read(db, name, args, home):
         return journey.read(db,name,args)
     if name in economy.READS:
         return economy.read(db,name,args)
+    if name in institution.READS:
+        return institution.read(db,name,args)
     if name in histatlas.READS:
         return histatlas.read(db,name,args)
     if name in partners.READS:
@@ -97,8 +99,8 @@ def read(db, name, args, home):
 def write(db, name, data, home):
     if name == "toolbot":
         op,body=data["tool"],data.get("input",{})
-        check(isinstance(body,dict) and op in {**journal.TOOLS,**newsroom.READS,**newsroom.WRITES,**observatory.READS,**observatory.WRITES,**pulse.READS,**pulse.WRITES,**knowledge.READS,**geo.READS,**geo.WRITES,**language.READS,**language.WRITES,**knowledge.WRITES,**journey.READS,**economy.READS,**journey.WRITES,**economy.WRITES,**histatlas.READS,**histatlas.WRITES,**partners.READS},"Unknown Vox tool")
-        return read(db,op,body,home) if op in {**newsroom.READS,**observatory.READS,**pulse.READS,**knowledge.READS,**geo.READS,**language.READS,**journey.READS,**economy.READS,**histatlas.READS,**partners.READS} else write(db,op,body,home)
+        check(isinstance(body,dict) and op in {**institution.READS,**institution.WRITES,**journal.TOOLS,**newsroom.READS,**newsroom.WRITES,**observatory.READS,**observatory.WRITES,**pulse.READS,**pulse.WRITES,**knowledge.READS,**geo.READS,**geo.WRITES,**language.READS,**language.WRITES,**knowledge.WRITES,**journey.READS,**economy.READS,**journey.WRITES,**economy.WRITES,**histatlas.READS,**histatlas.WRITES,**partners.READS},"Unknown Vox tool")
+        return read(db,op,body,home) if op in {**institution.READS,**newsroom.READS,**observatory.READS,**pulse.READS,**knowledge.READS,**geo.READS,**language.READS,**journey.READS,**economy.READS,**histatlas.READS,**partners.READS} else write(db,op,body,home)
     if name=="pulse-collect":
         from .listen import collect
         data=collect(data)
@@ -140,6 +142,8 @@ def write(db, name, data, home):
         return journey.write(db,name,data,home)
     if name in economy.WRITES:
         return economy.write(db,name,data)
+    if name in institution.WRITES:
+        return institution.write(db,name,data)
     if name in histatlas.WRITES:
         return histatlas.write(db,name,data)
     if name in geo.WRITES:

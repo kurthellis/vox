@@ -771,8 +771,9 @@ def dossier(db, eid):
     statements = one(db, "SELECT count(*) FROM statement t JOIN passage p ON p.id=t.passage WHERE p.speaker IN (%s)" %
                      ",".join("?" * len(speakers)), *speakers) if speakers else 0
     from .language import about
+    from .institution import about as institutions
     return dict(
-        **e, language=about(db, entity=eid), card=_cards(db, [eid])[0], claims=claims, incoming=incoming, evidence=_evidence(db, claims + incoming),
+        **e, institutions=institutions(db, eid), language=about(db, entity=eid), card=_cards(db, [eid])[0], claims=claims, incoming=incoming, evidence=_evidence(db, claims + incoming),
         keys=keys, aliases=[r[0].split(":", 1)[1] for r in db.execute("SELECT key FROM entity_key WHERE entity=? AND scheme='alias'", (eid,))],
         statements=statements,
         appraisals=rows(db, """SELECT a.*,v.url,v.title FROM appraisal a LEFT JOIN evidence v ON v.id=a.evidence

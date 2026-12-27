@@ -124,8 +124,9 @@ class Atlas(unittest.TestCase):
         db.close()
         store.initialize(home, seed=False)
         with store.connect(home) as db:
-            self.assertEqual({r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} - old, {"atlas_node", "atlas_link"})
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 13)
+            self.assertEqual({r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} - old,
+                             {"atlas_node", "atlas_link", "institution", "institution_trait", "institution_tie", "institution_tenure", "institution_area"})
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 14)
         db.close()
 
 
